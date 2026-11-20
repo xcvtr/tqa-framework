@@ -6,4 +6,5 @@
 
 | ID | Title | Status |
 |----|-------|--------|
+| H3 | COT follow-through edge (Monday close) | DEAD — no edge. |z|≥2.0 COT, Fri→Mon hold, 2019-2026. ALL 7 sym ROI≤0, WR 29-52%, t non-sig (max \|t\|=0.97). Sign not stable across years (0-1/3 positive). |
 | H4 | Sign stability across epochs | ✅ DONE — 7/9 syms stable, pooled stable (neg in both epochs). GBP, XAU flip → regime-dependent symbols flagged |

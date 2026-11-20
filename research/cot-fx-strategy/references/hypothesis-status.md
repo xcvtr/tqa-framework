@@ -6,5 +6,32 @@
 
 | ID | Title | Status |
 |----|-------|--------|
-| H3 | COT follow-through edge (Monday close) | DEAD — no edge. |z|≥2.0 COT, Fri→Mon hold, 2019-2026. ALL 7 sym ROI≤0, WR 29-52%, t non-sig (max \|t\|=0.97). Sign not stable across years (0-1/3 positive). |
-| H4 | Sign stability across epochs | ✅ DONE — 7/9 syms stable, pooled stable (neg in both epochs). GBP, XAU flip → regime-dependent symbols flagged |
+| H1 | COT OI-accumulation mode gate (Δnet z) | **done — REJECTED 2026-11-21 (1/7 syms beats base)** |
+| H2 | COT extreme positions standalone gate (net-level z) | **done — mixed, no robust edge** |
+| H3 | COT follow-through edge (Monday close) | **DEAD** — no edge. \|z\|≥2.0 COT, Fri→Mon hold, 2019-2026. ALL 7 sym ROI≤0, WR 29-52%, t non-sig (max \|t\|=0.97). Sign not stable across years (0-1/3 positive). |
+| H4 | Sign stability across epochs | ✅ **DONE** — 7/9 syms stable, pooled stable (neg in both epochs). GBP, XAU flip → regime-dependent symbols flagged |
+
+## H2 verdict (net-level |z|≥2.0 standalone gate, 7 FX pairs 2019-2026)
+Gate = follow sign(z of non-commercial net vs 10yr rolling), entry next weekly bar open,
+hold 1-4 bars / 1% adverse stop, 0.05% round-trip. Baseline = same entry/hold/exit but
+price-only reversion (`-sign(z of weekly return)`), no COT. Per-symbol pooled ROI:
+
+| sym | COT gate ROI / WR / MDD | price baseline ROI / MDD | IS ROI → OOS ROI |
+|-----|------------------------|---------------------------|------------------|
+| EUR | +0.12 / 80% / -4.1% (all short) | -0.03 / -21.6% | +0.04 → +0.08 |
+| CHF | +0.34 / 50% / -11.5% (all short) | -0.24 / -26.0% | +0.22 → +0.10 |
+| CAD | +0.32 / 49% / -38.9% (all short) | +0.07 / -12.0% | -0.11 → +0.47 |
+| JPY | +0.25 / 36% / -24.5% | -0.03 / -23.9% | +0.42 → -0.12 |
+| GBP | -0.41 / 20% / -43.7% (long-heavy) | -0.12 / -11.0% | -0.18 → -0.28 |
+| AUD | -0.33 / 26% / -63.1% | -0.19 / -20.3% | -0.61 → +0.70 |
+| XAU | -0.16 / 0% / -14.6% | -0.19 / -36.1% | -0.09 → -0.07 |
+
+No consistent cross-symbol edge. Positive ROI only on bonds/liquidity (EUR/CHF/CAD, all
+short-net regimes) but MDD large; JPY flips +0.42→-0.12 across IS/OOS, AUD flips -0.61→+0.70
+(regime artifact, not stable edge). Long side uniformly negative (GBP -0.41, AUD long -0.32).
+n inflated ×4 vs unique signal weeks (per-hold entries), non-independent — treat as direction
+evidence, not calibrated odds. Verdict: net-level extreme as standalone gate does NOT beat the
+price reversion baseline consistently; no robust OOS edge. Follow-through (H3) and regime
+gated on accumulation (H1) are being tested separately.
+
+_Script: `scripts/h2_extreme_gate.py`, results: `workspaces/t_2904d5c8/h2_extreme_gate_results.json`._

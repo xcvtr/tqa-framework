@@ -35,3 +35,27 @@ price reversion baseline consistently; no robust OOS edge. Follow-through (H3) a
 gated on accumulation (H1) are being tested separately.
 
 _Script: `scripts/h2_extreme_gate.py`, results: `workspaces/t_2904d5c8/h2_extreme_gate_results.json`._
+
+## H1 verdict (Δnet weekly z-score OI-accumulation gate, 7 FX pairs 2019-2026)
+Gate = follow sign(z of weekly Δnet vs 10yr rolling), entry next weekly bar open, hold 1-4 bars /
+1% adverse stop, 0.05% round-trip. Baseline = same rules price-only reversion (no COT).
+Per-symbol pooled ROI:
+
+| sym | COT-OI ROI / WR / MDD | price baseline ROI / MDD | COT wins? |
+|-----|----------------------|--------------------------|-----------|
+| EUR | -0.09 / 38% / -21.9% | +0.24 / -8.4% | no |
+| GBP | -0.08 / 23% / -40.2% | +1.47 / -4.6% | no |
+| JPY | +1.55 / 45% / -21.1% | +0.56 / -10.3% | YES |
+| CHF | -0.16 / 35% / -16.1% | +0.19 / -7.7% | no |
+| CAD | -0.30 / 35% / -29.5% | +0.16 / -5.0% | no |
+| AUD | -0.27 / 30% / -39.9% | -0.07 / -10.9% | no |
+| XAU | -0.25 / 6% / -24.1% | -0.17 / -23.5% | no |
+
+COI accumulation gate beats price-reversion baseline on only 1/7 symbols (JPY long n=76 ROI=+1.31,
+the sole surviving cell). Elsewhere the gate bleeds: EUR/GBP short-heavy wide negative, CHF/AUD long
+negative, MDD -16%..-40% vs baseline -5%..-24%. n inflated ×4 (per-hold entries, overlapping) —
+favorable to finding an edge, yet still no portfolio edge. Verdict: **COI OI-accumulation z-score as
+regime gate does NOT generate edge.** Retain JPY-long as weak single-symbol tail lead for second wave;
+do not tune.
+
+_Script: `scripts/h1_oi_accum_gate.py`, results: `workspaces/t_e300b5ae/h1_oi_accum_results.json`._

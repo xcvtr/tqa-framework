@@ -1,3 +1,12 @@
+## [20261125_h6_fibretr_extra25] 2026-11-25
+### Added
+- Добор 25 символов AlfaForex вне канона 115 (акции РФ/US, индексы, нефть) — ampl_seq5 → ptrades6
+- Спреды оценочные по-аналогу (alfaspecs/EXTRA25.json), 25/25 прогнано
+- Прибыльные (лучший cfg): enpg pyr +692% (CAGR 30%, MDD 2.2%), magn +296%, trnfp +164%,
+  ozon +139%, plzl +132%, akrn +126%, pikk +96%, n225 +52%. Все pyr, cap-bound (плечо 1:20)
+- Universe 140 символов forex.bars теперь прогнан полностью (115 канон + 25 добор)
+- Checkpoint: checkpoint/20261125_h6_fibretr_extra25.md
+
 ## [001] 2026-11-20
 ### Changed
 - Тройной своп среда→четверг реализован (engine.py close-блок): `swap × (nights + triple_nights×2)`

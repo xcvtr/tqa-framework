@@ -1,0 +1,144 @@
+{
+ "n_universe": 115,
+ "n_profit_any_cfg": 62,
+ "mdm15_gate": "все 115 пар MDD MTM M1 <=15% через риск-сайзинг g per pair",
+ "configs": {
+  "base": {
+   "profit_pairs": 55
+  },
+  "trail_1_0_2_0": {
+   "profit_pairs": 7
+  },
+  "pyr_0_5_2": {
+   "profit_pairs": 62
+  }
+ },
+ "best_cfg": "pyr (пирамидинг 0.5/×2) — лучший у большинства доходных пар",
+ "top10": [
+  {
+   "pair": "btcusd",
+   "best": "pyr",
+   "roi_pct": 1246725,
+   "mdd_pct": 0.9
+  },
+  {
+   "pair": "usdrub",
+   "best": "pyr",
+   "roi_pct": 973136,
+   "mdd_pct": 4.3
+  },
+  {
+   "pair": "ethusd",
+   "best": "pyr",
+   "roi_pct": 675750,
+   "mdd_pct": 1.0
+  },
+  {
+   "pair": "cnyrub",
+   "best": "pyr",
+   "roi_pct": 534203,
+   "mdd_pct": 6.9
+  },
+  {
+   "pair": "eurrub",
+   "best": "pyr",
+   "roi_pct": 520190,
+   "mdd_pct": 6.9
+  },
+  {
+   "pair": "tryrub",
+   "best": "pyr",
+   "roi_pct": 238232,
+   "mdd_pct": 3.3
+  },
+  {
+   "pair": "usdjpy",
+   "best": "pyr",
+   "roi_pct": 208687,
+   "mdd_pct": 3.6
+  },
+  {
+   "pair": "usdils",
+   "best": "pyr",
+   "roi_pct": 200282,
+   "mdd_pct": 8.1
+  },
+  {
+   "pair": "gbpusd",
+   "best": "pyr",
+   "roi_pct": 175828,
+   "mdd_pct": 3.8
+  },
+  {
+   "pair": "audjpy",
+   "best": "pyr",
+   "roi_pct": 171279,
+   "mdd_pct": 4.9
+  }
+ ],
+ "profit_pairs": [
+  "adbe",
+  "amd",
+  "amzn",
+  "audcad",
+  "audchf",
+  "audjpy",
+  "audusd",
+  "avgo",
+  "btcusd",
+  "chfjpy",
+  "chmf",
+  "cnyrub",
+  "coin",
+  "crm",
+  "dell",
+  "ethusd",
+  "euraud",
+  "eurcad",
+  "eurchf",
+  "eurgbp",
+  "eurjpy",
+  "eurnzd",
+  "eurrub",
+  "eurtry",
+  "eurusd",
+  "gbpaud",
+  "gbpcad",
+  "gbpchf",
+  "gbpjpy",
+  "gbpnzd",
+  "gbpusd",
+  "gmkn",
+  "googl",
+  "hpe",
+  "ibit",
+  "intc",
+  "lco",
+  "mrk",
+  "mstr",
+  "nlmk",
+  "nvda",
+  "nvtk",
+  "nzdusd",
+  "orcl",
+  "pypl",
+  "rosn",
+  "tryrub",
+  "tsla",
+  "usdcad",
+  "usdchf",
+  "usdils",
+  "usdjpy",
+  "usdmxn",
+  "usdnok",
+  "usdrub",
+  "usdsek",
+  "usdtry",
+  "usdzar",
+  "vtbr",
+  "wdc",
+  "xauusd",
+  "xom"
+ ],
+ "warn": "Верхние ROI (btc/eth/xau 165k–1.2M% при MDD<1%) подозрительно высоки — требует аудита pyr-конфига (множитель/компаунд при повторных входах)"
+}

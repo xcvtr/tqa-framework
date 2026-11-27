@@ -1,0 +1,130 @@
+{
+ "_meta": "ОЦЕНКИ из данных CH (НЕ офиц. спец AlfaForex, их нет в PDF). tick=min|diff close|, спред_pct: index0.1/stock0.2/oil10.0",
+ "estimated": {
+  "dji": {
+   "type": "index",
+   "tick": 0.00999999999476131,
+   "med_price": 44899.5
+  },
+  "dax": {
+   "type": "index",
+   "tick": 0.00999999999839929,
+   "med_price": 24353.6
+  },
+  "ftse": {
+   "type": "index",
+   "tick": 0.00999999999839929,
+   "med_price": 8867.2
+  },
+  "n225": {
+   "type": "index",
+   "tick": 0.5,
+   "med_price": 50074.0
+  },
+  "cac": {
+   "type": "index",
+   "tick": 0.00999999999839929,
+   "med_price": 7912.8
+  },
+  "dxy": {
+   "type": "index",
+   "tick": 0.001999999999995339,
+   "med_price": 99.96
+  },
+  "imoex": {
+   "type": "index",
+   "tick": 0.5,
+   "med_price": 2467.0
+  },
+  "wti": {
+   "type": "oil",
+   "tick": 0.009999999999990905,
+   "med_price": 65.36
+  },
+  "abbv": {
+   "type": "stock",
+   "tick": 0.009999999999990905,
+   "med_price": 210.36
+  },
+  "abt": {
+   "type": "stock",
+   "tick": 0.009999999999990905,
+   "med_price": 115.62
+  },
+  "acn": {
+   "type": "stock",
+   "tick": 0.009999999999990905,
+   "med_price": 258.27
+  },
+  "brkb": {
+   "type": "stock",
+   "tick": 0.009999999999990905,
+   "med_price": 459.44
+  },
+  "cost": {
+   "type": "stock",
+   "tick": 0.009999999999990905,
+   "med_price": 952.64
+  },
+  "jnj": {
+   "type": "stock",
+   "tick": 0.009999999999990905,
+   "med_price": 237.8
+  },
+  "ozon": {
+   "type": "stock",
+   "tick": 0.5,
+   "med_price": 2041.5
+  },
+  "vz": {
+   "type": "stock",
+   "tick": 0.00999999999999801,
+   "med_price": 43.53
+  },
+  "akrn": {
+   "type": "stock",
+   "tick": 2.0,
+   "med_price": 16818.0
+  },
+  "enpg": {
+   "type": "stock",
+   "tick": 0.049999999999954525,
+   "med_price": 432.8
+  },
+  "magn": {
+   "type": "stock",
+   "tick": 0.09999999999999432,
+   "med_price": 21.4
+  },
+  "ngas": {
+   "type": "stock",
+   "tick": 0.0009999999999994458,
+   "med_price": 3.06
+  },
+  "pikk": {
+   "type": "stock",
+   "tick": 0.009999999999990905,
+   "med_price": 543.63
+  },
+  "plzl": {
+   "type": "stock",
+   "tick": 0.1999999999998181,
+   "med_price": 2185.7
+  },
+  "tcsg": {
+   "type": "stock",
+   "tick": 0.09999999999990905,
+   "med_price": 2535.85
+  },
+  "trnfp": {
+   "type": "stock",
+   "tick": 0.09999999999990905,
+   "med_price": 91700.0
+  },
+  "x5": {
+   "type": "stock",
+   "tick": 0.5,
+   "med_price": 2686.0
+  }
+ }
+}

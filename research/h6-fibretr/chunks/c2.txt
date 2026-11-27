@@ -1,0 +1,1 @@
+eurgbp,eurjpy,eurnok,eurnzd,eurrub,eursek,eurtry,eurusd,flot,gazp,gbpaud,gbpcad,gbpchf,gbpjpy,gbpnzd

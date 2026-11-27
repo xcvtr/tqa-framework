@@ -1,3 +1,10 @@
+## [20261128_grid_v3_causal] 2026-11-28
+### Changed
+- grid_v3: каузальный детект импульса (без зигзага) — потоковый свинг, без idxmax; IS/OOS causal vs zigzag в 2.5× лучше
+- Фильтр стоп≥5×спред обязателен (экзотика eurdkk/usdtry — неисполнимые стопы)
+- Fix MTM gate: при нехватке ГО skip вместо полного плеча (было раздувало DD до 18%)
+- Checkpoint: checkpoints/003-grid-v3-causal-impulse-detector.md
+
 ## [20261125_h6_fibretr_extra25] 2026-11-25
 ### Added
 - Добор 25 символов AlfaForex вне канона 115 (акции РФ/US, индексы, нефть) — ampl_seq5 → ptrades6

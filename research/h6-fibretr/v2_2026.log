@@ -1,0 +1,65 @@
+[eurusd] 2s
+[gbpusd] 2s
+[usdjpy] 2s
+[usdchf] 2s
+[usdcad] 2s
+[audusd] 2s
+[nzdusd] 2s
+[audcad] 2s
+[audnzd] 2s
+[audjpy] 2s
+[gbpnzd] 2s
+[audchf] 2s
+[euraud] 2s
+[chfjpy] 2s
+[eurgbp] 2s
+[eurchf] 2s
+[eurjpy] 2s
+[eurnzd] 2s
+[eurcad] 2s
+[eurnok] 2s
+[gbpaud] 2s
+[gbpcad] 2s
+[gbpchf] 2s
+[gbpjpy] 2s
+[usdnok] 2s
+[usdzar] 2s
+[usdrub] 1s
+[eurrub] 1s
+[usdmxn] 2s
+[usddkk] 2s
+[eurdkk] 2s
+[usdsek] 2s
+[eursek] 2s
+[cnyrub] 1s
+[tryrub] 0s
+[usdcny] 2s
+[eurcny] 2s
+[usdtry] 2s
+[eurtry] 2s
+[usdsgd] 2s
+[usdils] 2s
+entry=rev2 stop=0.5*ATR depth=0.2: n=6595 gross_med=+0.0093% net_med=-0.0203% WR=64% los=36% stop=36% take=64%
+entry=rev2 stop=0.5*ATR depth=0.3: n=6595 gross_med=+0.0078% net_med=-0.0232% WR=53% los=47% stop=46% take=53%
+entry=rev2 stop=0.5*ATR depth=0.382: n=6595 gross_med=-0.0083% net_med=-0.0292% WR=48% los=52% stop=52% take=48%
+entry=rev2 stop=0.5*ATR depth=0.5: n=6595 gross_med=-0.0249% net_med=-0.0464% WR=41% los=59% stop=59% take=41%
+entry=rev2 stop=1.0*ATR depth=0.2: n=6595 gross_med=+0.0121% net_med=-0.0153% WR=74% los=26% stop=26% take=74%
+entry=rev2 stop=1.0*ATR depth=0.3: n=6595 gross_med=+0.0149% net_med=-0.0126% WR=66% los=34% stop=34% take=66%
+entry=rev2 stop=1.0*ATR depth=0.382: n=6595 gross_med=+0.0167% net_med=-0.0113% WR=61% los=39% stop=38% take=61%
+entry=rev2 stop=1.0*ATR depth=0.5: n=6595 gross_med=+0.0157% net_med=-0.0135% WR=56% los=44% stop=44% take=55%
+entry=rev2 stop=2.0*ATR depth=0.2: n=6595 gross_med=+0.0145% net_med=-0.0114% WR=85% los=15% stop=15% take=85%
+entry=rev2 stop=2.0*ATR depth=0.3: n=6595 gross_med=+0.0196% net_med=-0.0062% WR=79% los=21% stop=21% take=79%
+entry=rev2 stop=2.0*ATR depth=0.382: n=6595 gross_med=+0.0236% net_med=-0.0022% WR=75% los=25% stop=24% take=75%
+entry=rev2 stop=2.0*ATR depth=0.5: n=6595 gross_med=+0.0273% net_med=+0.0016% WR=70% los=30% stop=30% take=70%
+entry=rev3 stop=0.5*ATR depth=0.2: n=6602 gross_med=+0.0075% net_med=-0.0236% WR=57% los=43% stop=43% take=57%
+entry=rev3 stop=0.5*ATR depth=0.3: n=6602 gross_med=-0.0124% net_med=-0.0325% WR=47% los=53% stop=53% take=47%
+entry=rev3 stop=0.5*ATR depth=0.382: n=6602 gross_med=-0.0243% net_med=-0.0456% WR=42% los=58% stop=58% take=42%
+entry=rev3 stop=0.5*ATR depth=0.5: n=6602 gross_med=-0.0302% net_med=-0.0538% WR=35% los=65% stop=65% take=35%
+entry=rev3 stop=1.0*ATR depth=0.2: n=6602 gross_med=+0.0122% net_med=-0.0152% WR=69% los=31% stop=31% take=69%
+entry=rev3 stop=1.0*ATR depth=0.3: n=6602 gross_med=+0.0139% net_med=-0.0140% WR=61% los=39% stop=39% take=61%
+entry=rev3 stop=1.0*ATR depth=0.382: n=6602 gross_med=+0.0137% net_med=-0.0149% WR=56% los=44% stop=44% take=56%
+entry=rev3 stop=1.0*ATR depth=0.5: n=6602 gross_med=+0.0006% net_med=-0.0231% WR=50% los=50% stop=50% take=50%
+entry=rev3 stop=2.0*ATR depth=0.2: n=6602 gross_med=+0.0161% net_med=-0.0097% WR=81% los=19% stop=19% take=81%
+entry=rev3 stop=2.0*ATR depth=0.3: n=6602 gross_med=+0.0206% net_med=-0.0048% WR=75% los=25% stop=25% take=75%
+entry=rev3 stop=2.0*ATR depth=0.382: n=6602 gross_med=+0.0240% net_med=-0.0013% WR=71% los=29% stop=29% take=71%
+entry=rev3 stop=2.0*ATR depth=0.5: n=6602 gross_med=+0.0270% net_med=+0.0014% WR=66% los=34% stop=34% take=65%

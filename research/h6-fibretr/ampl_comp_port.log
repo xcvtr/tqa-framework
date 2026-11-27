@@ -1,0 +1,6 @@
+pairs=41 total=10,250,000 regime=both combos=12
+load [eurusd] n_base=25788
+load [gbpusd] n_base=25688
+load [usdjpy] n_base=26123
+load [usdchf] n_base=28478
+load [usdcad] n_base=30148

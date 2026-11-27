@@ -1,5 +1,7 @@
 # TQA-M — MOEX futures trading framework (new architecture)
 
+> 🔖 **Handoff от коллеги (TQA-crypto):** `handoff-loader-alfaforex.md` — починка/демонизация лоадера MT5-AlfaForex. Код в `TQA-FX-TOP/loaders/bars_catchup_container.py`, обслуживает CH `forex.bars`.
+
 **Принцип:** Детектор читает ТОЛЬКО CH `mt5_roll` (immutable сырьё), PG = state journal только. Бар никогда не входит в PG-state. Детектор один и тот же на test/paper/live — меняется только исполнитель/коннектор.
 
 ## Архитектура (скилл trading-strategy-architecture)

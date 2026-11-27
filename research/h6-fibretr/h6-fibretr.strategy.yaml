@@ -1,0 +1,30 @@
+# Status: research   # research -> closed | promoted
+name: h6-fibretr
+market: forex
+source:
+  ch: "10.0.0.64:8123"
+  table: forex.bars
+  bars_m1: true
+  period: "2019-01-01..2026-11-24"
+detector:
+  entry: "H6-импульс (>=5 ATR за 6 баров) + откат к фибо-ретестоменту"
+  causal: true
+  t_estimate: "p из тика"
+configs:
+  - base
+  - trail_1.0_2.0
+  - pyr_0.5_2
+sizing:
+  base_capital_rub: 50000
+  g: "доля стартового капитала на позицию, per-pair, без реинвеста/компаунда"
+  gate: "MDD MTM M1 <= 15% (все пары)"
+  leverage_cap: "fx 40:1, stock 20:1, oil 10:1"
+costs:
+  spread: "round-trip AlfaForex (офиц. PDF), spread_pct/=100"
+  slippage: "нет в ampl_seq4"
+result:
+  n_universe: 115
+  profit_pairs_any_cfg: 62
+  config_pairs: "base 55, trail 7, pyr 62"
+  note: "top ROI подозрительно высоки — аудит pyr до использования"
+backtester: custom (ampl_seq4.py, не strategy_engine) — PG-регистрация не применяется

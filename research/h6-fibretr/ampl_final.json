@@ -1,0 +1,42 @@
+{
+  "period": "2019-01-01 to 2026-12-31",
+  "pairs_total": 13,
+  "configs": {
+    "base": {
+      "n_total": 79448,
+      "mean_usd_by_pair": {
+        "audusd": -32.25,
+        "audjpy": null,
+        "eurgbp": -29.76,
+        "eurjpy": -2489.16,
+        "eurusd": -25.94,
+        "gbpjpy": null,
+        "gbpusd": -36.46,
+        "usdcad": -28.65,
+        "usdchf": -23.53,
+        "usdjpy": -859.35,
+        "nzdusd": null,
+        "euraud": null,
+        "xauusd": -71.61
+      },
+      "sum_usd": -25331005.0,
+      "wr": 0.4579,
+      "cross": 0,
+      "t_stat": -1.44,
+      "mdd_usd": 36646722.0,
+      "mean_pips_base": {
+        "audusd": -1.925,
+        "eurgbp": -2.976,
+        "eurjpy": -2.289,
+        "eurusd": -2.194,
+        "gbpusd": -2.546,
+        "usdcad": -1.765,
+        "usdchf": -1.353,
+        "usdjpy": 0.541,
+        "xauusd": -61.605
+      },
+      "mean_usd_base_xauusd": -71.6053574209627,
+      "mean_usd_base_audusd": -32.24994272623136
+    }
+  }
+}

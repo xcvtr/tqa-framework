@@ -1,0 +1,1 @@
+usdcad,usdchf,usdcny,usddkk,usdils,usdjpy,usdmxn,usdnok,usdrub,usdsek,usdsgd,usdtry,usdzar,v,vkco

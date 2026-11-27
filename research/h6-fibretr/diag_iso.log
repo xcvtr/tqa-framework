@@ -1,0 +1,14 @@
+it=0 eq_last=6,996,479 eq_in_max=7,003,641 notional_max=50,000 new_max=1,400,728 conv=False
+it=1 eq_last=40,312,917 eq_in_max=40,429,901 notional_max=1,400,728 new_max=8,085,980 conv=False
+it=2 eq_last=151,474,337 eq_in_max=152,149,434 notional_max=8,085,980 new_max=30,429,887 conv=False
+it=3 eq_last=418,089,067 eq_in_max=420,628,373 notional_max=30,429,887 new_max=84,125,675 conv=False
+it=4 eq_last=910,828,582 eq_in_max=917,845,017 notional_max=84,125,675 new_max=183,569,003 conv=False
+it=5 eq_last=1,640,349,868 eq_in_max=1,655,652,256 notional_max=183,569,003 new_max=331,130,451 conv=False
+it=6 eq_last=2,525,822,507 eq_in_max=2,553,411,248 notional_max=331,130,451 new_max=510,682,250 conv=False
+it=7 eq_last=3,418,336,983 eq_in_max=3,460,863,638 notional_max=510,682,250 new_max=692,172,728 conv=False
+it=8 eq_last=4,168,453,505 eq_in_max=4,226,065,587 notional_max=692,172,728 new_max=845,213,117 conv=False
+it=9 eq_last=4,690,489,434 eq_in_max=4,760,808,551 notional_max=845,213,117 new_max=952,161,710 conv=False
+it=10 eq_last=4,983,042,197 eq_in_max=5,062,229,448 notional_max=952,161,710 new_max=1,012,445,890 conv=False
+it=11 eq_last=5,103,756,214 eq_in_max=5,187,932,839 notional_max=1,012,445,890 new_max=1,037,586,568 conv=False
+FINAL net=5,126,308,978 mdd=17.27% eq[-1]=5,126,558,978 peak=5,212,809,254
+t=0s

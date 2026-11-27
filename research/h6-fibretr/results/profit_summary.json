@@ -1,0 +1,443 @@
+[
+ {
+  "pair": "btcusd",
+  "best_cfg": "pyr",
+  "roi_pct": 1246725,
+  "mdd_pct": 0.9,
+  "g_opt": 10.0
+ },
+ {
+  "pair": "usdrub",
+  "best_cfg": "pyr",
+  "roi_pct": 973136,
+  "mdd_pct": 4.3,
+  "g_opt": 33.0
+ },
+ {
+  "pair": "ethusd",
+  "best_cfg": "pyr",
+  "roi_pct": 675750,
+  "mdd_pct": 1.0,
+  "g_opt": 6.0
+ },
+ {
+  "pair": "cnyrub",
+  "best_cfg": "pyr",
+  "roi_pct": 534203,
+  "mdd_pct": 7.4,
+  "g_opt": 34.0
+ },
+ {
+  "pair": "eurrub",
+  "best_cfg": "pyr",
+  "roi_pct": 520190,
+  "mdd_pct": 6.9,
+  "g_opt": 32.0
+ },
+ {
+  "pair": "tryrub",
+  "best_cfg": "pyr",
+  "roi_pct": 238232,
+  "mdd_pct": 3.3,
+  "g_opt": 10.0
+ },
+ {
+  "pair": "usdjpy",
+  "best_cfg": "pyr",
+  "roi_pct": 208687,
+  "mdd_pct": 3.7,
+  "g_opt": 40.0
+ },
+ {
+  "pair": "usdils",
+  "best_cfg": "pyr",
+  "roi_pct": 200282,
+  "mdd_pct": 8.1,
+  "g_opt": 20.0
+ },
+ {
+  "pair": "gbpusd",
+  "best_cfg": "pyr",
+  "roi_pct": 175828,
+  "mdd_pct": 3.9,
+  "g_opt": 40.0
+ },
+ {
+  "pair": "audjpy",
+  "best_cfg": "pyr",
+  "roi_pct": 171279,
+  "mdd_pct": 5.0,
+  "g_opt": 40.0
+ },
+ {
+  "pair": "xauusd",
+  "best_cfg": "pyr",
+  "roi_pct": 165813,
+  "mdd_pct": 2.2,
+  "g_opt": 19.0
+ },
+ {
+  "pair": "eurusd",
+  "best_cfg": "pyr",
+  "roi_pct": 140237,
+  "mdd_pct": 3.6,
+  "g_opt": 40.0
+ },
+ {
+  "pair": "eurjpy",
+  "best_cfg": "pyr",
+  "roi_pct": 134786,
+  "mdd_pct": 3.1,
+  "g_opt": 40.0
+ },
+ {
+  "pair": "audusd",
+  "best_cfg": "pyr",
+  "roi_pct": 125295,
+  "mdd_pct": 5.4,
+  "g_opt": 40.0
+ },
+ {
+  "pair": "gbpjpy",
+  "best_cfg": "pyr",
+  "roi_pct": 125127,
+  "mdd_pct": 4.6,
+  "g_opt": 40.0
+ },
+ {
+  "pair": "usdcad",
+  "best_cfg": "pyr",
+  "roi_pct": 124454,
+  "mdd_pct": 3.7,
+  "g_opt": 40.0
+ },
+ {
+  "pair": "usdchf",
+  "best_cfg": "pyr",
+  "roi_pct": 116474,
+  "mdd_pct": 10.9,
+  "g_opt": 40.0
+ },
+ {
+  "pair": "chfjpy",
+  "best_cfg": "pyr",
+  "roi_pct": 101073,
+  "mdd_pct": 6.0,
+  "g_opt": 40.0
+ },
+ {
+  "pair": "eurtry",
+  "best_cfg": "pyr",
+  "roi_pct": 92477,
+  "mdd_pct": 5.7,
+  "g_opt": 10.0
+ },
+ {
+  "pair": "euraud",
+  "best_cfg": "pyr",
+  "roi_pct": 84843,
+  "mdd_pct": 9.5,
+  "g_opt": 40.0
+ },
+ {
+  "pair": "audcad",
+  "best_cfg": "pyr",
+  "roi_pct": 46369,
+  "mdd_pct": 8.6,
+  "g_opt": 40.0
+ },
+ {
+  "pair": "usdtry",
+  "best_cfg": "pyr",
+  "roi_pct": 36344,
+  "mdd_pct": 13.9,
+  "g_opt": 10.0
+ },
+ {
+  "pair": "wdc",
+  "best_cfg": "pyr",
+  "roi_pct": 32203,
+  "mdd_pct": 6.1,
+  "g_opt": 5.0
+ },
+ {
+  "pair": "tsla",
+  "best_cfg": "pyr",
+  "roi_pct": 31186,
+  "mdd_pct": 5.2,
+  "g_opt": 9.0
+ },
+ {
+  "pair": "crm",
+  "best_cfg": "pyr",
+  "roi_pct": 24216,
+  "mdd_pct": 10.9,
+  "g_opt": 10.0
+ },
+ {
+  "pair": "pypl",
+  "best_cfg": "pyr",
+  "roi_pct": 17385,
+  "mdd_pct": 9.8,
+  "g_opt": 10.0
+ },
+ {
+  "pair": "dell",
+  "best_cfg": "pyr",
+  "roi_pct": 15901,
+  "mdd_pct": 6.5,
+  "g_opt": 4.0
+ },
+ {
+  "pair": "amd",
+  "best_cfg": "pyr",
+  "roi_pct": 13739,
+  "mdd_pct": 8.3,
+  "g_opt": 5.0
+ },
+ {
+  "pair": "coin",
+  "best_cfg": "pyr",
+  "roi_pct": 6027,
+  "mdd_pct": 15.0,
+  "g_opt": 3.568948432803154
+ },
+ {
+  "pair": "nvda",
+  "best_cfg": "base",
+  "roi_pct": 5131,
+  "mdd_pct": 12.4,
+  "g_opt": 10.0
+ },
+ {
+  "pair": "gbpaud",
+  "best_cfg": "pyr",
+  "roi_pct": 1719,
+  "mdd_pct": 15.0,
+  "g_opt": 2.0899826288223267
+ },
+ {
+  "pair": "intc",
+  "best_cfg": "pyr",
+  "roi_pct": 1164,
+  "mdd_pct": 15.0,
+  "g_opt": 0.34951329231262207
+ },
+ {
+  "pair": "mstr",
+  "best_cfg": "base",
+  "roi_pct": 1031,
+  "mdd_pct": 15.0,
+  "g_opt": 1.5050136297941208
+ },
+ {
+  "pair": "nvtk",
+  "best_cfg": "pyr",
+  "roi_pct": 530,
+  "mdd_pct": 15.0,
+  "g_opt": 0.10757134854793549
+ },
+ {
+  "pair": "avgo",
+  "best_cfg": "base",
+  "roi_pct": 502,
+  "mdd_pct": 15.0,
+  "g_opt": 0.7873014211654663
+ },
+ {
+  "pair": "orcl",
+  "best_cfg": "base",
+  "roi_pct": 357,
+  "mdd_pct": 15.0,
+  "g_opt": 0.3992287218570709
+ },
+ {
+  "pair": "eurgbp",
+  "best_cfg": "pyr",
+  "roi_pct": 184,
+  "mdd_pct": 15.0,
+  "g_opt": 0.19720256328582764
+ },
+ {
+  "pair": "nzdusd",
+  "best_cfg": "pyr",
+  "roi_pct": 139,
+  "mdd_pct": 15.0,
+  "g_opt": 0.0741112232208252
+ },
+ {
+  "pair": "eurchf",
+  "best_cfg": "pyr",
+  "roi_pct": 110,
+  "mdd_pct": 15.0,
+  "g_opt": 0.18966853618621826
+ },
+ {
+  "pair": "gbpcad",
+  "best_cfg": "pyr",
+  "roi_pct": 102,
+  "mdd_pct": 15.0,
+  "g_opt": 0.12476980686187744
+ },
+ {
+  "pair": "eurnzd",
+  "best_cfg": "pyr",
+  "roi_pct": 93,
+  "mdd_pct": 15.0,
+  "g_opt": 0.09707033634185791
+ },
+ {
+  "pair": "usdnok",
+  "best_cfg": "pyr",
+  "roi_pct": 83,
+  "mdd_pct": 15.0,
+  "g_opt": 0.03745377063751221
+ },
+ {
+  "pair": "audchf",
+  "best_cfg": "pyr",
+  "roi_pct": 73,
+  "mdd_pct": 15.0,
+  "g_opt": 0.08419930934906006
+ },
+ {
+  "pair": "gmkn",
+  "best_cfg": "pyr",
+  "roi_pct": 69,
+  "mdd_pct": 15.0,
+  "g_opt": 0.021012082695961
+ },
+ {
+  "pair": "usdzar",
+  "best_cfg": "pyr",
+  "roi_pct": 41,
+  "mdd_pct": 15.0,
+  "g_opt": 0.015004873275756836
+ },
+ {
+  "pair": "usdmxn",
+  "best_cfg": "pyr",
+  "roi_pct": 38,
+  "mdd_pct": 15.0,
+  "g_opt": 0.013956129550933838
+ },
+ {
+  "pair": "nlmk",
+  "best_cfg": "pyr",
+  "roi_pct": 31,
+  "mdd_pct": 15.0,
+  "g_opt": 0.008236348628997803
+ },
+ {
+  "pair": "gbpchf",
+  "best_cfg": "pyr",
+  "roi_pct": 26,
+  "mdd_pct": 15.0,
+  "g_opt": 0.05141854286193848
+ },
+ {
+  "pair": "gbpnzd",
+  "best_cfg": "pyr",
+  "roi_pct": 24,
+  "mdd_pct": 15.0,
+  "g_opt": 0.04840254783630371
+ },
+ {
+  "pair": "vtbr",
+  "best_cfg": "pyr",
+  "roi_pct": 24,
+  "mdd_pct": 15.0,
+  "g_opt": 0.024764299392700195
+ },
+ {
+  "pair": "googl",
+  "best_cfg": "base",
+  "roi_pct": 23,
+  "mdd_pct": 15.0,
+  "g_opt": 0.22551342844963074
+ },
+ {
+  "pair": "lco",
+  "best_cfg": "pyr",
+  "roi_pct": 10,
+  "mdd_pct": 15.0,
+  "g_opt": 0.007611066102981567
+ },
+ {
+  "pair": "chmf",
+  "best_cfg": "pyr",
+  "roi_pct": 10,
+  "mdd_pct": 15.0,
+  "g_opt": 0.006905481219291687
+ },
+ {
+  "pair": "amzn",
+  "best_cfg": "pyr",
+  "roi_pct": 9,
+  "mdd_pct": 15.0,
+  "g_opt": 0.06819203495979309
+ },
+ {
+  "pair": "ibit",
+  "best_cfg": "base",
+  "roi_pct": 8,
+  "mdd_pct": 15.0,
+  "g_opt": 0.11720314621925354
+ },
+ {
+  "pair": "mrk",
+  "best_cfg": "pyr",
+  "roi_pct": 8,
+  "mdd_pct": 15.0,
+  "g_opt": 0.04657134413719177
+ },
+ {
+  "pair": "hpe",
+  "best_cfg": "pyr",
+  "roi_pct": 5,
+  "mdd_pct": 15.0,
+  "g_opt": 0.009225532412528992
+ },
+ {
+  "pair": "eurcad",
+  "best_cfg": "pyr",
+  "roi_pct": 3,
+  "mdd_pct": 15.0,
+  "g_opt": 0.046672821044921875
+ },
+ {
+  "pair": "adbe",
+  "best_cfg": "pyr",
+  "roi_pct": 3,
+  "mdd_pct": 15.0,
+  "g_opt": 0.018259286880493164
+ },
+ {
+  "pair": "usdsek",
+  "best_cfg": "pyr",
+  "roi_pct": 2,
+  "mdd_pct": 15.0,
+  "g_opt": 0.014365315437316895
+ },
+ {
+  "pair": "rosn",
+  "best_cfg": "pyr",
+  "roi_pct": 1,
+  "mdd_pct": 15.0,
+  "g_opt": 0.007255971431732178
+ },
+ {
+  "pair": "gs",
+  "best_cfg": "base",
+  "roi_pct": 1,
+  "mdd_pct": 15.0,
+  "g_opt": 0.11862695217132568
+ },
+ {
+  "pair": "xom",
+  "best_cfg": "base",
+  "roi_pct": 1,
+  "mdd_pct": 15.0,
+  "g_opt": 0.16665950417518616
+ }
+]

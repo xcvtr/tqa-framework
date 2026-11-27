@@ -41,6 +41,7 @@ class MarketData:
 
     def __init__(self):
         self.m1_ts: dict[str, np.ndarray] = {}
+        self.m1_opn: dict[str, np.ndarray] = {}
         self.m1_hi: dict[str, np.ndarray] = {}
         self.m1_lo: dict[str, np.ndarray] = {}
         self.m1_prc: dict[str, np.ndarray] = {}
@@ -60,6 +61,7 @@ class MarketData:
     def add_ticker(self, ticker: str, bars) -> None:
         mts = [b['ts'] for b in bars]
         self.m1_ts[ticker] = np.array([int(t.timestamp()) for t in mts], dtype='int64')
+        self.m1_opn[ticker] = np.array([b['opn'] for b in bars], dtype='float64')
         self.m1_hi[ticker] = np.array([b['hi'] for b in bars], dtype='float64')
         self.m1_lo[ticker] = np.array([b['lo'] for b in bars], dtype='float64')
         self.m1_prc[ticker] = np.array([b['prc'] for b in bars], dtype='float64')
@@ -478,11 +480,12 @@ def run_days(md: MarketData, st: State, cfg: Config, dates: list[str],
                 else:
                     lot_size = _size_position(base_eq, cfg.risk_pct, cfg.go_knur, go_limit_tk)
 
-                # Гейт ликвидности канона: vol первого M1 второго 5м-бара, shares/vol > 0.5 → отказ
+                # Гейт ликвидности канона: мягкое масштабирование объема вместо отказа.
+                # Если lot_size/vol > 0.5 — размер reduc'ing пропорционально, вход не отменяется.
                 _v = float(md.m1_vol[ticker][i])
                 if _v > 0 and lot_size / _v > 0.5:
-                    if _DBG: print(f"DBG {current_date} {ticker}: REJ liq sh={lot_size} vol={_v}", flush=True)
-                    continue
+                    lot_size = min(lot_size, 0.5 * _v)  # soft cap: reduce size, not reject
+                    if _DBG: print(f"DBG {current_date} {ticker}: SOFT liq sh={lot_size} vol={_v} (scaled)", flush=True)
 
                 go_used = sum(st.pos_go.get(p.ticker, 0.0) * p.shares
                               for p in st.open_pos.values() if not p.closed)

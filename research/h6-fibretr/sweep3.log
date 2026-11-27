@@ -1,0 +1,56 @@
+pairs=41 total=10,250,000 regime=both combos=12
+load [audchf] n_base=15661
+load [chfjpy] n_base=16469
+load [audusd] n_base=23831
+load [audjpy] n_base=16837
+load [audcad] n_base=15127
+load [audnzd] n_base=15099
+load [euraud] n_base=14863
+load [usdchf] n_base=28481
+load [nzdusd] n_base=24275
+load [gbpusd] n_base=25692
+load [eurusd] n_base=25788
+load [usdjpy] n_base=26126
+load [eurgbp] n_base=18414
+load [usdcad] n_base=30148
+load [eurchf] n_base=19388
+load [gbpnzd] n_base=15869
+load [usdrub] n_base=25733
+load [eurrub] n_base=18378
+load [eurjpy] n_base=17271
+load [eurcad] n_base=14928
+load [cnyrub] n_base=30119
+load [gbpjpy] n_base=16988
+load [eurnzd] n_base=16599
+load [gbpaud] n_base=14600
+load [tryrub] n_base=23271
+load [eurnok] n_base=41179
+load [gbpcad] n_base=15021
+load [usdzar] n_base=62280
+load [gbpchf] n_base=15044
+load [usddkk] n_base=28785
+load [usdnok] n_base=34649
+load [usdmxn] n_base=56651
+load [eurdkk] n_base=101613
+load [usdsek] n_base=39494
+load [eursek] n_base=48801
+load [eurcny] n_base=15410
+load [usdtry] n_base=113845
+load [eurtry] n_base=49395
+load [usdcny] n_base=36634
+load [usdsgd] n_base=37127
+load [usdils] n_base=76855
+loaded 41/41
+combo step=0.25 nlv=1 add=0.5 g=0.1 iso_net=1,579,130,634 iso_mdd=34.1 port_net=12,096,766 port_mdd=1.3
+combo step=0.25 nlv=1 add=0.5 g=0.15 iso_net=61,096,986,311 iso_mdd=50.4 port_net=22,693,762 port_mdd=1.9
+combo step=0.25 nlv=1 add=0.5 g=0.2 iso_net=1,354,673,703,585 iso_mdd=59.9 port_net=38,265,387 port_mdd=2.6
+combo step=0.25 nlv=1 add=1.0 g=0.1 iso_net=33,057,801,277 iso_mdd=41.2 port_net=20,576,646 port_mdd=1.7
+combo step=0.25 nlv=1 add=1.0 g=0.15 iso_net=2,465,103,601,869 iso_mdd=52.5 port_net=43,054,044 port_mdd=2.5
+combo step=0.25 nlv=1 add=1.0 g=0.2 iso_net=70,629,431,195,748 iso_mdd=62.9 port_net=81,744,866 port_mdd=3.8
+combo step=0.25 nlv=2 add=0.5 g=0.1 iso_net=26,138,760,039 iso_mdd=41.2 port_net=19,442,572 port_mdd=1.7
+combo step=0.25 nlv=2 add=0.5 g=0.15 iso_net=2,018,842,989,776 iso_mdd=53.7 port_net=40,142,882 port_mdd=2.6
+combo step=0.25 nlv=2 add=0.5 g=0.2 iso_net=60,414,285,068,757 iso_mdd=64.1 port_net=75,114,525 port_mdd=4.0
+combo step=0.25 nlv=2 add=1.0 g=0.1 iso_net=2,963,400,509,069 iso_mdd=47.2 port_net=44,087,842 port_mdd=2.6
+combo step=0.25 nlv=2 add=1.0 g=0.15 iso_net=354,483,237,541,904 iso_mdd=64.8 port_net=114,035,586 port_mdd=4.6
+combo step=0.25 nlv=2 add=1.0 g=0.2 iso_net=12,166,848,897,595,220 iso_mdd=73.1 port_net=272,806,862 port_mdd=7.8
+DONE

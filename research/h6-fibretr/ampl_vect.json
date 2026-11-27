@@ -1,0 +1,316 @@
+{
+ "period": "2019-01-01..2026-12-31",
+ "pairs": [
+  "audusd",
+  "eurgbp",
+  "eurjpy",
+  "eurusd",
+  "gbpusd",
+  "usdcad",
+  "usdchf",
+  "usdjpy",
+  "xauusd"
+ ],
+ "configs": {
+  "base": {
+   "n": 504531,
+   "mean_usd": 41.99,
+   "wr": 0.5377,
+   "sum_usd": 21186088.0,
+   "mdd_usd": 273892.0,
+   "cross": 9,
+   "t_pairs": 2.35,
+   "by_pair": {
+    "audusd": 37.83,
+    "eurgbp": 7.0,
+    "eurjpy": 31.07,
+    "eurusd": 24.07,
+    "gbpusd": 32.59,
+    "usdcad": 22.88,
+    "usdchf": 24.35,
+    "usdjpy": 41.47,
+    "xauusd": 207.58
+   }
+  },
+  "trail_0.5_0.5": {
+   "n": 504531,
+   "mean_usd": 6899.83,
+   "wr": 0.8223,
+   "sum_usd": 3481178940.0,
+   "mdd_usd": 568.0,
+   "cross": 9,
+   "t_pairs": 1.75,
+   "by_pair": {
+    "audusd": 2562.47,
+    "eurgbp": 2112.98,
+    "eurjpy": 7148.75,
+    "eurusd": 2132.4,
+    "gbpusd": 1998.23,
+    "usdcad": 1758.49,
+    "usdchf": 3877.4,
+    "usdjpy": 7817.3,
+    "xauusd": 46472.23
+   }
+  },
+  "trail_1.0_0.5": {
+   "n": 504531,
+   "mean_usd": 6906.59,
+   "wr": 0.9231,
+   "sum_usd": 3484587843.0,
+   "mdd_usd": 568.0,
+   "cross": 9,
+   "t_pairs": 1.75,
+   "by_pair": {
+    "audusd": 2569.31,
+    "eurgbp": 2117.62,
+    "eurjpy": 7154.12,
+    "eurusd": 2137.08,
+    "gbpusd": 2003.85,
+    "usdcad": 1762.24,
+    "usdchf": 3882.07,
+    "usdjpy": 7822.58,
+    "xauusd": 46498.85
+   }
+  },
+  "trail_0.5_1.0": {
+   "n": 504531,
+   "mean_usd": 6894.06,
+   "wr": 0.7569,
+   "sum_usd": 3478266132.0,
+   "mdd_usd": 1661.0,
+   "cross": 9,
+   "t_pairs": 1.75,
+   "by_pair": {
+    "audusd": 2556.32,
+    "eurgbp": 2108.24,
+    "eurjpy": 7146.41,
+    "eurusd": 2127.46,
+    "gbpusd": 1993.21,
+    "usdcad": 1754.68,
+    "usdchf": 3872.87,
+    "usdjpy": 7812.76,
+    "xauusd": 46452.5
+   }
+  },
+  "trail_1.0_1.0": {
+   "n": 504531,
+   "mean_usd": 6900.84,
+   "wr": 0.8375,
+   "sum_usd": 3481688757.0,
+   "mdd_usd": 568.0,
+   "cross": 9,
+   "t_pairs": 1.75,
+   "by_pair": {
+    "audusd": 2563.23,
+    "eurgbp": 2112.85,
+    "eurjpy": 7151.86,
+    "eurusd": 2132.13,
+    "gbpusd": 1998.75,
+    "usdcad": 1758.46,
+    "usdchf": 3877.62,
+    "usdjpy": 7818.04,
+    "xauusd": 46479.26
+   }
+  },
+  "trail_0.5_1.5": {
+   "n": 504531,
+   "mean_usd": 6891.14,
+   "wr": 0.7273,
+   "sum_usd": 3476792426.0,
+   "mdd_usd": 3233.0,
+   "cross": 9,
+   "t_pairs": 1.75,
+   "by_pair": {
+    "audusd": 2551.45,
+    "eurgbp": 2105.29,
+    "eurjpy": 7151.89,
+    "eurusd": 2123.27,
+    "gbpusd": 1990.76,
+    "usdcad": 1751.95,
+    "usdchf": 3871.15,
+    "usdjpy": 7810.15,
+    "xauusd": 46442.41
+   }
+  },
+  "trail_1.0_1.5": {
+   "n": 504531,
+   "mean_usd": 6897.85,
+   "wr": 0.7814,
+   "sum_usd": 3480179914.0,
+   "mdd_usd": 1332.0,
+   "cross": 9,
+   "t_pairs": 1.75,
+   "by_pair": {
+    "audusd": 2558.4,
+    "eurgbp": 2109.95,
+    "eurjpy": 7157.38,
+    "eurusd": 2127.94,
+    "gbpusd": 1996.28,
+    "usdcad": 1755.67,
+    "usdchf": 3875.87,
+    "usdjpy": 7815.38,
+    "xauusd": 46468.42
+   }
+  },
+  "trail_0.5_2.0": {
+   "n": 504531,
+   "mean_usd": 6890.15,
+   "wr": 0.7117,
+   "sum_usd": 3476296344.0,
+   "mdd_usd": 5101.0,
+   "cross": 9,
+   "t_pairs": 1.75,
+   "by_pair": {
+    "audusd": 2547.16,
+    "eurgbp": 2102.86,
+    "eurjpy": 7162.82,
+    "eurusd": 2120.03,
+    "gbpusd": 1991.17,
+    "usdcad": 1750.32,
+    "usdchf": 3871.31,
+    "usdjpy": 7809.21,
+    "xauusd": 46436.48
+   }
+  },
+  "trail_1.0_2.0": {
+   "n": 504531,
+   "mean_usd": 6896.75,
+   "wr": 0.7529,
+   "sum_usd": 3479622744.0,
+   "mdd_usd": 2265.0,
+   "cross": 9,
+   "t_pairs": 1.75,
+   "by_pair": {
+    "audusd": 2554.02,
+    "eurgbp": 2107.44,
+    "eurjpy": 7168.3,
+    "eurusd": 2124.81,
+    "gbpusd": 1996.61,
+    "usdcad": 1754.11,
+    "usdchf": 3875.99,
+    "usdjpy": 7814.49,
+    "xauusd": 46461.01
+   }
+  },
+  "pyr_0.5_1": {
+   "n": 504531,
+   "mean_usd": 70.06,
+   "wr": 0.5288,
+   "sum_usd": 35347705.0,
+   "mdd_usd": 568348.0,
+   "cross": 9,
+   "t_pairs": 2.26,
+   "by_pair": {
+    "audusd": 61.88,
+    "eurgbp": 4.88,
+    "eurjpy": 50.26,
+    "eurusd": 38.85,
+    "gbpusd": 54.42,
+    "usdcad": 38.21,
+    "usdchf": 39.71,
+    "usdjpy": 72.06,
+    "xauusd": 356.86
+   }
+  },
+  "pyr_0.5_2": {
+   "n": 504531,
+   "mean_usd": 84.21,
+   "wr": 0.5202,
+   "sum_usd": 42484870.0,
+   "mdd_usd": 883368.0,
+   "cross": 8,
+   "t_pairs": 2.14,
+   "by_pair": {
+    "audusd": 72.16,
+    "eurgbp": -6.37,
+    "eurjpy": 57.59,
+    "eurusd": 44.32,
+    "gbpusd": 65.5,
+    "usdcad": 45.97,
+    "usdchf": 46.08,
+    "usdjpy": 91.77,
+    "xauusd": 447.82
+   }
+  },
+  "pyr_1.0_1": {
+   "n": 504531,
+   "mean_usd": 56.14,
+   "wr": 0.5202,
+   "sum_usd": 28323254.0,
+   "mdd_usd": 588912.0,
+   "cross": 8,
+   "t_pairs": 2.14,
+   "by_pair": {
+    "audusd": 48.11,
+    "eurgbp": -4.25,
+    "eurjpy": 38.39,
+    "eurusd": 29.55,
+    "gbpusd": 43.67,
+    "usdcad": 30.65,
+    "usdchf": 30.72,
+    "usdjpy": 61.18,
+    "xauusd": 298.55
+   }
+  },
+  "pyr_1.0_2": {
+   "n": 504531,
+   "mean_usd": 42.47,
+   "wr": 0.5024,
+   "sum_usd": 21426656.0,
+   "mdd_usd": 1777043.0,
+   "cross": 8,
+   "t_pairs": 1.69,
+   "by_pair": {
+    "audusd": 30.86,
+    "eurgbp": -33.75,
+    "eurjpy": 22.0,
+    "eurusd": 16.41,
+    "gbpusd": 33.26,
+    "usdcad": 23.31,
+    "usdchf": 19.12,
+    "usdjpy": 59.14,
+    "xauusd": 273.13
+   }
+  },
+  "pyr_1.5_1": {
+   "n": 504531,
+   "mean_usd": 42.22,
+   "wr": 0.5111,
+   "sum_usd": 21301329.0,
+   "mdd_usd": 725963.0,
+   "cross": 8,
+   "t_pairs": 1.97,
+   "by_pair": {
+    "audusd": 34.33,
+    "eurgbp": -13.37,
+    "eurjpy": 26.52,
+    "eurusd": 20.24,
+    "gbpusd": 32.92,
+    "usdcad": 23.09,
+    "usdchf": 21.73,
+    "usdjpy": 50.3,
+    "xauusd": 240.3
+   }
+  },
+  "pyr_1.5_2": {
+   "n": 504531,
+   "mean_usd": 0.81,
+   "wr": 0.4849,
+   "sum_usd": 408057.0,
+   "mdd_usd": 5667018.0,
+   "cross": 4,
+   "t_pairs": 0.18,
+   "by_pair": {
+    "audusd": -10.42,
+    "eurgbp": -61.06,
+    "eurjpy": -13.38,
+    "eurusd": -11.46,
+    "gbpusd": 1.05,
+    "usdcad": 0.69,
+    "usdchf": -7.73,
+    "usdjpy": 26.59,
+    "xauusd": 98.61
+   }
+  }
+ }
+}

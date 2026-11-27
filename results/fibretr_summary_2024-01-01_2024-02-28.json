@@ -1,0 +1,22 @@
+{
+ "start": "2024-01-01",
+ "end": "2024-02-28",
+ "capital": 500.0,
+ "X": 70,
+ "entry": "both",
+ "L": 5,
+ "rat": 4.0,
+ "atr_n": 14,
+ "tickers": [
+  "eurusd"
+ ],
+ "per_ticker": {
+  "eurusd": {
+   "n_trades": 0,
+   "final_equity": 500.0,
+   "signals": 0,
+   "blocked_regime": 0
+  }
+ },
+ "n_trades_total": 0
+}

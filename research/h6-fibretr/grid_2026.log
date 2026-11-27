@@ -1,0 +1,73 @@
+[eurusd] imp=22188 res(['break', 'n_ATR', 'frac', 'horizon'])=6112 9s
+[gbpusd] imp=22187 res(['break', 'n_ATR', 'frac', 'horizon'])=6368 9s
+[usdjpy] imp=22181 res(['break', 'n_ATR', 'frac', 'horizon'])=4896 10s
+[usdchf] imp=22002 res(['break', 'n_ATR', 'frac', 'horizon'])=6400 10s
+[usdcad] imp=22187 res(['break', 'n_ATR', 'frac', 'horizon'])=6176 10s
+[audusd] imp=22188 res(['break', 'n_ATR', 'frac', 'horizon'])=5792 10s
+[nzdusd] imp=21995 res(['break', 'n_ATR', 'frac', 'horizon'])=5824 10s
+[audcad] imp=21950 res(['break', 'n_ATR', 'frac', 'horizon'])=5088 10s
+[audnzd] imp=21574 res(['break', 'n_ATR', 'frac', 'horizon'])=5536 10s
+[audjpy] imp=22181 res(['break', 'n_ATR', 'frac', 'horizon'])=4960 10s
+[gbpnzd] imp=21574 res(['break', 'n_ATR', 'frac', 'horizon'])=5120 18s
+[audchf] imp=21574 res(['break', 'n_ATR', 'frac', 'horizon'])=5728 9s
+[euraud] imp=22188 res(['break', 'n_ATR', 'frac', 'horizon'])=5536 10s
+[chfjpy] imp=21574 res(['break', 'n_ATR', 'frac', 'horizon'])=4640 10s
+[eurgbp] imp=22188 res(['break', 'n_ATR', 'frac', 'horizon'])=4896 9s
+[eurchf] imp=21950 res(['break', 'n_ATR', 'frac', 'horizon'])=5888 14s
+[eurjpy] imp=22181 res(['break', 'n_ATR', 'frac', 'horizon'])=5184 10s
+[eurnzd] imp=21574 res(['break', 'n_ATR', 'frac', 'horizon'])=5248 14s
+[eurcad] imp=21950 res(['break', 'n_ATR', 'frac', 'horizon'])=5440 9s
+[eurnok] imp=21332 res(['break', 'n_ATR', 'frac', 'horizon'])=3872 15s
+[gbpaud] imp=21950 res(['break', 'n_ATR', 'frac', 'horizon'])=5472 14s
+[gbpcad] imp=21950 res(['break', 'n_ATR', 'frac', 'horizon'])=5696 18s
+[gbpchf] imp=21574 res(['break', 'n_ATR', 'frac', 'horizon'])=6272 18s
+[gbpjpy] imp=22181 res(['break', 'n_ATR', 'frac', 'horizon'])=5216 10s
+[usdnok] imp=21334 res(['break', 'n_ATR', 'frac', 'horizon'])=4512 18s
+[usdzar] imp=21574 res(['break', 'n_ATR', 'frac', 'horizon'])=5760 14s
+[usdrub] imp=8441 res(['break', 'n_ATR', 'frac', 'horizon'])=3392 5s
+[eurrub] imp=8441 res(['break', 'n_ATR', 'frac', 'horizon'])=3104 6s
+[usdmxn] imp=21949 res(['break', 'n_ATR', 'frac', 'horizon'])=6560 18s
+[usddkk] imp=21649 res(['break', 'n_ATR', 'frac', 'horizon'])=6272 18s
+[eurdkk] imp=21849 res(['break', 'n_ATR', 'frac', 'horizon'])=3808 13s
+[usdsek] imp=21334 res(['break', 'n_ATR', 'frac', 'horizon'])=5824 14s
+[eursek] imp=21332 res(['break', 'n_ATR', 'frac', 'horizon'])=4320 14s
+[cnyrub] imp=8432 res(['break', 'n_ATR', 'frac', 'horizon'])=3520 4s
+[tryrub] imp=3003 res(['break', 'n_ATR', 'frac', 'horizon'])=1856 1s
+[usdcny] imp=21195 res(['break', 'n_ATR', 'frac', 'horizon'])=5216 18s
+[eurcny] imp=21162 res(['break', 'n_ATR', 'frac', 'horizon'])=5504 14s
+[usdtry] imp=21598 res(['break', 'n_ATR', 'frac', 'horizon'])=6688 15s
+[eurtry] imp=21896 res(['break', 'n_ATR', 'frac', 'horizon'])=6048 15s
+[usdsgd] imp=21943 res(['break', 'n_ATR', 'frac', 'horizon'])=4608 14s
+[usdils] imp=21519 res(['break', 'n_ATR', 'frac', 'horizon'])=2528 15s
+take=break  na=1.0 ffrac=0.2 satr=1.0: n=6590 gross_med=-0.0543% gross_mean=-0.0561% WR=15% stop=85% win_cell=15%
+take=break  na=1.0 ffrac=0.2 satr=2.0: n=6590 gross_med=-0.0916% gross_mean=-0.0884% WR=30% stop=70% win_cell=30%
+take=break  na=1.0 ffrac=0.5 satr=1.0: n=6590 gross_med=-0.0543% gross_mean=-0.0561% WR=15% stop=85% win_cell=15%
+take=break  na=1.0 ffrac=0.5 satr=2.0: n=6590 gross_med=-0.0916% gross_mean=-0.0884% WR=30% stop=70% win_cell=30%
+take=break  na=2.0 ffrac=0.2 satr=1.0: n=6590 gross_med=-0.0543% gross_mean=-0.0561% WR=15% stop=85% win_cell=15%
+take=break  na=2.0 ffrac=0.2 satr=2.0: n=6590 gross_med=-0.0916% gross_mean=-0.0884% WR=30% stop=70% win_cell=30%
+take=break  na=2.0 ffrac=0.5 satr=1.0: n=6590 gross_med=-0.0543% gross_mean=-0.0561% WR=15% stop=85% win_cell=15%
+take=break  na=2.0 ffrac=0.5 satr=2.0: n=6590 gross_med=-0.0916% gross_mean=-0.0884% WR=30% stop=70% win_cell=30%
+take=frac   na=1.0 ffrac=0.2 satr=1.0: n=6590 gross_med=-0.0542% gross_mean=-0.0607% WR=15% stop=85% win_cell=15%
+take=frac   na=1.0 ffrac=0.2 satr=2.0: n=6590 gross_med=-0.0915% gross_mean=-0.0986% WR=30% stop=70% win_cell=30%
+take=frac   na=1.0 ffrac=0.5 satr=1.0: n=6590 gross_med=-0.0562% gross_mean=-0.0615% WR=10% stop=90% win_cell=10%
+take=frac   na=1.0 ffrac=0.5 satr=2.0: n=6590 gross_med=-0.0983% gross_mean=-0.0988% WR=24% stop=76% win_cell=24%
+take=frac   na=2.0 ffrac=0.2 satr=1.0: n=6590 gross_med=-0.0542% gross_mean=-0.0607% WR=15% stop=85% win_cell=15%
+take=frac   na=2.0 ffrac=0.2 satr=2.0: n=6590 gross_med=-0.0915% gross_mean=-0.0986% WR=30% stop=70% win_cell=30%
+take=frac   na=2.0 ffrac=0.5 satr=1.0: n=6590 gross_med=-0.0562% gross_mean=-0.0615% WR=10% stop=90% win_cell=10%
+take=frac   na=2.0 ffrac=0.5 satr=2.0: n=6590 gross_med=-0.0983% gross_mean=-0.0988% WR=24% stop=76% win_cell=24%
+take=horizon na=1.0 ffrac=0.2 satr=1.0: n=6590 gross_med=-0.0588% gross_mean=-0.0619% WR=3% stop=97% win_cell=3%
+take=horizon na=1.0 ffrac=0.2 satr=2.0: n=6590 gross_med=-0.1118% gross_mean=-0.0955% WR=9% stop=90% win_cell=9%
+take=horizon na=1.0 ffrac=0.5 satr=1.0: n=6590 gross_med=-0.0588% gross_mean=-0.0619% WR=3% stop=97% win_cell=3%
+take=horizon na=1.0 ffrac=0.5 satr=2.0: n=6590 gross_med=-0.1118% gross_mean=-0.0955% WR=9% stop=90% win_cell=9%
+take=horizon na=2.0 ffrac=0.2 satr=1.0: n=6590 gross_med=-0.0588% gross_mean=-0.0619% WR=3% stop=97% win_cell=3%
+take=horizon na=2.0 ffrac=0.2 satr=2.0: n=6590 gross_med=-0.1118% gross_mean=-0.0955% WR=9% stop=90% win_cell=9%
+take=horizon na=2.0 ffrac=0.5 satr=1.0: n=6590 gross_med=-0.0588% gross_mean=-0.0619% WR=3% stop=97% win_cell=3%
+take=horizon na=2.0 ffrac=0.5 satr=2.0: n=6590 gross_med=-0.1118% gross_mean=-0.0955% WR=9% stop=90% win_cell=9%
+take=n_ATR  na=1.0 ffrac=0.2 satr=1.0: n=6590 gross_med=-0.0557% gross_mean=-0.0613% WR=11% stop=89% win_cell=11%
+take=n_ATR  na=1.0 ffrac=0.2 satr=2.0: n=6590 gross_med=-0.0980% gross_mean=-0.0980% WR=25% stop=75% win_cell=25%
+take=n_ATR  na=1.0 ffrac=0.5 satr=1.0: n=6590 gross_med=-0.0557% gross_mean=-0.0613% WR=11% stop=89% win_cell=11%
+take=n_ATR  na=1.0 ffrac=0.5 satr=2.0: n=6590 gross_med=-0.0980% gross_mean=-0.0980% WR=25% stop=75% win_cell=25%
+take=n_ATR  na=2.0 ffrac=0.2 satr=1.0: n=6590 gross_med=-0.0573% gross_mean=-0.0622% WR=7% stop=93% win_cell=7%
+take=n_ATR  na=2.0 ffrac=0.2 satr=2.0: n=6590 gross_med=-0.1047% gross_mean=-0.0988% WR=18% stop=82% win_cell=18%
+take=n_ATR  na=2.0 ffrac=0.5 satr=1.0: n=6590 gross_med=-0.0573% gross_mean=-0.0622% WR=7% stop=93% win_cell=7%
+take=n_ATR  na=2.0 ffrac=0.5 satr=2.0: n=6590 gross_med=-0.1047% gross_mean=-0.0988% WR=18% stop=82% win_cell=18%

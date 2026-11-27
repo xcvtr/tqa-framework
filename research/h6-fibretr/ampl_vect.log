@@ -1,0 +1,35 @@
+load audusd
+  audusd: base=56973 trail1=56973 pyr1=56973
+load eurgbp
+  eurgbp: base=45857 trail1=45857 pyr1=45857
+load eurjpy
+  eurjpy: base=38334 trail1=38334 pyr1=38334
+load eurusd
+  eurusd: base=58676 trail1=58676 pyr1=58676
+load gbpusd
+  gbpusd: base=61506 trail1=61506 pyr1=61506
+load usdcad
+  usdcad: base=70913 trail1=70913 pyr1=70913
+load usdchf
+  usdchf: base=75138 trail1=75138 pyr1=75138
+load usdjpy
+  usdjpy: base=57272 trail1=57272 pyr1=57272
+load xauusd
+  xauusd: base=39862 trail1=39862 pyr1=39862
+=== AMPLIFIERS (VECTORIZED) ===
+base         n= 504531 mean=$    41.99 sum=$    21,186,088 mdd=$    273,892 wr=0.538 cross=9/9
+trail_0.5_0.5 n= 504531 mean=$  6899.83 sum=$ 3,481,178,940 mdd=$        568 wr=0.822 cross=9/9
+trail_1.0_0.5 n= 504531 mean=$  6906.59 sum=$ 3,484,587,843 mdd=$        568 wr=0.923 cross=9/9
+trail_0.5_1.0 n= 504531 mean=$  6894.06 sum=$ 3,478,266,132 mdd=$      1,661 wr=0.757 cross=9/9
+trail_1.0_1.0 n= 504531 mean=$  6900.84 sum=$ 3,481,688,757 mdd=$        568 wr=0.838 cross=9/9
+trail_0.5_1.5 n= 504531 mean=$  6891.14 sum=$ 3,476,792,426 mdd=$      3,233 wr=0.727 cross=9/9
+trail_1.0_1.5 n= 504531 mean=$  6897.85 sum=$ 3,480,179,914 mdd=$      1,332 wr=0.781 cross=9/9
+trail_0.5_2.0 n= 504531 mean=$  6890.15 sum=$ 3,476,296,344 mdd=$      5,101 wr=0.712 cross=9/9
+trail_1.0_2.0 n= 504531 mean=$  6896.75 sum=$ 3,479,622,744 mdd=$      2,265 wr=0.753 cross=9/9
+pyr_0.5_1    n= 504531 mean=$    70.06 sum=$    35,347,705 mdd=$    568,348 wr=0.529 cross=9/9
+pyr_0.5_2    n= 504531 mean=$    84.21 sum=$    42,484,870 mdd=$    883,368 wr=0.520 cross=8/9
+pyr_1.0_1    n= 504531 mean=$    56.14 sum=$    28,323,254 mdd=$    588,912 wr=0.520 cross=8/9
+pyr_1.0_2    n= 504531 mean=$    42.47 sum=$    21,426,656 mdd=$  1,777,043 wr=0.502 cross=8/9
+pyr_1.5_1    n= 504531 mean=$    42.22 sum=$    21,301,329 mdd=$    725,963 wr=0.511 cross=8/9
+pyr_1.5_2    n= 504531 mean=$     0.81 sum=$       408,057 mdd=$  5,667,018 wr=0.485 cross=4/9
+DONE

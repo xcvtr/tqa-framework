@@ -1,3 +1,4 @@
 __pycache__/
 *.pyc
 .pytest_cache/
+research/h6-fibretr/grid_v3_out_*.csv

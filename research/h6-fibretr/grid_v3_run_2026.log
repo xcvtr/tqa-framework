@@ -1,0 +1,58 @@
+[eurusd] 3s
+[gbpusd] 3s
+[usdjpy] 3s
+[usdchf] 3s
+[usdcad] 3s
+[audusd] 3s
+[nzdusd] 3s
+[audcad] 3s
+[audnzd] 3s
+[audjpy] 3s
+[gbpnzd] 3s
+[audchf] 3s
+[euraud] 3s
+[chfjpy] 3s
+[eurgbp] 3s
+[eurchf] 3s
+[eurjpy] 3s
+[eurnzd] 3s
+[eurcad] 3s
+[eurnok] 3s
+[gbpaud] 3s
+[gbpcad] 3s
+[gbpchf] 3s
+[gbpjpy] 3s
+[usdnok] 3s
+[usdzar] 3s
+[usdrub] 1s
+[eurrub] 1s
+[usdmxn] 3s
+[usddkk] 3s
+[eurdkk] 3s
+[usdsek] 3s
+[eursek] 3s
+[cnyrub] 1s
+[tryrub] 0s
+[usdcny] 2s
+[eurcny] 3s
+[usdtry] 3s
+[eurtry] 3s
+[usdsgd] 2s
+[usdils] 2s
+
+=== топ по net_med (net=gross-spr) ===
+('lim0_10', 'only2', 2.0, 0.5) n=2457 net_med=+0.0226 net_mean=+0.0448 WR=77% stop=4% take=95%
+('lim0_10', 'only2', 1.0, 0.5) n=2457 net_med=+0.0214 net_mean=+0.0430 WR=75% stop=6% take=94%
+('lim0_20', 'only2', 2.0, 0.5) n=2457 net_med=+0.0214 net_mean=+0.0389 WR=75% stop=6% take=94%
+('lim0_10', 'only2', 0.5, 0.5) n=2457 net_med=+0.0198 net_mean=+0.0423 WR=73% stop=8% take=92%
+('lim0_10', 'not0', 2.0, 0.5) n=4625 net_med=+0.0195 net_mean=+0.0463 WR=75% stop=4% take=95%
+('lim0_20', 'only2', 1.0, 0.5) n=2457 net_med=+0.0188 net_mean=+0.0365 WR=72% stop=9% take=91%
+('lim0_38', 'only2', 2.0, 0.5) n=2429 net_med=+0.0181 net_mean=+0.0276 WR=72% stop=9% take=91%
+('lim0_10', 'not0', 1.0, 0.5) n=4625 net_med=+0.0180 net_mean=+0.0441 WR=74% stop=6% take=94%
+('lim0_20', 'not0', 2.0, 0.5) n=4625 net_med=+0.0178 net_mean=+0.0390 WR=74% stop=6% take=94%
+('lim0_20', 'only2', 0.5, 0.5) n=2457 net_med=+0.0174 net_mean=+0.0358 WR=70% stop=11% take=89%
+('lim0_10', 'not0', 0.5, 0.5) n=4625 net_med=+0.0170 net_mean=+0.0428 WR=72% stop=8% take=92%
+('lim0_10', 'all', 2.0, 0.5) n=6591 net_med=+0.0168 net_mean=+0.0383 WR=73% stop=4% take=95%
+('lim0_20', 'not0', 1.0, 0.5) n=4625 net_med=+0.0160 net_mean=+0.0363 WR=71% stop=9% take=91%
+('lim0_38', 'not0', 2.0, 0.5) n=4582 net_med=+0.0153 net_mean=+0.0256 WR=70% stop=9% take=91%
+('lim0_10', 'all', 1.0, 0.5) n=6591 net_med=+0.0153 net_mean=+0.0363 WR=71% stop=6% take=94%

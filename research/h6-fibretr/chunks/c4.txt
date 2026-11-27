@@ -1,0 +1,1 @@
+mgnt,moex,mrk,msft,mstr,mtlr,mtss,ndx,nflx,nlmk,nvda,nvtk,nzdusd,orcl,pep

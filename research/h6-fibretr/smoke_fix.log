@@ -1,0 +1,19 @@
+pairs=4 total=1,000,000 regime=both combos=12
+load [eurusd] n_base=25788
+load [gbpusd] n_base=25688
+load [usdjpy] n_base=26123
+load [usdchf] n_base=28478
+loaded 4/4
+combo step=0.25 nlv=1 add=0.5 g=0.1 iso_net=2,064,808 iso_mdd=1.7 port_net=1,978,773 port_mdd=1.8
+combo step=0.25 nlv=1 add=0.5 g=0.15 iso_net=4,469,927 iso_mdd=2.7 port_net=4,123,449 port_mdd=2.7
+combo step=0.25 nlv=1 add=0.5 g=0.2 iso_net=8,893,054 iso_mdd=3.8 port_net=7,792,259 port_mdd=3.6
+combo step=0.25 nlv=1 add=1.0 g=0.1 iso_net=3,612,865 iso_mdd=2.3 port_net=3,373,679 port_mdd=2.4
+combo step=0.25 nlv=1 add=1.0 g=0.15 iso_net=9,273,859 iso_mdd=3.8 port_net=8,090,760 port_mdd=3.6
+combo step=0.25 nlv=1 add=1.0 g=0.2 iso_net=22,429,373 iso_mdd=5.4 port_net=17,818,919 port_mdd=4.7
+combo step=0.25 nlv=2 add=0.5 g=0.1 iso_net=3,469,358 iso_mdd=2.4 port_net=3,243,554 port_mdd=2.4
+combo step=0.25 nlv=2 add=0.5 g=0.15 iso_net=8,788,557 iso_mdd=3.9 port_net=7,688,494 port_mdd=3.6
+combo step=0.25 nlv=2 add=0.5 g=0.2 iso_net=20,939,797 iso_mdd=5.5 port_net=16,717,957 port_mdd=4.7
+combo step=0.25 nlv=2 add=1.0 g=0.1 iso_net=9,003,440 iso_mdd=4.0 port_net=7,848,736 port_mdd=3.6
+combo step=0.25 nlv=2 add=1.0 g=0.15 iso_net=33,293,182 iso_mdd=6.5 port_net=24,963,057 port_mdd=5.3
+combo step=0.25 nlv=2 add=1.0 g=0.2 iso_net=121,517,826 iso_mdd=9.4 port_net=74,495,917 port_mdd=7.0
+DONE

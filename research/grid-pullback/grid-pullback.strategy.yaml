@@ -1,0 +1,29 @@
+# grid-pullback strategy spec
+# Status: closed   # research -> closed | promoted
+name: grid-pullback
+type: research
+verdict: closed
+thesis: >-
+  После огромного up-impulse (zigzag 15m rat>=5 top1/session) цена откатывает вниз
+  в 70-98% случаев. Ловить откат шортом (V2) или buy-откат (V1). Оба закрыты:
+  mean net < 0 на IS(2025) и OOS(2026), edge нет.
+data_source: alfaforex M1, 41 FX par
+periods:
+  IS: 2025
+  OOS: 2026
+capital: 250000
+metrics_gate:
+  mtm_mdd_pct_max: 20
+  pf_oos_gt: 1.0
+  condition: mean net > 0 consistently both years (не лучший-из-N)
+signal: short откат после up-impulse (V2 rev2/2.0ATR/0.5depth)
+entry: sell на >=2 закрытиях вниз от пика
+exit: take = depth*move вниз; stop = peak + s*ATR
+risk: стоп за пик импульса
+params_best:
+  V2: {entry: rev2, satr: 2.0, depth: 0.5}
+  V1: {take: break, na: 1.0, ffrac: 0.2, satr: 1.0}
+verdict_reason: >-
+  V1 gross -0.065% без спреда, WR 14%. V2 med +0.007%/IS +0.002%/OOS но mean<0
+  оба года (-0.035/-0.041) — асимметрия мелких тейков vs редкие глубокие стопы.
+  Матожидание отрицательное, edge нет после издержек.

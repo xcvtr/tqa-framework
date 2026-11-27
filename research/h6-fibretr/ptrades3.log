@@ -1,0 +1,35 @@
+[usdrub] mean=74.95
+[nzdusd] start
+[nzdusd] n=68003 t=90s tot=246s
+[usdchf] start
+[usdchf] n=75157 t=94s tot=340s
+[eurgbp] start
+[eurgbp] n=45867 t=89s tot=429s
+[usdcad] start
+[usdcad] n=70933 t=93s tot=523s
+[eurjpy] start
+[eurjpy] n=38494 t=89s tot=611s
+[gbpjpy] start
+[gbpjpy] n=39601 t=89s tot=700s
+[audjpy] start
+[audjpy] n=38952 t=90s tot=790s
+[euraud] start
+[euraud] n=33858 t=87s tot=876s
+[gbpusd] start
+[gbpusd] n=61521 t=92s tot=969s
+[usdjpy] start
+[usdjpy] n=57476 t=91s tot=1060s
+[eurusd] start
+[eurusd] n=58705 t=90s tot=1150s
+[xauusd] start
+[xauusd] n=39987 t=85s tot=1235s
+[audusd] start
+[audusd] n=57010 t=90s tot=1325s
+
+=== base: n=685564 net_usd=20,743,882 net_rub=1,554,769,953 ROI%=3,109,540  год%=388,692  MDD1(max per-pair)=99.2%  мед=94.1%
+
+=== trail: n=685564 net_usd=-9,264,760 net_rub=-694,400,884 ROI%=-1,388,802  год%=-173,600  MDD1(max per-pair)=171.3%  мед=119.1%
+
+=== pyr: n=2003861 net_usd=61,664,551 net_rub=4,621,805,699 ROI%=9,243,611  год%=1,155,451  MDD1(max per-pair)=99.6%  мед=97.0%
+
+ALL_DONE 1338.0 s

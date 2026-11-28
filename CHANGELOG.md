@@ -1,3 +1,12 @@
+## [005] 2026-11-28
+### Changed / Fixed
+- Грид на чемпионах: найден look-ahead во входе `grid_mtm_fullgo.py::grid_trades` (`lo[j]<=lev` без пересечения). Исправлен каузально (gap-through: SHORT `hi>=lev and lo<=lev`).
+- `fibretr_mtm_sweep2.py`: пары через env `PRES_PAIRS`.
+### Result
+- Честное сравнение на 13 чемпионах (RISK 0.003): Фибо +1204.6%/−7.4% (2026), +1081.3%/−4.4% (2025); Грид +165%/−13.99% (2026), +244.7%/−10.22% (2025). Фибо доминирует при риск-паритете.
+- Усилители не применялись (чистый сигнал, подтверждено кодом).
+- Checkpoint: checkpoints/005-grid-vs-fibo-champions-causal.md
+
 ## [20261128_grid_v3_per_ticker] 2026-11-28
 ### Added
 - per_ticker_sweep.py: свип 140 AlfaForex по grid-v3 causal, MTM каноном, ROI от капитала, свопы в MTM

@@ -1,3 +1,11 @@
+## [20261128_grid_v3_per_ticker] 2026-11-28
+### Added
+- per_ticker_sweep.py: свип 140 AlfaForex по grid-v3 causal, MTM каноном, ROI от капитала, свопы в MTM
+- forex медианный OOS +51% (лидер по массовости/стабильности); крипто/энерго выше но шум (2-3 тикера)
+- Оптимум causal: satr=1.0/depth=0.382; прод-канон satr=2.0 (стабильней IS↔OOS)
+- Свопы учтены = 0 (скальп не переносит через полночь)
+- Checkpoint: checkpoints/004-grid-pullback-per-ticker-sweep-forex.md
+
 ## [20261128_grid_v3_causal] 2026-11-28
 ### Changed
 - grid_v3: каузальный детект импульса (без зигзага) — потоковый свинг, без idxmax; IS/OOS causal vs zigzag в 2.5× лучше

@@ -1,4 +1,14 @@
 __pycache__/
 *.pyc
 .pytest_cache/
+# Данные/кеши — не в git (GitHub лимит 100MB/файл)
 research/h6-fibretr/grid_v3_out_*.csv
+research/h6-fibretr/grid_v3_long_out_*.csv
+research/h6-fibretr/grid_v3_causal_out_*.csv
+research/h6-fibretr/ampl_boost/_evcache/
+research/h6-fibretr/ampl_boost/_m1cache/
+ampl_boost/_m1cache/
+ampl_boost/_evcache/
+research/grid-pullback/per_ticker_results.csv
+research/h6-fibretr/sweep_causal*
+

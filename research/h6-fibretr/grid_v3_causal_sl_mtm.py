@@ -6,7 +6,8 @@ BASE='/home/user/projects/tqa-f/research/h6-fibretr/'
 CACHE=BASE+'ampl_boost/_m1cache'
 SHORT=BASE+'grid_v3_causal_out_{y}_1.csv'
 LONG=BASE+'grid_v3_causal_out_{y}_-1.csv'
-CFG=('lim0_10','not0',2.0,0.5)
+CFG=tuple(sys.argv[3:7]) if len(sys.argv)>=7 else ('lim0_10','not0',2.0,0.5)
+CFG=(CFG[0],CFG[1],float(CFG[2]),float(CFG[3]))
 LEV=40.0; START=100000.0; RISK=0.01
 THR=float(sys.argv[1]) if len(sys.argv)>1 else 3.0
 RISK=float(sys.argv[2]) if len(sys.argv)>2 else 0.01

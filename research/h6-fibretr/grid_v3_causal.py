@@ -129,8 +129,8 @@ def run(df, satr_vals, depth_vals, r_vals, sess_filters, spr_pct, pair, side):
                 for rr in r_vals:
                     lev=pt-rr*move
                     found=False; j0=None
-                    for j in range(end_j, min(end_j+1+W, n)):
-                        if l[j]<=lev: found=True; j0=j; break
+                    for j in range(end_j+1, min(end_j+1+W, n)):
+                        if h[j]>=lev and l[j]<=lev: found=True; j0=j; break
                     if not found: continue
                     entry=lev
                     a_ent = a[j0] if np.isfinite(a[j0]) and a[j0]>0 else a0
@@ -153,8 +153,8 @@ def run(df, satr_vals, depth_vals, r_vals, sess_filters, spr_pct, pair, side):
                 for rr in r_vals:
                     lev=pt-rr*move
                     found=False; j0=None
-                    for j in range(end_j, min(end_j+1+W, n)):
-                        if h[j]>=lev: found=True; j0=j; break
+                    for j in range(end_j+1, min(end_j+1+W, n)):
+                        if l[j]<=lev and h[j]>=lev: found=True; j0=j; break
                     if not found: continue
                     entry=lev
                     a_ent = a[j0] if np.isfinite(a[j0]) and a[j0]>0 else a0

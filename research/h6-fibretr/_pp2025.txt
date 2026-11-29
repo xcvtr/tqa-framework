@@ -1,0 +1,27 @@
+year=2025 conf=(8.0, 0.1, 3.0, 0.5)
+    pair     n   sum_net%   WR%
+  eurusd   141    +18.067   90
+  gbpusd   119    +14.498   92
+  usdjpy   164    +19.922   85
+  usdchf   131    +13.446   88
+  usdcad   133    +12.519   85
+  audusd   193    +24.609   86
+  nzdusd    94     +1.264   68
+  audcad    27     +0.269   44
+  audnzd    36     -3.534   14
+  audjpy   116     +8.777   85
+  gbpnzd    35     -0.800   46
+  audchf    54     -5.284   26
+  euraud    53     +2.740   75
+  chfjpy    54     +2.732   72
+  eurgbp    75     +4.153   88
+  eurchf    38     -0.248   53
+  eurjpy    59     +3.656   88
+  eurnzd    29     -1.591   34
+  eurcad    37     -0.458   49
+  gbpaud    36     -3.507   14
+  gbpcad    29     -0.110   38
+  gbpchf    34     +1.572   62
+  gbpjpy    37     +1.346   86
+  usdsgd   157     -3.421   29
+TOTAL sum=+110.6% n=1881 pairs_in_plus=15/24

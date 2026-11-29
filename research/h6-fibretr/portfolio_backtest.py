@@ -35,6 +35,11 @@ YEAR=int(os.environ.get('PRES_YEAR','2026'))
 TICKERS=(os.environ.get('PRES_PAIRS',
     'eurusd,gbpusd,usdjpy,usdchf,usdcad,audusd,nzdusd,audjpy,chfjpy,eurgbp,eurjpy,gbpchf,gbpjpy').split(','))
 PRIO=os.environ.get('PRIO','fibo')
+NOCOMP=os.environ.get('NOCOMP','0')=='1'   # выключить компаунд: номинал от фикс. START (валидация без реинвеста)
+REINV=float(os.environ.get('REINV','1.0'))   # доля ЗАРАБОТАННОГО, что реинвестируется (0=без компаунда, 1=полный)
+CAP=float(os.environ.get('CAP','0'))   # кап роста базы в кр. START (0=без капа); база=min(база, START*CAP)
+EWMA=float(os.environ.get('EWMA','0'))  # вариант 3: период сглаживания eq (0=выкл); база=START+REINV*ema(eq-START)
+SLIP=float(os.environ.get('SLIP','0'))    # slippage доля от цены, на вход И выход (реалистич. 0.0001~1bp)
 
 # ---------- грид сделки: (pair, i0ts, i1ts, entry, stop, exit_pr, short_bool) ----------
 os.environ['PRES_YEAR']=str(YEAR)
@@ -90,17 +95,31 @@ def run(RF, RG):
     obi={}
     for t in tr: obi.setdefault(t[2],[]).append(t)
     eq=START; mu=0.0; op=[]; fil=0; skip=0; stophits=0; exi=0; wins=0; lost=0
+    spnl={'fibo':0.0,'grid':0.0}   # накопленный закрытый PnL по стратегиям
     eqarr=np.zeros(len(grid))
     def close_pnl(short,en,pxo):
         return ((pxo-en)/en) if not short else ((en-pxo)/en)
+    def slip_px(short,pxo):
+        # выход хуже: short продаёт (получает ниже), long покупает обратно (выше) -> доход меньше
+        return pxo*(1-SLIP) if short else pxo*(1+SLIP)
+    def slip_en(short,e):
+        # вход хуже: short входит продажей (ниже цена = меньше доход), long покупкой (выше = меньше)
+        return e*(1-SLIP) if short else e*(1+SLIP)
     # o=(strat,pair,i1,en,st,ex,short,nom)
+    max_util=0.0
+    ema_eq=START   # вариант 3: сглаженное eq
+    k=2.0/(EWMA+1.0) if EWMA>0 else 0.0
     for i in range(len(grid)):
+        max_util=max(max_util, mu/eq if eq>0 else 0)
+        emod = START + REINV*(eq-START)   # рабочий капитал при частичном реинвесте
+        if EWMA>0: emod = START + REINV*(ema_eq-START)   # вариант 3: от сглаженного eq
+        if CAP>0 and emod>START*CAP: emod=START*CAP   # кап роста базы (вариант 2)
         keep=[]
         for o in op:
             strat,pair,i1,en,st,ex,short,nom=o
             if i>=i1:
                 pxo=ex if ex>0 else pxg[pair][i]   # ex>0: фиксированный выход (грид); иначе рыночный (фибо)
-                pnl=nom*close_pnl(short,en,pxo); eq+=pnl
+                pnl=nom*close_pnl(short,en,slip_px(short,pxo)); eq+=pnl; spnl[strat]+=pnl
                 if os.environ.get('DBG3') and not np.isfinite(pnl):
                     print('DBG3 close-nan',strat,pair,i1,'i',i,'en',en,'st',st,'ex',ex,'short',short,'nom',nom,'pxo',pxo,'eq',eq)
                     sys.exit(0)
@@ -116,7 +135,7 @@ def run(RF, RG):
             pxo=pxg[pair][i]
             hit = (pxo<=st) if not short else (pxo>=st)
             if hit:
-                pnl=nom*close_pnl(short,en,st); eq+=pnl
+                pnl=nom*close_pnl(short,en,slip_px(short,st)); eq+=pnl; spnl[strat]+=pnl
                 wins+=pnl>0; lost+=pnl<0; mu-=nom/LEV; stophits+=1
             else:
                 newkeep.append(o)
@@ -127,9 +146,10 @@ def run(RF, RG):
             sd=abs(st-en)/en
             if sd<=0: continue
             risk=RF if strat=='fibo' else RG
-            nom=eq*risk/sd
-            if mu+nom/LEV>eq: skip+=1; continue
-            mu+=nom/LEV; op.append((strat,pair,i1,en,st,ex,short,nom)); fil+=1
+            base_e = START + REINV*(eq-START) if not NOCOMP else START
+            nom=emod*risk/sd
+            if mu+nom/LEV>emod: skip+=1; continue
+            mu+=nom/LEV; op.append((strat,pair,i1,slip_en(short,en),st,ex,short,nom)); fil+=1
         pnl=0.0
         for o in op:
             strat,pair,i1,en,st,ex,short,nom=o
@@ -137,9 +157,17 @@ def run(RF, RG):
             if not np.isfinite(pk):
                 import traceback; print('DBG3 pxg nan',strat,pair,'i',i,'/len',len(grid)); sys.exit(0)
             pnl+= nom*close_pnl(short,en,pk)
+        if eq>0: max_util=max(max_util, mu/eq)
         eqarr[i]=eq+pnl
+        if EWMA>0: ema_eq = k*eq + (1-k)*ema_eq   # вариант 3: сглаживание фактическим eq
     peak=np.maximum.accumulate(eqarr); dd=((eqarr-peak)/peak).min()
     ret=(eqarr[-1]/eqarr[0]-1)*100
+    # вклад стратегии = закрытый pnl + MTM её открытых на последнем баре
+    rem={'fibo':0.0,'grid':0.0}
+    for o in op:
+        strat,pair,i1,en,st,ex,short,nom=o
+        rem[strat]+=nom*close_pnl(short,en,pxg[pair][len(grid)-1])
+    tot=spnl['fibo']+spnl['grid']+rem['fibo']+rem['grid']
     wr=wins/(wins+lost)*100 if (wins+lost)>0 else 0
     if os.environ.get('DBG2'):
         import numpy as _np2
@@ -149,7 +177,11 @@ def run(RF, RG):
         print(f'PORTFOLIO fibo={RF} grid={RG} PRIO={PRIO} YEAR={YEAR}: filled={fil} gate_skip={skip} '
               f'stops={stophits} exits={exi} WR={wr:.1f}% ret={ret:+.1f}% MaxDD={dd*100:.2f}%') if False else None
     print(f'PORTFOLIO fibo={RF} grid={RG} PRIO={PRIO} YEAR={YEAR}: filled={fil} gate_skip={skip} '
-          f'stops={stophits} exits={exi} WR={wr:.1f}% ret={ret:+.1f}% MaxDD={dd*100:.2f}%')
+          f'stops={stophits} exits={exi} WR={wr:.1f}% ret={ret:+.1f}% MaxDD={dd*100:.2f}% max_util={max_util*100:.0f}%')
+    if tot!=0:
+        print(f'  вклад ftot=${tot:.0f}: fibo ${spnl["fibo"]+rem["fibo"]:.0f} ({100*(spnl["fibo"]+rem["fibo"])/tot:.1f}%) '
+              f'| grid ${spnl["grid"]+rem["grid"]:.0f} ({100*(spnl["grid"]+rem["grid"])/tot:.1f}%) '
+              f'[закрыто fibo ${spnl["fibo"]:.0f} grid ${spnl["grid"]:.0f} | MTM fibo ${rem["fibo"]:.0f} grid ${rem["grid"]:.0f}]')
 
 if __name__=='__main__':
     RF=float(os.environ.get('RISK_F','0.003'))

@@ -27,6 +27,9 @@ CMP  = _eb('AMP_COMPOUND', False)
 PSTEP= float(os.environ.get('AMP_PYR_STEP','0') or 0)
 PFRAC= float(os.environ.get('AMP_PYR_FRAC','1') or 1)
 PMAX = int(os.environ.get('AMP_PYR_MAX','3') or 0)
+# направление догрузки: fwd=каскад в направлении прибыли (текущий), retr=ри-тест против направления,
+# both=оба типа. Модель: 'l'=шорт(прибыль вниз), 's'=лонг(прибыль вверх).
+PDIR = os.environ.get('AMP_PYR_DIR','fwd')
 AMP_ON = CMP or PSTEP>0
 
 def grid_trades(C, rat, rr, sa, dep, win=480, wout=480):
@@ -132,22 +135,31 @@ def run_year(YR, pairs, RISK, FRAC=None):
             if mu+nom/LEV>eq: skip+=1; continue
             mu+=nom/LEV; op.append((i1,pair,en,st,ex,side,nom,0)); fil+=1
         if PSTEP>0:
-            # пирамидинг: каскад базового входа (pyr==0) при ходе в прибыль в R стоп-дистанции.
-            # 'l'=шорт (прибыль при падении), 's'=лонг (прибыль при росте).
+            # пирамидинг по направлению AMP_PYR_DIR.
+            # 'l'=шорт(прибыль при падении), 's'=лонг(прибыль при росте).
+            # fwd: добавка В направлении прибыли (каскад глубже от входа).
+            # retr: добавка на ри-тесте ПРОТИВ направления (в шорте — при подскоке к вершине, в лонге — при откатке к дну).
+            # both: обе (каскад по каждому типу). Добавки закрываются вместе с базой (тот же exit_pr).
             addl=[]
             for oi,o in enumerate(op):
                 i1,p,en,st,ex,side,nom,pyr=o
-                if pyr>0 or pyr>=PMAX: continue   # каскадит только база, максимум PMAX добавок
+                if pyr>PMAX: continue          # лимит добавок
                 sd=abs(st-en)/en
                 if sd<=1e-9: continue
                 pxo=pxg[p][i]; nxt=pyr+1
-                lvl=en*(1-nxt*PSTEP*sd) if side=='l' else en*(1+nxt*PSTEP*sd)
-                hit = pxo<=lvl if side=='l' else pxo>=lvl
-                if hit:
-                    anom=nom*PFRAC
-                    if mu+anom/LEV<=eq:
-                        op[oi]=(i1,p,en,st,ex,side,nom,pyr+1)  # база каскадирует
-                        addl.append((i1,p,lvl,st,ex,side,anom,1))  # добавка: тот же ex (TP/стоп), больше не каскадит
+                if side=='l':   # шорт: прибыль при падении
+                    fwdlvl=en*(1-nxt*PSTEP*sd); fwdhit=pxo<=fwdlvl
+                    retlvl =en*(1+nxt*PSTEP*sd); rethit=pxo>=retlvl
+                else:           # лонг: прибыль при росте
+                    fwdlvl=en*(1+nxt*PSTEP*sd); fwdhit=pxo>=fwdlvl
+                    retlvl =en*(1-nxt*PSTEP*sd); rethit=pxo<=retlvl
+                do_fwd=(PDIR in('fwd','both')) and fwdhit
+                do_ret=(PDIR in('retr','both')) and rethit
+                if not(do_fwd or do_ret): continue
+                anom=nom*PFRAC
+                if mu+anom/LEV<=eq:
+                    op[oi]=(i1,p,en,st,ex,side,nom,pyr+1)   # счётчик каскадов растёт каждым типом
+                    addl.append((i1,p,(fwdlvl if do_fwd else retlvl),st,ex,side,anom,1))  # добавка
             for ao in addl: op.append(ao)
             pyr_adds+=len(addl)
         pnl=0.0

@@ -1,0 +1,333 @@
+{
+ "start": "2026-01-01",
+ "end": "2026-12-31",
+ "X": 70,
+ "entry": "both",
+ "L": 5,
+ "rat": 4.0,
+ "atr_n": 14,
+ "tickers": [
+  "eurusd",
+  "gbpusd",
+  "usdjpy",
+  "usdchf",
+  "usdcad",
+  "audusd",
+  "nzdusd",
+  "audcad",
+  "audnzd",
+  "audjpy",
+  "gbpnzd",
+  "audchf",
+  "euraud",
+  "chfjpy",
+  "eurgbp",
+  "eurchf",
+  "eurjpy",
+  "eurnzd",
+  "eurcad",
+  "eurnok",
+  "gbpaud",
+  "gbpcad",
+  "gbpchf",
+  "gbpjpy",
+  "usdnok",
+  "usdzar",
+  "usdrub",
+  "eurrub",
+  "usdmxn",
+  "usddkk",
+  "eurdkk",
+  "usdsek",
+  "eursek",
+  "cnyrub",
+  "tryrub",
+  "usdcny",
+  "eurcny",
+  "usdtry",
+  "eurtry",
+  "usdsgd",
+  "usdils"
+ ],
+ "per_ticker": {
+  "eurusd": {
+   "bars": 329853,
+   "trades": 4742,
+   "baseline": 4744
+  },
+  "gbpusd": {
+   "bars": 329442,
+   "trades": 4912,
+   "baseline": 4914
+  },
+  "usdjpy": {
+   "bars": 329056,
+   "trades": 5101,
+   "baseline": 5106
+  },
+  "usdchf": {
+   "bars": 328868,
+   "trades": 5186,
+   "baseline": 5189
+  },
+  "usdcad": {
+   "bars": 329438,
+   "trades": 5916,
+   "baseline": 5920
+  },
+  "audusd": {
+   "bars": 329478,
+   "trades": 4490,
+   "baseline": 4490
+  },
+  "nzdusd": {
+   "bars": 328816,
+   "trades": 5103,
+   "baseline": 5106
+  },
+  "audcad": {
+   "bars": 323664,
+   "trades": 2927,
+   "baseline": 2932
+  },
+  "audnzd": {
+   "bars": 320280,
+   "trades": 2494,
+   "baseline": 2500
+  },
+  "audjpy": {
+   "bars": 327514,
+   "trades": 3459,
+   "baseline": 3462
+  },
+  "gbpnzd": {
+   "bars": 320280,
+   "trades": 2747,
+   "baseline": 2757
+  },
+  "audchf": {
+   "bars": 320244,
+   "trades": 2699,
+   "baseline": 2702
+  },
+  "euraud": {
+   "bars": 327110,
+   "trades": 2937,
+   "baseline": 2937
+  },
+  "chfjpy": {
+   "bars": 320264,
+   "trades": 3429,
+   "baseline": 3437
+  },
+  "eurgbp": {
+   "bars": 327111,
+   "trades": 2614,
+   "baseline": 2614
+  },
+  "eurchf": {
+   "bars": 323649,
+   "trades": 3763,
+   "baseline": 3763
+  },
+  "eurjpy": {
+   "bars": 327555,
+   "trades": 3339,
+   "baseline": 3350
+  },
+  "eurnzd": {
+   "bars": 320280,
+   "trades": 2942,
+   "baseline": 2947
+  },
+  "eurcad": {
+   "bars": 323663,
+   "trades": 2687,
+   "baseline": 2690
+  },
+  "eurnok": {
+   "bars": 316388,
+   "trades": 7520,
+   "baseline": 7521
+  },
+  "gbpaud": {
+   "bars": 323664,
+   "trades": 2585,
+   "baseline": 2586
+  },
+  "gbpcad": {
+   "bars": 323664,
+   "trades": 2651,
+   "baseline": 2656
+  },
+  "gbpchf": {
+   "bars": 320279,
+   "trades": 2407,
+   "baseline": 2412
+  },
+  "gbpjpy": {
+   "bars": 326978,
+   "trades": 3372,
+   "baseline": 3374
+  },
+  "usdnok": {
+   "bars": 317096,
+   "trades": 6738,
+   "baseline": 6746
+  },
+  "usdzar": {
+   "bars": 319926,
+   "trades": 6776,
+   "baseline": 6781
+  },
+  "usdrub": {
+   "bars": 124511,
+   "trades": 4489,
+   "baseline": 4518
+  },
+  "eurrub": {
+   "bars": 124511,
+   "trades": 3454,
+   "baseline": 3468
+  },
+  "usdmxn": {
+   "bars": 323111,
+   "trades": 8480,
+   "baseline": 8486
+  },
+  "usddkk": {
+   "bars": 319927,
+   "trades": 6782,
+   "baseline": 6784
+  },
+  "eurdkk": {
+   "bars": 320503,
+   "trades": 20291,
+   "baseline": 20306
+  },
+  "usdsek": {
+   "bars": 317175,
+   "trades": 7437,
+   "baseline": 7446
+  },
+  "eursek": {
+   "bars": 316309,
+   "trades": 8560,
+   "baseline": 8564
+  },
+  "cnyrub": {
+   "bars": 118543,
+   "trades": 4977,
+   "baseline": 5026
+  },
+  "tryrub": {
+   "bars": 4933,
+   "trades": 809,
+   "baseline": 950
+  },
+  "usdcny": {
+   "bars": 315395,
+   "trades": 7618,
+   "baseline": 7621
+  },
+  "eurcny": {
+   "bars": 315074,
+   "trades": 3595,
+   "baseline": 3596
+  },
+  "usdtry": {
+   "bars": 282140,
+   "trades": 22920,
+   "baseline": 22973
+  },
+  "eurtry": {
+   "bars": 322671,
+   "trades": 6769,
+   "baseline": 6773
+  },
+  "usdsgd": {
+   "bars": 323422,
+   "trades": 5581,
+   "baseline": 5587
+  },
+  "usdils": {
+   "bars": 271858,
+   "trades": 11670,
+   "baseline": 11673
+  }
+ },
+ "n_trades_total": 226968,
+ "n_baseline_total": 227407,
+ "full": {
+  "n": 226968,
+  "mean": 76.96048768989431,
+  "wr": 0.5376793204328364,
+  "cross": 38,
+  "t": 10.509761231703557,
+  "base": 6.566301828879392,
+  "net_pct": 1072.0522402947233
+ },
+ "base": {
+  "n": 227407,
+  "mean": 6.566301828879392,
+  "wr": 0.4619514790661677,
+  "cross": 5,
+  "t": 1.2577751999188556
+ },
+ "train": null,
+ "oos": {
+  "n": 226968,
+  "mean": 76.96048768989431,
+  "wr": 0.5376793204328364,
+  "cross": 38,
+  "t": 10.509761231703557,
+  "base": 6.566301828879392,
+  "net_pct": 1072.0522402947233
+ },
+ "by_year": {
+  "2026": 17467567.969999935
+ },
+ "by_pair": {
+  "audcad": 3.543320806286279,
+  "audchf": 1.1205113004816438,
+  "audjpy": 3.45637178375253,
+  "audnzd": 5.231908580593387,
+  "audusd": 2.4611492204899656,
+  "chfjpy": 862.2015164771047,
+  "cnyrub": 134.70397830018086,
+  "euraud": 3.1440279196458727,
+  "eurcad": 3.1774841831037444,
+  "eurchf": 1.2357533882540321,
+  "eurcny": 23.55583031988873,
+  "eurdkk": -0.4747666453107168,
+  "eurgbp": -0.550864575363431,
+  "eurjpy": 5.447088948787018,
+  "eurnok": 46.820777925532006,
+  "eurnzd": 3.4082121006118067,
+  "eurrub": 1296.8552982049787,
+  "eursek": 26.70078738317714,
+  "eurtry": 225.43381444821873,
+  "eurusd": 3.4431062842682376,
+  "gbpaud": 3.8272495164409763,
+  "gbpcad": 4.2469407770652605,
+  "gbpchf": 2.356144578313211,
+  "gbpjpy": 9.472689798339283,
+  "gbpnzd": 4.879949035311279,
+  "gbpusd": 4.1995439739413385,
+  "nzdusd": 0.8809758965314431,
+  "tryrub": 17.314709517923387,
+  "usdcad": 2.282838066260967,
+  "usdchf": 3.2328962591592427,
+  "usdcny": 8.095733788395899,
+  "usddkk": 19.003879386611604,
+  "usdils": 20.32728106255351,
+  "usdjpy": 5.983189570672349,
+  "usdmxn": 87.54626533018828,
+  "usdnok": 40.86895221133838,
+  "usdrub": 1020.6769436400058,
+  "usdsek": 39.90904262471398,
+  "usdsgd": 1.398358717075755,
+  "usdtry": -6.613783158813935,
+  "usdzar": 105.10722402597354
+ }
+}

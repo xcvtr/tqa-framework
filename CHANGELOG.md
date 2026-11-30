@@ -1,3 +1,10 @@
+## [009] 2026-12-01
+### Changed
+- Канон-конфиг fibretr перенесён в PG (`shared.strategies`, db=forex 10.0.0.64): таблица + строка `name='fibretr' version='live'`; GRANT для `user`.
+- Live-процесс перезапущен и читает конфиг из PG (`FOREX_PG_USER=postgres` — доступ к `fx_top`); fallback DEFAULT_CFG устранён.
+- Аудит live-папер-трейдера: accounting-путь корректен (eq=START+Σclosed, дедуп `_sent`, паритет PASS); найден и закрыт config-дефект.
+- Checkpoint: checkpoints/009-config-in-pg-canon.md
+
 ## [007] 2026-11-29
 ### Added
 - Общая надстройка: портфельный ГО-агрегатор (`portfolio_backtest.py`) для фибо + pullback на

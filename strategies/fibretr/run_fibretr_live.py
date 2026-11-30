@@ -1,0 +1,457 @@
+"""fibretr-live — инкрементальный live MTM-движок, бит-в-бит с research.
+
+Единственный источник сделок — ИССЛЕДОВАТЕЛЬСКИЕ модули (паритет по построению):
+    fibretr_mtm_amp.make_events(+resample)  -> фибо: (pair, ts_entry, ts_exit, entry, stop, hh, ll, side)
+    grid_mtm_amp.grid_trades(Cache, CONF)   -> грид: (pair, j0, ej, entry, stop, ex, side)  [схлопнут, ex фикс]
+  Семантика: фибо side='l'/'s' — факт. позиция; грид side=+1(LONG-импульс)->short, -1->long.
+
+MTM-цикл — ТОЧНАЯ копия portfolio_backtest.run(): общий ГО mu=sum(nom/LEV)<=emod, компаунд
+emod=START+REINV(eq-START)+CAP, приоритет фибо->грид, slippage SLIP, фибо стоп ПО ЦЕНЕ ЗАКРЫТИЯ
+pxg (не hi/lo), грид — фикс. ex ровно на ej. Сделки и MTM пересобираются заново на каждый новый
+закрытый бар (детерминировано и каузально) — паритет 1:1 с эталоном.
+
+Параметры ТОЛЬКО из PG shared.strategies (name=fibretr, version=live, yaml). Исполнение через
+ExchangeMT5 (lot=nom/1000); None -> dry-run.
+"""
+from __future__ import annotations
+import os, sys, importlib, datetime, json
+import numpy as np
+sys.path.insert(0, '/home/user/projects/tqa-f')
+sys.path.insert(0, '/home/user/projects/tqa-f/research/h6-fibretr')
+
+import fibretr_mtm_amp as FB          # noqa: E402
+import grid_mtm_amp as GR            # noqa: E402
+import sweep_fon_fibretr_v2 as SW    # noqa: E402
+
+DEFAULT_CFG = {
+    "pairs": "eurusd,gbpusd,usdjpy,usdchf,usdcad,audusd,nzdusd,audjpy,chfjpy,eurgbp,eurjpy,gbpchf,gbpjpy",
+    "START": 2400.0, "REINV": 1.0, "CAP": 20.0, "SLIP": 0.0001, "LEV": 25.0,
+    "risk_fibo": 0.003, "risk_grid": 0.0015, "PRIO": "fibo",
+}
+
+
+def load_cfg(pg=None, strat_name="fibretr", version="live"):
+    merged = json.loads(json.dumps(DEFAULT_CFG))
+    if not pg:
+        return merged
+    try:
+        import psycopg2
+        conn = psycopg2.connect(**pg)
+        cur = conn.cursor()
+        cur.execute("SELECT yaml FROM shared.strategies WHERE name=%s AND version=%s",
+                    (strat_name, version))
+        row = cur.fetchone()
+        conn.close()
+        if row and row[0]:
+            c = row[0] if isinstance(row[0], dict) else json.loads(row[0])
+            merged.update({k: v for k, v in c.items() if k in merged})
+    except Exception as e:
+        print(f"[cfg] PG недоступен, fallback DEFAULT_CFG: {e}", flush=True)
+    return merged
+
+
+class _GridCache:
+    """Объект, совместимый с sweep_fon_fibretr_v2.Cache (нужен grid_mtm_amp.grid_trades)."""
+    def __init__(self, p, bars, hi, lo, cl, atr, ts_int, spr, events, session_end_pos):
+        self.p = p; self.bars = bars
+        self.hi = hi; self.lo = lo; self.cl = cl; self.atr = atr
+        self.ts_int = ts_int; self.spr = spr
+        self.events = events; self.session_end_pos = session_end_pos
+
+
+def _grid_events(bars, rat, detect, DEFAULT_PARAMS):
+    """Cache.events(rat) — события сильных импульсов на барах. Каузально: использует
+    только прошлые бары (idx_impulse и раньше), будущее НЕ требуется."""
+    cfg = {**DEFAULT_PARAMS, 'rat': rat, 'atr_n': 14, 'entry': 'both'}
+    evs = detect(bars, cfg)
+    n = len(bars)
+    evs2 = []
+    for ev in evs:
+        t = int(ev['idx_impulse'])
+        if t >= n - 1: continue
+        hh, ll = float(ev['hh']), float(ev['ll'])
+        if hh - ll <= 0: continue
+        evs2.append((t, ev['direction'], hh, ll))
+    return evs2
+
+
+def _ts_of(b) -> int:
+    """ts бара -> int unix-секунды (datetime/int/str)."""
+    ts = b.get('ts') if isinstance(b, dict) else b
+    if hasattr(ts, 'timestamp'):
+        return int(ts.timestamp())
+    if isinstance(ts, (int, float)):
+        return int(ts)
+    return int(datetime.datetime.fromisoformat(str(ts).replace('Z', '+00:00')).timestamp())
+
+
+def _grid_session_end(ts_int, ts, t, session_end):
+    """Cache.session_end_pos(t): индекс последнего бара сессии или None."""
+    end_dt = session_end(ts)
+    if end_dt is None: return None
+    import datetime
+    ep = int(np.searchsorted(ts_int, int(end_dt.replace(tzinfo=datetime.timezone.utc).timestamp()), side='left')) - 1
+    return ep if ep > t else None
+
+
+class _DryEx:
+    def __init__(self): self.opens = 0
+    def open_position(self, **kw):
+        self.opens += 1
+        print(f"  [dry-open] {kw.get('symbol')} {kw.get('direction')} lot={kw.get('lot'):.3f}",
+              flush=True)
+
+
+class LiveEngine:
+    def __init__(self, cfg: dict, ex=None):
+        self.cfg = cfg
+        self.ex = ex if ex is not None else _DryEx()
+        self.START = float(cfg["START"]); self.REINV = float(cfg.get("REINV", 1.0))
+        self.CAP = float(cfg.get("CAP", 0.0)); self.SLIP = float(cfg.get("SLIP", 0.0))
+        self.LEV = float(cfg.get("LEV", 25.0)); self.RF = float(cfg.get("risk_fibo", 0.003))
+        self.RG = float(cfg.get("risk_grid", 0.0015)); self.PRIO = cfg.get("PRIO", "fibo")
+        self.pairs = [p.strip() for p in str(cfg["pairs"]).split(",") if p.strip()]
+        self.bars: dict[str, list[dict]] = {}
+        # rolling-окно (дней): детекторы каузальны (ATR14 + L<=5 + окна входа/выхода 480 баров),
+        # поэтому история старше ROLL_DAYS не нужна и даёт те же входы, что полный год — но в ~14x
+        # быстрее пересборка и стабильная память (как папер: rolling-окно деплой−N дней).
+        self.roll_days = int(os.environ.get("FOREX_ROLL_DAYS", "30"))
+        self.recompute_count = 0
+        self.reset()
+
+    def reset(self):
+        self.eq = self.START
+        self.mtm = {"fibo": 0.0, "grid": 0.0}
+        self.eq_full = self.START
+        self.desired: list = []
+        self.cnt = {"fill": 0, "skip": 0, "stops": 0, "exits": 0}
+        self.spnl = {"fibo": 0.0, "grid": 0.0}
+        self.start_ts = None  # 0 -> реплей всей истории (паритет-тест); >0 -> эпоха исполнения (live cold start)
+
+    # ---------- сделки (источник правды: research) ----------
+    def _fibo_trades(self):
+        out = []
+        for p in self.pairs:
+            bars = self.bars.get(p)
+            if not bars:
+                continue
+            b15 = FB.resample(bars)
+            for (pair, te, tx, en, st, hh, ll, side) in FB.make_events(p, b15):
+                out.append(("fibo", pair, int(te), int(tx), float(en), float(st), 0.0, side == 's'))
+        return out
+
+    def _grid_cache(self, p):
+        """Cache-эквивалент (sweep_fon_fibretr_v2.Cache) из накопленных self.bars[p].
+        НЕ грузит CH повторно — те же атрибуты из того, что уже в памяти."""
+        import json as _json
+        from strategies.fibretr.detect import _to_dt, session_end, detect, DEFAULT_PARAMS
+        from tqa_f.data.forex_specs import SPECS
+        bars = self.bars.get(p)
+        if not bars:
+            return None
+        b0 = bars[0]
+        n = len(bars)
+        hi = np.array([b['hi'] for b in bars]); lo = np.array([b['lo'] for b in bars])
+        cl = np.array([b['prc'] for b in bars])
+        tr = np.empty(n); tr[0] = hi[0] - lo[0]
+        tr[1:] = np.maximum(hi[1:]-lo[1:], np.maximum(np.abs(hi[1:]-cl[:-1]), np.abs(lo[1:]-cl[:-1])))
+        atr = np.full(n, np.nan); A = 14
+        if n >= A:
+            cs = np.cumsum(tr); atr[A-1] = cs[A-1]/A; atr[A:] = (cs[A:]-cs[:-A])/A
+        def _ts_i(b):
+            dt = b['ts'] if hasattr(b['ts'], 'timestamp') else _to_dt(b['ts'])
+            return int(dt.replace(tzinfo=__import__('datetime').timezone.utc).timestamp())
+        ts_int = np.array([_ts_i(b) for b in bars], dtype='int64')
+        SC = SPECS.get(p); pt = SC[2] if SC else None
+        spr = 0.0
+        try:
+            spec = _json.load(open('/home/user/projects/tqa-f/research/h6-fibretr/alfaspecs/ALFA_parsed.json'))
+            sp = spec.get(p, {})
+            if sp.get('spread_pct'): spr = float(sp['spread_pct'])
+            elif sp.get('spread_pts') and pt: spr = float(sp['spread_pts']*pt)/max(float(np.median(cl)),1e-9)*100
+        except Exception:
+            pass
+        ev_by_rat = {}
+        def _events(rat):
+            if rat in ev_by_rat: return ev_by_rat[rat]
+            evs2 = _grid_events(bars, rat, detect, DEFAULT_PARAMS)
+            ev_by_rat[rat] = evs2
+            return evs2
+        def _ses_end(t):
+            return _grid_session_end(ts_int, bars[t].get('ts'), t, session_end)
+        C = _GridCache(bars=bars, p=p, hi=hi, lo=lo, cl=cl, atr=atr,
+                       ts_int=ts_int, spr=spr, events=_events, session_end_pos=_ses_end)
+        return C
+
+    def _grid_trades(self):
+        from grid_mtm_amp import grid_trades, CONF
+        out = []
+        for p in self.pairs:
+            try:
+                C = self._grid_cache(p)  # из накопленных self.bars (без повторной загрузки CH)
+            except Exception:
+                continue
+            if C is None:
+                continue
+            for (pair, j0, ej, entry, stop, ex, side) in grid_trades(C, *CONF):
+                out.append(("grid", pair, int(C.ts_int[j0]), int(C.ts_int[ej]),
+                            float(entry), float(stop), float(ex), (side == 1)))
+        return out
+
+    # ---------- MTM (1:1 portfolio_backtest.run) ----------
+    def _run_mtm(self, trades):
+        if not trades:
+            return
+        prs = sorted({t[1] for t in trades})
+        _ts = lambda b: int(b["ts"].timestamp()) if hasattr(b["ts"], "timestamp") else (
+            int(b["ts"]) if isinstance(b["ts"], (int, float)) else
+            int(__import__('datetime').datetime.fromisoformat(str(b["ts"]).replace("Z", "+00:00")).timestamp()))
+        # cold start: в live исполняем только сделки, открытые ПОСЛЕ эпохи запуска.
+        # Сделки из пре-истории (до запуска) не исполняем и не компаундим в eq —
+        # реальный счёт сброшен и не имеет реплеенного капитала. eq стартует с START.
+        if self.start_ts is not None:
+            trades = [t for t in trades if t[2] >= self.start_ts]
+            if not trades:
+                self.eq = self.START
+                self.mtm = {"fibo": 0.0, "grid": 0.0}
+                self.eq_full = self.START
+                self.desired = []
+                return
+
+        te_min = min(t[2] for t in trades); tx_max = max(t[3] for t in trades)
+        # эталон (portfolio_backtest.run:78-83): каждая пара грузится ТОЛЬКО в окне
+        # [date(min ts_entry), date(max ts_exit)] — бары вне окна НЕ входят в gi/px/pxg.
+        from datetime import datetime, timezone
+        def _day_start(ts, mode):
+            # mode 'en' -> 00:00 дня (включительно), 'ex' -> 23:59:59 дня (включительно)
+            dt = datetime.fromtimestamp(ts, tz=timezone.utc)
+            return int((dt.replace(hour=0, minute=0, second=0) if mode == 'en'
+                        else dt.replace(hour=23, minute=59, second=59)).timestamp())
+        s0 = _day_start(te_min, 'en'); e0 = _day_start(tx_max, 'ex')
+        bars_win = {}
+        for p in prs:
+            if p not in self.bars:
+                continue
+            # бары в окне [s0, e0] (как load_ticker_bars(p, s, e) у эталона)
+            bb = [b for b in self.bars[p] if s0 <= _ts(b) <= e0]
+            bars_win[p] = bb
+        # эталон: union ts ВСЕХ пар (в окне), затем фильтр [te_min, tx_max]
+        all_ts = np.concatenate([np.array([_ts(b) for b in bars_win.get(p, [])], dtype="int64")
+                                 for p in prs])
+        grid = np.unique(all_ts)
+        grid = grid[(grid >= te_min) & (grid <= tx_max)]
+        if len(grid) == 0:
+            return
+        gi = {p: np.array([_ts(b) for b in bars_win.get(p, [])], dtype="int64") for p in prs}
+        px = {p: np.array([b["prc"] for b in bars_win.get(p, [])]) for p in prs}
+        pxg = {}
+        for p in prs:
+            if len(px[p]) == 0 or len(gi[p]) == 0:
+                continue
+            idx = np.searchsorted(gi[p], grid, side="right") - 1
+            pxg[p] = px[p][np.clip(idx, 0, len(px[p]) - 1)]
+        # эталон (portfolio_backtest.run:75,88-94): строит df, sort_values('ts_entry'),
+        # затем stable-sort по (i0, prio) => реальный порядок = (i0, prio, ts_entry)
+        # с ТРЕТИЧНЫМ ключом, наследуемым из pandas sort_values('ts_entry')
+        # (quicksort: при РАВНЫХ ts_entry переставляет порядок, НЕ сохраняя self.pairs).
+        # Воспроизводим ТОЧНО: тот же pandas sort_values на тех же данных.
+        import pandas as pd
+        _df = pd.DataFrame(
+            [(t[0], t[1], int(t[2]), int(t[3]), float(t[4]), float(t[5]),
+              (None if t[6] is None else float(t[6])), bool(t[7])) for t in trades],
+            columns=['strat', 'pair', 'ts_entry', 'ts_exit', 'entry', 'stop', 'exit_pr', 'short'],
+        ).sort_values('ts_entry')
+        tr = []
+        for _, r in _df.iterrows():
+            i0 = int(np.searchsorted(grid, r['ts_entry'])); i1 = int(np.searchsorted(grid, r['ts_exit']))
+            tr.append((r['strat'], r['pair'], i0, i1, r['entry'], r['stop'], r['exit_pr'], r['short']))
+        first = "fibo" if self.PRIO == "fibo" else "grid"
+        tr.sort(key=lambda x: (x[2], 0 if x[0] == first else 1))
+        obi = {}
+        for t in tr:
+            obi.setdefault(t[2], []).append(t)
+        eq = self.START; mu = 0.0; op = []
+        def close_pnl(short, en, pxo):
+            return ((pxo - en) / en) if not short else ((en - pxo) / en)
+        def slip_px(short, pxo):
+            return pxo * (1 - self.SLIP) if short else pxo * (1 + self.SLIP)
+        def slip_en(short, e):
+            return e * (1 - self.SLIP) if short else e * (1 + self.SLIP)
+        for i in range(len(grid)):
+            emod = self.START + self.REINV * (eq - self.START)
+            if self.CAP > 0 and emod > self.START * self.CAP:
+                emod = self.START * self.CAP
+            keep = []
+            for o in op:
+                strat, pair, i1, en, st, ex, short, nom = o
+                if i >= i1:
+                    pxo = ex if ex > 0 else pxg[pair][i]
+                    pnl = nom * close_pnl(short, en, slip_px(short, pxo))
+                    eq += pnl; self.spnl[strat] += pnl
+                    self.cnt["exits"] += 1; mu -= nom / self.LEV
+                else:
+                    keep.append(o)
+            newkeep = []
+            for o in keep:
+                strat, pair, i1, en, st, ex, short, nom = o
+                if ex > 0:
+                    newkeep.append(o); continue
+                if ((pxg[pair][i] <= st) if not short else (pxg[pair][i] >= st)):
+                    pnl = nom * close_pnl(short, en, slip_px(short, st))
+                    eq += pnl; self.spnl[strat] += pnl
+                    self.cnt["stops"] += 1; mu -= nom / self.LEV
+                else:
+                    newkeep.append(o)
+            op = newkeep
+            for t in obi.get(i, []):
+                # t=(strat,pair,i0,i1,en,st,ex,short) — как эталон
+                strat, pair, i1, en, st, ex, short = t[0], t[1], t[3], t[4], t[5], t[6], t[7]
+                if i1 <= i or en <= 0:
+                    continue
+                sd = abs(st - en) / en
+                if sd <= 0:
+                    continue
+                risk = self.RF if strat == "fibo" else self.RG
+                nom = emod * risk / sd
+                if mu + nom / self.LEV > emod:
+                    self.cnt["skip"] += 1; continue
+                mu += nom / self.LEV
+                op.append((strat, pair, i1, slip_en(short, en), st, ex, short, nom))
+                self.cnt["fill"] += 1
+                if hasattr(self, "_fills"):
+                    self._fills.append((strat, pair, i, round(en, 8)))
+        # MTM открытых на последнем баре (как эталон rem: close_pnl от pxg[last], без slip)
+        mtm = {'fibo': 0.0, 'grid': 0.0}
+        last = len(grid) - 1
+        for o in op:
+            strat, pair, i1, en, st, ex, short, nom = o
+            mtm[strat] += nom * close_pnl(short, en, pxg[pair][last])
+        self.eq = eq
+        self.mtm = mtm
+        self.eq_full = eq + mtm['fibo'] + mtm['grid']
+        # желаемое состояние: открытые сделки на последнем баре (strat,pair,short,nom,en)
+        self.desired = [(o[0], o[1], o[6], o[7], o[3]) for o in op]
+
+    def sync(self, ex, log=True):
+        """Reconcile желаемое состояние (self.desired) с фактическим счётом MT5.
+        Идемпотентно: ENTER для желаемых без факта, EXIT для факта без желания.
+        Дедуп: повторные ENTER не шлём, пока позиция не появилась в факте (лаг моста).
+        Возвращает список действий (str)."""
+        from tqa_f.connector.exchange_base import Signal
+        if not hasattr(self, "_sent"):
+            self._sent = {}
+        actions = []
+        fact = {}
+        for p in ex.get_positions():
+            k = (p.symbol.lower(), p.direction)
+            fact[k] = fact.get(k, 0.0) + p.quantity
+        # желаемое по (pair, сторона) — объём лот (nom/1000)
+        want = {}
+        for strat, pair, short, nom, en in self.desired:
+            d = "SHORT" if short else "LONG"
+            k = (pair, d)
+            lot = max(nom / 1000.0, 0.01)
+            want[k] = want.get(k, 0.0) + lot
+        # 1) закрыть факт, которого нет в желаемом (или лот лишний)
+        for k, qty in fact.items():
+            pair, d = k
+            wl = want.get(k, 0.0)
+            if qty - wl > 1e-9:
+                ex.close_position(type("P", (object,), dict(symbol=pair,
+                                   direction=d, entry_price=0.0, quantity=qty - wl))())
+                actions.append(f"EXIT {pair} {d} {qty - wl:.2f}")
+                log and print(f"[mt5] EXIT {pair} {d} {qty - wl:.2f}", flush=True)
+            if k in want and wl >= qty - 1e-9:
+                self._sent.pop(k, None)  # факт удовлетворил желание — снимаем флаг
+        # 2) открыть желаемое, которого нет в факте (или недолот), с дедупом лага
+        for k, lot in want.items():
+            pair, d = k
+            have = fact.get(k, 0.0)
+            miss = lot - have
+            if miss > 1e-9:
+                sent = self._sent.get(k, 0.0)
+                if sent >= miss - 1e-9:
+                    continue  # уже отправлен, ждём исполнения моста
+                sig = Signal(symbol=pair, direction=d, price=0.0, timestamp="",
+                             strategy="", score=1.0)
+                ex.open_position(sig, miss)
+                self._sent[k] = sent + miss
+                actions.append(f"ENTER {pair} {d} {miss:.2f}")
+                log and print(f"[mt5] ENTER {pair} {d} {miss:.2f}", flush=True)
+        return actions
+
+    # ---------- главный вход: новый закрытый бар ----------
+    def load_history(self, load_fn, pairs, start: str):
+        """Посев: загрузить историю для всех пар, один _run_mtm.
+
+        При cold start (start_ts задан) грузим только rolling-окно (roll_days) —
+        детекторы каузальны (прогрев ATR14 + окна 480), история старше не нужна,
+        а пересборка в ~14x дешевле и память стабильна (папер-модель). При
+        FOREX_FULL_REPLAY (start_ts None) — от эпохи (паритет-тест, вся история).
+        Накладные бары из data_provider уже содержат 'ts' как datetime.minute."""
+        if self.start_ts is not None and self.roll_days:
+            # cold start: окно [now - roll_days, now] (как каузальный seed-папер)
+            from datetime import datetime, timedelta, timezone
+            d0 = (datetime.now(timezone.utc) - timedelta(days=self.roll_days)).strftime("%Y-%m-%d")
+            start = d0
+        for p in pairs:
+            bars = load_fn(p, start)
+            if bars:
+                self.bars[p] = [dict(b) for b in bars]
+        self.recompute()
+
+    def load_batch(self, bars_by_pair: dict):
+        """Пакетная загрузка всех баров (для паритет-теста; одна пересборка вместо по-барового O(n²))."""
+        for p, bl in bars_by_pair.items():
+            self.bars[p] = [dict(b) for b in bl]
+
+    def on_bar(self, pair: str, bar: dict):
+        bar = dict(bar)
+        # храним ts как есть (datetime, как research); конвертируем в int в _run_mtm
+        self.bars.setdefault(pair, []).append(bar)
+
+    def _trim(self):
+        """Обрезать self.bars до rolling-окна (roll_days) — история старше не нужна
+        для каузальных детекторов (ATR14/L<=5 + окна 480 бар), стабилизирует память
+        и скорость пересборки. Возвращает число отброшенных баров."""
+        if not self.roll_days:
+            return 0
+        import datetime as _dt
+        cut = int(_dt.datetime.now(_dt.timezone.utc).timestamp()) - self.roll_days * 86400
+        dropped = 0
+        for p in list(self.bars):
+            bl = self.bars[p]
+            if not bl:
+                continue
+            keep = [b for b in bl if _ts_of(b) >= cut]
+            dropped += len(bl) - len(keep)
+            if keep and keep[-1] is not bl[-1]:
+                keep.append(bl[-1])  # всегда держим последний бар
+            if keep:
+                self.bars[p] = keep
+            else:
+                self.bars.pop(p, None)
+        return dropped
+
+    def recompute(self):
+        """Один полный пересчёт (фибо+грид+MTM) — дешёвый на rolling-окне.
+        Вызывается ОДИН раз за poll, а не на каждый бар (папер-модель)."""
+        trades = self._fibo_trades() + self._grid_trades()
+        self._run_mtm(trades)
+        self.recompute_count += 1
+        return self._trim()
+
+    def equity(self) -> float:
+        return self.eq_full
+
+    def summary(self):
+        c = self.cnt
+        return (f"filled={c['fill']} gate_skip={c['skip']} stops={c['stops']} "
+                f"exits={c['exits']} eq={self.eq:.2f} "
+                f"open_mtm_fibo={self.mtm['fibo']:.2f} open_mtm_grid={self.mtm['grid']:.2f} "
+                f"eq_full={self.eq_full:.2f}")
+
+
+if __name__ == "__main__":
+    cfg = load_cfg(pg=None)
+    print("dry-run конфиг:", {k: v for k, v in cfg.items() if k != "pairs"})

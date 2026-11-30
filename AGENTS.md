@@ -1,93 +1,107 @@
-# TQA-M — MOEX futures trading framework (new architecture)
+# TQA-F — FX trading framework (AlfaForex, fibretr + grid) — live-deployable
 
-> 🔖 **Handoff от коллеги (TQA-crypto):** `handoff-loader-alfaforex.md` — починка/демонизация лоадера MT5-AlfaForex. Код в `TQA-FX-TOP/loaders/bars_catchup_container.py`, обслуживает CH `forex.bars`.
+> **⚙️ КОНФИГ ИЗ PG (с 2026-12-01):** канон стратегий — `shared.strategies` в `10.0.0.64:5432/forex`
+> (`name='fibretr', version='live'`). Live-процесс стартует с `FOREX_PG_HOST=10.0.0.64 FOREX_PG_NAME=forex
+> FOREX_PG_PORT=5432 FOREX_PG_USER=postgres` (только postgres видит `fx_top`; пароль не нужен — trust).
+> Без этих env `main.py` падает в fallback DEFAULT_CFG — см. checkpoints/009-config-in-pg-canon.md.
 
-**Принцип:** Детектор читает ТОЛЬКО CH `mt5_roll` (immutable сырьё), PG = state journal только. Бар никогда не входит в PG-state. Детектор один и тот же на test/paper/live — меняется только исполнитель/коннектор.
+> ПРОЕКТ ТЕПЕРЬ FX. Раньше здесь был TQA-M (MOEX futures) + trend_sma; они остались
+> в `strategies/trend_sma`, `strategies/ir` и в истории git, но АКТИВНАЯ стратегия
+> деплоя — **fibretr + grid на AlfaForex** (демо-счёт **USD**, `$2400`).
+> 🔖 Handoff от коллеги (TQA-crypto): `handoff-loader-alfaforex.md` — починка/демонизация
+> лоадера MT5-AlfaForex. Код в `TQA-FX-TOP/loaders/bars_catchup_container.py`, обслуживает CH `forex.bars`.
+
+**Принцип:** Детектор читает ТОЛЬКО CH `forex.bars` (immutable сырьё), PG = state/journal.
+Единственный источник сделок — ИССЛЕДОВАТЕЛЬСКИЕ модули (паритет по построению),
+live-обёртка только собирает кортежи `(strat, pair, te, tx, en, st, ex, short)`. Паритет бит-в-бит.
 
 ## Архитектура (скилл trading-strategy-architecture)
-
 ```
-┌──────────────────────────┐
-│ Detector (свой на стратегию) │ ← CH mt5_roll only, без БД-импортов
-│ strategies/trend_sma/detect.py│   detect(bars, config) -> [Signal]
-├──────────────────────────┤
-│ Position-manager (решения)   │ ← SL / трейлинг (arm/пик/откат) / пирамидинг /
-│ strategies/trend_sma/        │   scale-in / timeout / TP / сайзинг / ГО-гейты
-│   position_manager.py        │   ничего не исполняет
-├──────────────────────────┤
-│ Executor (исполнение)        │ ← fill, slippage, ликвидность, комиссия, PnL
-│ strategies/trend_sma/broker.py│  BrokerSim._close_market + check_liquidity
-├──────────────────────────┤
-│ Data / Connector             │ ← CH raw (data_provider) + PG state
-│ tqa_f/data, tqa_f/state,     │
-│ tqa_f/connector              │
-└──────────────────────────┘
+┌──────────────────────────────┐
+│ Detector (research-модули)   │ ← CH forex.bars only
+│ research/h6-fibretr/         │   fibretr_mtm_amp.make_events   → фибо (импульс 5+ATR M1)
+│   fibretr_mtm_amp.py         │   grid_mtm_amp.grid_trades      → грид (свинг-импульс M15)
+│   grid_mtm_amp.py            │   sweep_fon_fibretr_v2.Cache    → совместимый кэш
+├──────────────────────────────┤
+│ Live engine                  │ ← strategies/fibretr/run_fibretr_live.py (LiveEngine)
+│ MTM-цикл = ТОЧНАЯ копия      │   общий ГО mu=sum(nom/LEV)<=emod, компаунд
+│ portfolio_backtest.run()     │   emod=START+REINV(eq−START)+CAP, prio фибо→грид
+├──────────────────────────────┤
+│ Executor (исполнение)        │ ← tqa_f/connector/exchange_mt5.py (ExchangeMT5)
+│   lot=nom/1000               │   пишет сигналы в fx_top.mt5_signals; реальный мост
+│                              │   в Wine-контейнере; None → dry-run
+└──────────────────────────────┘
 ```
-
-Контейнеры (`docker/compose.yml`): **loader** (`Dockerfile.loader`, единственный писатель в CH `mt5_roll` — roll ← continuous, только вперёд), **detector** (`Dockerfile.detector`, только detect+data+state+connector.exchange_base) и **position** (`Dockerfile.position`, всё остальное). Детектор в образе детектора не может импортировать executor — это и есть проверка слоя.
 
 ## Данные
-- **CH:** ClickHouse 10.0.0.60:8123, db=moex, table=moex.mt5_roll (M1 continuous, canonical backtest data)
-- **PG:** PostgreSQL 10.0.0.60:5432, db=moex, schema=futures (multi_state, multi_closed_trades, portfolio config), без пароля
+- **CH:** ClickHouse **10.0.0.64:8123**, db=`forex`, table=`forex.bars` (M1, истинный UTC через `data_provider`; seam 2026-08-10). ~140 символов, но торгуем 13 FX-пар из `DEFAULT_CFG`.
+- **PG:** PostgreSQL 10.0.0.60:5432, db=forex, schema `shared.strategies` (params, name='fibretr', version='live', колонка `yaml`), `fx_top.mt5_signals` (мост), `fx_top.mt5_account`.
+- ⚠️ parquet H6 и CH — ОДНИ бары, но `parquet ts = CH ts + 3h`. Не путать со сдвигом.
+- `DEFAULT_CFG` (13 пар, фибо+грид):
+  ```
+  pairs = eurusd,gbpusd,usdjpy,usdchf,usdcad,audusd,nzdusd,audjpy,chfjpy,eurgbp,eurjpy,gbpchf,gbpjpy
+  START=2400.0  REINV=1.0  CAP=20.0  SLIP=0.0001  LEV=25.0
+  risk_fibo=0.003  risk_grid=0.0015  PRIO=fibo
+  ```
+  Параметры ТОЛЬКО из PG (name=fibretr, version=live); `load_cfg(pg)` мержит поверх DEFAULT_CFG (только ключи из DEFAULT). Хардкод запрещён — живой конфиг из PG. `START` обязан равняться реалу демо-счёта (иначе недо-лот и ложный ROI).
 
-## Запуск
-
-Бэктест-паритет (28 тикеров, OOS 2026-01-01→11-11):
+## Запуск live (демо AlfaForex)
 ```bash
-cd /home/user/projects/tqa-f && bash scripts/parity.sh     # PASS/FAIL
+cd /home/user/projects/tqa-f/strategies/fibretr
+export PYTHONPATH=.:../..:../../research/h6-fibretr
+export FOREX_EXEC=1 FOREX_ROLL_DAYS=30
+nohup python3 -u main.py > live.log 2>&1 &
 ```
-Один entrypoint на исполнитель (режим — флагом):
+- `FOREX_EXEC=1` — реальное исполнение через `ExchangeMT5`; без него dry-run.
+- `FOREX_ROLL_DAYS=30` — rolling-окно (~×14 быстрее года). `FOREX_FULL_REPLAY` или `FOREX_EPOCH` — полная история (паритет-тест).
+- `FOREX_EXEC=1` без `FOREX_FULL_REPLAY` → cold-start: `eng.start_ts=now`, лоты от факт. eq=START, исполняются только свежие сделки.
+- **Хвост лога:** движок жив → в логе `[poll-seed] seen метим…`, `[mt5] стартовый sync выполнен`, затем `[poll] +N бар (drop=…) filled=… gate_skip=… stops=… exits=… eq=…`.
+
+## Live-цикл (инкрементальный; паритет по построению)
+1. `load_history(load_bars, pairs, epoch)` — ОДИН раз грузит историю от `FOREX_EPOCH`/rolling-окна + один `_run_mtm`. Эпоха по умолчанию — начало года (год = 4.2M баров).
+2. Poll-цикл: накопить ВСЕ новые бары → **ОДНА** пересборка `recompute()` за цикл (`on_bar` только append; `on_batch` = пересборка). НЕ по-барово.
+3. После прохода по всем парам — ОДИН `sync(ex)`: reconcile desired↔факт (ENTER/EXIT по разнице), идемпотентно, дедуп через `self._sent[(pair,side)]`.
+4. **🚨 Live-шторм (был):** `on_bar` на каждый бар = полный пересчёт всех 13 пар за год (~126с на пересчёт, бары каждые 60с) → CPU вечно 90-95%. Фикс: пакетная пересборка за poll + rolling 30д (детекторы каузальны → входы те же) + убран `importlib.reload(SW)` из `_grid_trades`. После фикса CPU 4-14% (poll-сон).
+5. **Окно/эпоху урезать осознанно:** фибо-детектор кумулятивен (см. скилл `fibretr-tqa-f`); если ломается паритет — вернуть полную историю.
+
+## Паритет с research (гейт перед каждым деплоем)
 ```bash
-python scripts/position_cli.py --mode test --persist none --tickers MN
-python scripts/detector_cli.py check                       # self-sufficiency
-python scripts/loader_cli.py --loop 60                    # roll ← continuous (контейнер tqa-f-loader)
-python scripts/detector_cli.py scan --tickers MN --dry-run  # CH → detect
-python scripts/detector_cli.py scan --tickers MN --from 2026-10-20 --to 2026-11-13 \
-  --schema tqa_f_sig                                      # CH → PG pending_signals
-python scripts/position_cli.py --mode test --tickers MN --signals pg \
-  --signals-schema tqa_f_sig --connector mock             # исполнитель читает сигналы из PG
+cd /home/user/projects/tqa-f
+PYTHONPATH=.:strategies/fibretr:research/h6-fibretr \
+  python3 strategies/fibretr/test_parity_eq.py    # EXIT=0 = PASS
 ```
-Тесты: `PYTHONPATH=. python -m pytest tests/ -q`
+- Приёмка: `filled/gate_skip/stops/exits/eq` live == REF (`portfolio_backtest.run()`), сделки фибо совпадают поштучно.
+- Параметры паритета из research, НЕ из live-конфига: `START=FB.START; LEV=FB.LEV`.
+- MTM-сетка 1:1: `grid = unique(concat(ts всех пар))`, фильтр `[te_min, tx_max]`.
+- Равные `te` на баре: строить `tr` 8-кортежем ТОЧНО как эталон, не вводить свой ключ сортировки.
+- Бит-в-бит паритет (rolling 30д): `test_parity_eq.py` EXIT=0, 372k баров.
 
-## Спека AlfaForex (forex, 2026-11-19)
-Источник: `archive/TQA/docs/market/alfaforex_specifications.md`. В `tqa_f/data/forex_specs.py`
-теперь: спред в **пунктах** (круг, половина на вход/выход — применяется в engine+broker),
-комиссия 0, своп long/short в пунктах за ночь (начисляется при закрытии по числу ночей),
-маржа 2.5% → плечо 40 на всём форексе (док даёт золоту 6%, но на счёте 1:40) — из неё считается лимит залога.
-Золото: контракт 100 унций, пункт 0.1, $10/пункт. 0.01 лота = 1 унция, маржа 264 USD при цене 4400.
-Эталон после пересчёта: 182 сделки, +1621.37 USD, DD 25.4% (475 USD, 2019-2026).
-
-## Эталон паритета (канон `backtest.summary` id=106)
-`1382` сделки, ROI `+1033.91%`, MTM-DD `12.15%`, WR `41.03%`, equity `2 267 828`
-(18.11 введены честные издержки: входной слиппедж 1 тик + комиссия за обе ноги;
- было 1381 / +1055.79% / 11.88% / 41.85% — недооценка издержек ≈2 п.п. ROI)
-(канон: 1368 / +1042.9% / 12.10% / 41.74%). Любая правка слоёв обязана этот гейт проходить.
+## Метрики канона (9/13 пар, честные издержки)
+- 504,468 сделок, mean **+19.29 пп**, WR 53.8%, cross 9/9, t=10.05. Train ≤2023 +10.26 пп / OOS ≥2024 **+39.84 пп** — не деградирует.
+- MTM-MDD M1 (1 лот) 181,071 USD; почти весь в xauusd. ГО 1 лот 9 пар ≈ $723k.
+- Сайзинг: фикс-лот `k = 0.15·C/181071` (MDD 15%); компаунд (лот ∝ eq, кап 2-8) → MDD 8.4%, но нужен мониторинг лота. **Выбор:** фикс-лот (стабильно 15.1%) vs компаунд с капом (8.4%).
+- Счёт для фибретры — **долларовый** (пары целиком FX, `pip_cost_usd` в USD; рублёвый счёт сдвинул бы числа).
 
 ## Состояние
-- ✅ detect.py — порт из TQA-MOEX-futures-framework, БД не трогает
-- ✅ position_manager.py — решения вынесены из broker (перенос 1:1, паритет сохранён)
-- ✅ broker.py — только исполнение (148 строк, решений нет)
-- ✅ engine.py — ЕДИНСТВЕННАЯ реализация решений (run_days): по одному дню, M1-клок
-- ✅ self_tester.py — драйвер истории (грузит период → run_days на все дни)
-- ✅ live.py — драйвер live/paper: rolling-окно, реплей дня из day-start snapshot, журнал в PG (`LiveDB`), восстановление state при старте
-- ✅ tqa_f/data/bars.py — слой данных (msk_date/group_days/resample5), доступен образу детектора
-- ✅ detector_cli scan — сигналы на том же входе, что движок (149 дневных + формирующийся 5м), запись в PG или --dry-run
-- ✅ docker/ — 2 образа + compose, scripts/ — CLI, tests/ — pytest
-- ✅ runner.py — тонкая обёртка над self_tester (второй реализации больше нет)
-- ✅ PG state-journal: `PaperDB` (multi_state + multi_closed_trades) в `tqa_f/state/pg_state.py`
-- ✅ `--persist pg --pg-schema … [--reset-state]` пишет сделки и state из движка (идемпотентно)
-- ✅ `--mode paper` в position_cli запускает live-петлю (было: молча гонял бэктест)
-- ✅ live↔bt проверено: replay 2026-10-20→11-13 (MN,SG) = 6 сделок / −1 738.91 ₽ бит-в-бит, PG-журнал совпал
-- ✅ connector-слой подключён: `ExchangeMock` (`tqa_f/connector/exchange_mock.py`), филл-цена идёт через `BrokerSim(connector=…)`, поведение без коннектора не изменилось
-- ✅ разделение детектор→PG→исполнитель: `detector_cli scan --from/--to` пишет pending_signals, движок читает их через `PGSignalSource` (`--signals pg`); в этом режиме position-код НЕ импортирует detect
-- ✅ рестарт папера не переигрывает день: `multi_state.last_ts` + `run_days(min_ts=…)`
-- ✅ издержки честные: входной слиппедж + комиссия за две ноги; журнал в МСК (`tz=MSK`)
-- ⏳ `--connector mt5` = NotImplemented (нет реализации MT5-коннектора)
-- ✅ **IR (impulse_retrace)** — новая стратегия: волна импульса + scale-in на откате + пирамидинг + трейлинг (портировано из tqa-c). Доступно через `detector_cli scan --strategy ir`
+- ✅ `run_fibretr_live.py` — LiveEngine: паритет-по-построению (research-модули), `on_bar` append + `on_batch`, `on_batch` пересборка, `_ts_of`, rolling-окно `roll_days`, `_grid_trades` без `importlib.reload(SW)`.
+- ✅ `main.py` — poll-цикл: одна пересборка за poll для всех новых баров.
+- ✅ `detect.py` (фибо, каузальный: ATR14 + импульс L≤5, окна входа/выхода 480 бар) и `grid_detect.py` (каузальный ~18 бар + окна 480 бар).
+- ✅ `test_parity_eq.py` — паритет-тест, EXIT=0.
+- ✅ Live демо запущен: 13 пар, `FOREX_EXEC=1 FOREX_ROLL_DAYS=30`, START=$2400, REINV=1.0/CAP=20, CPU 4-14%, мост `mt5_bridge.py --loop` жив, счёт чист.
+- ✅ `strategies/trend_sma/` — старый порт TQA-MOEX (detect/position_manager/broker/engine); остаётся, но НЕ активный деплой.
+- ✅ `strategies/ir/` — IR (impulse_retrace) стратегия.
+- ⏳ Реальный MT5-коннектор исполняет через Wine-мост (`fx_top.mt5_signals`); прямой `ExchangeMT5.open_position` — мост через reconcile-слой (`Signal` + `quantity`).
 
-## IR Strategy State (2026-11-19)
-- ✅ Trailing SL code integrated (peak tracking, pyramid limiting on trail)
-- ✅ Ticker set optimized: audjpy replaces audusd (+96.90% vs +3.69% ROI)
-- ✅ i-parameter sweep complete: i=48 optimal (SUM ROI +292.42%, AVG MDD 4.61%)
-- ✅ 7-ticker portfolio: all MDD < 15%, SUM ROI +292.42%
-- ✅ Default params: i=48, trail=1.5%, scale_in=True, pyr_max=2, scale_levels=2
+## Питфоллы (кратко; полный список — скилл `fibretr-tqa-f`)
+- **Live-шторм**: не вызывать детектор на каждый бар; пакетная пересборка за poll. Диагностика шторма: `ps TIME` растёт минутами, в логе только seed, CH отвечает (`/ping` 200), новых строк нет.
+- **Не эмитить ENTER из `_run_mtm`** (переоткрытие всех прошлых входов) — только `sync(ex)` по разнице desired↔факт.
+- **Не урезать окно истории** для фибо без явной проверки паритета — детектор кумулятивен.
+- **CH недоступность ≠ баг кода**: тяжёлые запросы висят (`HTTP:000`/пусто) при `ping 200`; отличить `timeout 15 python3 -c "…SELECT count() FROM bars…"`. Задержка вставок M1 (напр. 13:00→13:20) — внешний сборщик, не движок.
+- Один вызов различает жив ли CH: `curl -s -m 15 "http://10.0.0.64:8123/?query=SELECT now()"`.
+- JPY-пары: pip value USD = `contract·point/price`, НЕ `contract·point`. Признак ошибки: `|mean_usd|` в сотни раз больше `|mean_pips|`.
+
+## Тесты
+```bash
+cd /home/user/projects/tqa-f && PYTHONPATH=. python3 strategies/fibretr/test_parity_eq.py   # паритет EXIT=0
+PYTHONPATH=. python -m pytest tests/ -q   # (старые тесты trend_sma)
+```

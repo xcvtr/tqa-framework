@@ -1,0 +1,4 @@
+START=1300: eq_full=288022  roi=22055.6%  fibo=272622 grid=14101 mtm=0   filled=2632 gate_skip=170 stops=480 exits=2152 eq=288022.31 open_mtm_fibo=0.00 open_mtm_grid=0.00 eq_full=288022.31
+START=2400: eq_full=531733  roi=22055.6%  fibo=503301 grid=26032 mtm=0   filled=2632 gate_skip=170 stops=480 exits=2152 eq=531733.50 open_mtm_fibo=0.00 open_mtm_grid=0.00 eq_full=531733.50
+START=50000: eq_full=11077781  roi=22055.6%  fibo=10485447 grid=542334 mtm=0   filled=2632 gate_skip=170 stops=480 exits=2152 eq=11077781.16 open_mtm_fibo=0.00 open_mtm_grid=0.00 eq_full=11077781.16
+EXIT=0

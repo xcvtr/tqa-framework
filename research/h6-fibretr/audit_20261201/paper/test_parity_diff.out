@@ -1,0 +1,4 @@
+REF fills 2632  ENG fills 2632
+first divergence at fill # None
+REF tail: [('fibo', 'eurusd', 332538, 1.092486), ('fibo', 'eurjpy', 332538, 174.3404), ('fibo', 'gbpjpy', 332538, 208.8214), ('fibo', 'eurjpy', 332553, 174.2276), ('fibo', 'eurusd', 332553, 1.092174)]
+ENG tail: [('fibo', 'eurusd', 332538, 1.092486), ('fibo', 'eurjpy', 332538, 174.3404), ('fibo', 'gbpjpy', 332538, 208.8214), ('fibo', 'eurjpy', 332553, 174.2276), ('fibo', 'eurusd', 332553, 1.092174)]

@@ -1,0 +1,4 @@
+REF  closed {'fibo': -1536, 'grid': 3442} openMTM {'fibo': 0, 'grid': 0}
+REF  eq_final(closed+START)= 101906 tot(closed+MTM)= 1906
+ENG  spnl= {'fibo': 20970894, 'grid': 1084668}
+ENG  eq= 22155562  == closed+START? 22155562

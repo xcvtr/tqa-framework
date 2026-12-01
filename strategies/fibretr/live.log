@@ -74,3 +74,48 @@ fibretr-live: pairs=13 bars_total=388319 epoch=2026-01-01 START=2400.0 REINV=1.0
 fibretr-live: pairs=13 bars_total=388579 epoch=2026-01-01 START=2400.0 REINV=1.0 CAP=20.0 SLIP=0.0001 exec=LIVE
 [poll-seed] seen метим последний бар каждой из 13 пар
 [mt5] стартовый sync выполнен
+[poll] +260 бар (drop=0) bars_total=388839 filled=0 gate_skip=0 stops=0 exits=0 eq=2376.35 open_mtm_fibo=0.00 open_mtm_grid=0.00 eq_full=2376.35
+[poll] +260 бар (drop=0) bars_total=389099 filled=0 gate_skip=0 stops=0 exits=0 eq=2376.35 open_mtm_fibo=0.00 open_mtm_grid=0.00 eq_full=2376.35
+[poll] +260 бар (drop=0) bars_total=389359 filled=0 gate_skip=0 stops=0 exits=0 eq=2376.35 open_mtm_fibo=0.00 open_mtm_grid=0.00 eq_full=2376.35
+[poll] +260 бар (drop=0) bars_total=389619 filled=0 gate_skip=0 stops=0 exits=0 eq=2376.35 open_mtm_fibo=0.00 open_mtm_grid=0.00 eq_full=2376.35
+[poll] +260 бар (drop=0) bars_total=389879 filled=0 gate_skip=0 stops=0 exits=0 eq=2376.35 open_mtm_fibo=0.00 open_mtm_grid=0.00 eq_full=2376.35
+[poll] +260 бар (drop=0) bars_total=390139 filled=0 gate_skip=0 stops=0 exits=0 eq=2376.35 open_mtm_fibo=0.00 open_mtm_grid=0.00 eq_full=2376.35
+[poll] +260 бар (drop=0) bars_total=390399 filled=0 gate_skip=0 stops=0 exits=0 eq=2376.35 open_mtm_fibo=0.00 open_mtm_grid=0.00 eq_full=2376.35
+[poll] +260 бар (drop=0) bars_total=390659 filled=0 gate_skip=0 stops=0 exits=0 eq=2376.35 open_mtm_fibo=0.00 open_mtm_grid=0.00 eq_full=2376.35
+[poll] +260 бар (drop=0) bars_total=390919 filled=0 gate_skip=0 stops=0 exits=0 eq=2376.35 open_mtm_fibo=0.00 open_mtm_grid=0.00 eq_full=2376.35
+[poll] +260 бар (drop=0) bars_total=391179 filled=0 gate_skip=0 stops=0 exits=0 eq=2376.35 open_mtm_fibo=0.00 open_mtm_grid=0.00 eq_full=2376.35
+[poll] +260 бар (drop=0) bars_total=391439 filled=0 gate_skip=0 stops=0 exits=0 eq=2376.35 open_mtm_fibo=0.00 open_mtm_grid=0.00 eq_full=2376.35
+[poll] +260 бар (drop=0) bars_total=391699 filled=0 gate_skip=0 stops=0 exits=0 eq=2376.35 open_mtm_fibo=0.00 open_mtm_grid=0.00 eq_full=2376.35
+[poll] +160 бар (drop=0) bars_total=391859 filled=2 gate_skip=0 stops=0 exits=0 eq=2376.35 open_mtm_fibo=29.09 open_mtm_grid=0.00 eq_full=2405.44
+[mt5] ENTER eurusd SHORT 96131b708f73 0.10
+[mt5] ENTER chfjpy SHORT d4afd34d8ae2 0.06
+[poll] +100 бар (drop=0) bars_total=391959 filled=6 gate_skip=0 stops=0 exits=0 eq=2376.35 open_mtm_fibo=44.97 open_mtm_grid=0.00 eq_full=2421.32
+[mt5] ENTER gbpusd SHORT 6d1e0b663c75 0.08
+[mt5] ENTER usdchf LONG 648a2d54eadf 0.02
+[poll] +260 бар (drop=0) bars_total=392219 filled=11 gate_skip=0 stops=0 exits=0 eq=2376.35 open_mtm_fibo=58.38 open_mtm_grid=0.00 eq_full=2434.73
+[mt5] ENTER usdchf LONG ec38aa08be27 0.02
+[poll] +260 бар (drop=0) bars_total=392479 filled=16 gate_skip=0 stops=0 exits=0 eq=2376.35 open_mtm_fibo=54.37 open_mtm_grid=0.00 eq_full=2430.72
+[poll] +260 бар (drop=0) bars_total=392739 filled=21 gate_skip=0 stops=0 exits=0 eq=2376.35 open_mtm_fibo=76.56 open_mtm_grid=0.00 eq_full=2452.91
+[poll] +260 бар (drop=0) bars_total=392999 filled=29 gate_skip=0 stops=0 exits=0 eq=2376.35 open_mtm_fibo=141.38 open_mtm_grid=0.00 eq_full=2517.73
+[mt5] ENTER eurusd SHORT 314e20ca2315 0.06
+[mt5] ENTER usdchf LONG 267961778b40 0.02
+[mt5] ENTER nzdusd SHORT 46e7f599a70a 0.05
+[poll] +260 бар (drop=0) bars_total=393259 filled=37 gate_skip=0 stops=0 exits=0 eq=2376.35 open_mtm_fibo=89.30 open_mtm_grid=0.00 eq_full=2465.65
+[poll] +260 бар (drop=0) bars_total=393519 filled=46 gate_skip=0 stops=0 exits=0 eq=2376.35 open_mtm_fibo=96.31 open_mtm_grid=0.00 eq_full=2472.66
+[mt5] EXIT usdchf LONG 267961778b40 0.02
+[mt5] ENTER usdchf LONG 67b921ef7247 0.05
+[mt5] ENTER usdjpy LONG 90384f794927 0.02
+[poll] +260 бар (drop=0) bars_total=393779 filled=55 gate_skip=0 stops=0 exits=0 eq=2376.35 open_mtm_fibo=114.74 open_mtm_grid=0.00 eq_full=2491.09
+[poll] +260 бар (drop=0) bars_total=394039 filled=64 gate_skip=0 stops=0 exits=0 eq=2376.35 open_mtm_fibo=122.90 open_mtm_grid=0.00 eq_full=2499.25
+[cold-start] start_ts=1796143823 eq_offset=+21.21 (eq = баланс брокера + PnL после старта)
+fibretr-live: pairs=13 bars_total=394039 epoch=2026-01-01 START=2400.0 REINV=1.0 CAP=20.0 SLIP=0.0001 exec=LIVE
+[poll-seed] seen метим последний бар каждой из 13 пар
+[mt5] EXIT eurusd SHORT 96131b708f73 0.10
+[mt5] EXIT gbpusd SHORT 6d1e0b663c75 0.08
+[mt5] EXIT usdchf LONG 648a2d54eadf 0.02
+[mt5] EXIT usdchf LONG ec38aa08be27 0.02
+[mt5] EXIT eurusd SHORT 314e20ca2315 0.06
+[mt5] EXIT nzdusd SHORT 46e7f599a70a 0.05
+[mt5] EXIT usdchf LONG 67b921ef7247 0.05
+[mt5] EXIT usdjpy LONG 90384f794927 0.02
+[mt5] стартовый sync выполнен

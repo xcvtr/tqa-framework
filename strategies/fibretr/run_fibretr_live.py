@@ -76,13 +76,17 @@ def _grid_events(bars, rat, detect, DEFAULT_PARAMS):
 
 
 def _ts_of(b) -> int:
-    """ts бара -> int unix-секунды (datetime/int/str)."""
+    """ts бара -> int unix-секунды (datetime/int/str). naive = UTC (стандарт проекта)."""
     ts = b.get('ts') if isinstance(b, dict) else b
+    if isinstance(ts, datetime.datetime):
+        # naive .timestamp() берёт локальную зону (+08) → сдвиг 8ч и пустой grid
+        return int((ts if ts.tzinfo else ts.replace(tzinfo=datetime.timezone.utc)).timestamp())
     if hasattr(ts, 'timestamp'):
         return int(ts.timestamp())
     if isinstance(ts, (int, float)):
         return int(ts)
-    return int(datetime.datetime.fromisoformat(str(ts).replace('Z', '+00:00')).timestamp())
+    d = datetime.datetime.fromisoformat(str(ts).replace('Z', '+00:00'))
+    return int((d if d.tzinfo else d.replace(tzinfo=datetime.timezone.utc)).timestamp())
 
 
 def _grid_session_end(ts_int, ts, t, session_end):
@@ -203,9 +207,7 @@ class LiveEngine:
         if not trades:
             return
         prs = sorted({t[1] for t in trades})
-        _ts = lambda b: int(b["ts"].timestamp()) if hasattr(b["ts"], "timestamp") else (
-            int(b["ts"]) if isinstance(b["ts"], (int, float)) else
-            int(__import__('datetime').datetime.fromisoformat(str(b["ts"]).replace("Z", "+00:00")).timestamp()))
+        _ts = _ts_of  # naive = UTC (иначе grid уезжает на 8ч назад и входы не филятся)
         # cold start: в live исполняем только сделки, открытые ПОСЛЕ эпохи запуска.
         # Сделки из пре-истории (до запуска) не исполняем и не компаундим в eq —
         # реальный счёт сброшен и не имеет реплеенного капитала. eq стартует с START.
@@ -345,12 +347,12 @@ class LiveEngine:
         for p in ex.get_positions():
             k = (p.symbol.lower(), p.direction)
             fact[k] = fact.get(k, 0.0) + p.quantity
-        # желаемое по (pair, сторона) — объём лот (nom/1000)
+        # желаемое по (pair, сторона) — объём лот (nom/контракт 100k)
         want = {}
         for strat, pair, short, nom, en in self.desired:
             d = "SHORT" if short else "LONG"
             k = (pair, d)
-            lot = max(nom / 1000.0, 0.01)
+            lot = max(nom / 100000.0, 0.01)
             want[k] = want.get(k, 0.0) + lot
         # 1) закрыть факт, которого нет в желаемом (или лот лишний)
         for k, qty in fact.items():

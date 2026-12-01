@@ -44,7 +44,10 @@ def main():
     # лоты — от фактического eq=START. start_ts=None -> реплей истории (паритет-тест).
     # Устанавливается ДО load_history, иначе seed уже отреплеит год в eq.
     if not os.environ.get("FOREX_FULL_REPLAY"):
-        eng.start_ts = int(datetime.now(timezone.utc).timestamp())
+        # FOREX_START_TS=<epoch> — догон: исполняем сделки, открытые с этого момента
+        # (зеркало bt при рестарте посреди дня). Иначе строго с момента запуска.
+        _st = os.environ.get("FOREX_START_TS")
+        eng.start_ts = int(_st) if _st else int(datetime.now(timezone.utc).timestamp())
         print(f"[cold-start] start_ts={eng.start_ts} eq={eng.eq:.2f} (исполняются только сделки с этого м��мента)", flush=True)
     # посев: один раз загружаем историю от эпохи старта (каузальный старт движка)
     eng.load_history(load_bars, pairs, epoch)

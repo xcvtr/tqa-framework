@@ -73,7 +73,8 @@ def main():
     if ex:
         try:
             eng.sync(ex)
-            print("[mt5] стартовый sync выполнен", flush=True)
+            eng.eq_broker = ex.get_account_balance() or None  # equity брокера = источник правды
+            print(f"[mt5] стартовый sync выполнен {eng.summary()}", flush=True)
         except Exception as e:
             print(f"[mt5] стартовый sync fail: {e}", flush=True)
     while True:
@@ -115,6 +116,11 @@ def main():
                     eng.on_bar(p, b)
                     n_bars += 1
             dropped = eng.recompute()
+            if ex:
+                try:
+                    eng.eq_broker = ex.get_account_balance() or None  # equity брокера, не модельный реплей
+                except Exception as e:
+                    print(f"[recon] broker equity fail: {e}", flush=True)
             print(f"[poll] +{n_bars} бар (drop={dropped}) bars_total={sum(map(len, eng.bars.values()))} {eng.summary()}", flush=True)
             if ex:
                 try:

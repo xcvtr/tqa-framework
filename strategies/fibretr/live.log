@@ -119,3 +119,32 @@ fibretr-live: pairs=13 bars_total=394039 epoch=2026-01-01 START=2400.0 REINV=1.0
 [mt5] EXIT usdchf LONG 67b921ef7247 0.05
 [mt5] EXIT usdjpy LONG 90384f794927 0.02
 [mt5] стартовый sync выполнен
+[poll] +260 бар (drop=0) bars_total=394299 filled=0 gate_skip=0 stops=0 exits=0 eq=2421.21 open_mtm_fibo=0.00 open_mtm_grid=0.00 eq_full=2421.21
+[poll] +260 бар (drop=0) bars_total=394559 filled=0 gate_skip=0 stops=0 exits=0 eq=2421.21 open_mtm_fibo=0.00 open_mtm_grid=0.00 eq_full=2421.21
+[poll] +260 бар (drop=0) bars_total=394819 filled=0 gate_skip=0 stops=0 exits=0 eq=2421.21 open_mtm_fibo=0.00 open_mtm_grid=0.00 eq_full=2421.21
+[poll] +260 бар (drop=0) bars_total=395079 filled=0 gate_skip=0 stops=0 exits=0 eq=2421.21 open_mtm_fibo=0.00 open_mtm_grid=0.00 eq_full=2421.21
+[poll] +260 бар (drop=0) bars_total=395339 filled=0 gate_skip=0 stops=0 exits=0 eq=2421.21 open_mtm_fibo=0.00 open_mtm_grid=0.00 eq_full=2421.21
+[poll] +260 бар (drop=0) bars_total=395599 filled=1 gate_skip=0 stops=0 exits=0 eq=2421.21 open_mtm_fibo=-0.50 open_mtm_grid=0.00 eq_full=2420.71
+[mt5] ENTER chfjpy SHORT d4afd34d8ae2 0.06
+[poll] +260 бар (drop=0) bars_total=395859 filled=2 gate_skip=0 stops=0 exits=0 eq=2421.21 open_mtm_fibo=-3.25 open_mtm_grid=0.00 eq_full=2417.96
+[poll] +259 бар (drop=0) bars_total=396118 filled=3 gate_skip=0 stops=0 exits=0 eq=2421.21 open_mtm_fibo=-2.43 open_mtm_grid=0.00 eq_full=2418.78
+[poll] +261 бар (drop=0) bars_total=396379 filled=4 gate_skip=0 stops=0 exits=0 eq=2421.21 open_mtm_fibo=-3.47 open_mtm_grid=0.00 eq_full=2417.74
+[poll] +260 бар (drop=0) bars_total=396639 filled=5 gate_skip=0 stops=0 exits=0 eq=2421.21 open_mtm_fibo=-1.60 open_mtm_grid=0.00 eq_full=2419.61
+[poll] +260 бар (drop=0) bars_total=396899 filled=6 gate_skip=0 stops=0 exits=0 eq=2421.21 open_mtm_fibo=-1.48 open_mtm_grid=0.00 eq_full=2419.73
+[poll] +260 бар (drop=0) bars_total=397159 filled=7 gate_skip=0 stops=0 exits=0 eq=2421.21 open_mtm_fibo=-2.11 open_mtm_grid=0.00 eq_full=2419.10
+[poll] +182 бар (drop=0) bars_total=397341 filled=8 gate_skip=0 stops=0 exits=0 eq=2421.21 open_mtm_fibo=-2.30 open_mtm_grid=0.00 eq_full=2418.91
+[poll] +93 бар (drop=0) bars_total=397434 filled=9 gate_skip=0 stops=0 exits=0 eq=2421.21 open_mtm_fibo=-2.30 open_mtm_grid=0.00 eq_full=2418.91
+[poll] +222 бар (drop=0) bars_total=397656 filled=10 gate_skip=0 stops=0 exits=0 eq=2421.21 open_mtm_fibo=0.17 open_mtm_grid=0.00 eq_full=2421.38
+[poll] +20 бар (drop=0) bars_total=397676 filled=11 gate_skip=0 stops=0 exits=0 eq=2421.21 open_mtm_fibo=0.17 open_mtm_grid=0.00 eq_full=2421.38
+[poll] +14 бар (drop=0) bars_total=397690 filled=12 gate_skip=0 stops=0 exits=0 eq=2421.21 open_mtm_fibo=0.17 open_mtm_grid=0.00 eq_full=2421.38
+[poll] +210 бар (drop=0) bars_total=397900 filled=13 gate_skip=0 stops=0 exits=1 eq=2421.63 open_mtm_fibo=0.00 open_mtm_grid=0.00 eq_full=2421.63
+[poll] +203 бар (drop=0) bars_total=398103 filled=14 gate_skip=0 stops=0 exits=2 eq=2421.63 open_mtm_fibo=0.00 open_mtm_grid=0.00 eq_full=2421.63
+[poll] +259 бар (drop=0) bars_total=398362 filled=15 gate_skip=0 stops=0 exits=3 eq=2421.63 open_mtm_fibo=0.00 open_mtm_grid=0.00 eq_full=2421.63
+[poll] +244 бар (drop=13) bars_total=398593 filled=16 gate_skip=0 stops=0 exits=4 eq=2421.63 open_mtm_fibo=0.00 open_mtm_grid=0.00 eq_full=2421.63
+[poll] +20 бар (drop=13) bars_total=398600 filled=17 gate_skip=0 stops=0 exits=5 eq=2421.63 open_mtm_fibo=0.00 open_mtm_grid=0.00 eq_full=2421.63
+[poll] +260 бар (drop=260) bars_total=398600 filled=18 gate_skip=0 stops=0 exits=6 eq=2421.63 open_mtm_fibo=0.00 open_mtm_grid=0.00 eq_full=2421.63
+[cold-start] start_ts=1796168321 eq_offset=+16.90 (eq = баланс брокера + PnL после старта)
+fibretr-live: pairs=13 bars_total=398379 epoch=2026-01-01 START=2400.0 REINV=1.0 CAP=20.0 SLIP=0.0001 exec=LIVE
+[poll-seed] seen метим последний бар каждой из 13 пар
+[mt5] стартовый sync выполнен filled=0 gate_skip=0 stops=0 exits=0 eq=2416.90 eq_broker=2416.90 diff=+0.00 open_mtm_fibo=0.00 open_mtm_grid=0.00 eq_model=2416.90
+[poll] +260 бар (drop=39) bars_total=398600 filled=0 gate_skip=0 stops=0 exits=0 eq=2416.90 eq_broker=2416.90 diff=+0.00 open_mtm_fibo=0.00 open_mtm_grid=0.00 eq_model=2416.90

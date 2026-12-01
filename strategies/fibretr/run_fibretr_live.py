@@ -348,31 +348,37 @@ class LiveEngine:
             k = (p.symbol.lower(), p.direction)
             fact[k] = fact.get(k, 0.0) + p.quantity
         # желаемое по (pair, сторона) — объём лот (nom/контракт 100k)
+        # ВАЖНО: агрегируем и округляем до шага брокера (0.01), иначе сумма
+        # «сырых» лотов (0.0222) не совпадает с фактом (0.02) и sync спамит ENTER.
+        STEP, EPS = 0.01, 0.005
+        def _rnd(x):
+            return round(round(x / STEP) * STEP, 2)
         want = {}
         for strat, pair, short, nom, en in self.desired:
             d = "SHORT" if short else "LONG"
             k = (pair, d)
-            lot = max(nom / 100000.0, 0.01)
-            want[k] = want.get(k, 0.0) + lot
+            want[k] = want.get(k, 0.0) + nom / 100000.0
+        want = {k: max(_rnd(v), STEP) for k, v in want.items()}
+        fact = {k: _rnd(v) for k, v in fact.items()}
         # 1) закрыть факт, которого нет в желаемом (или лот лишний)
         for k, qty in fact.items():
             pair, d = k
             wl = want.get(k, 0.0)
-            if qty - wl > 1e-9:
+            if qty - wl > EPS:
                 ex.close_position(type("P", (object,), dict(symbol=pair,
-                                   direction=d, entry_price=0.0, quantity=qty - wl))())
+                                   direction=d, entry_price=0.0, quantity=_rnd(qty - wl)))())
                 actions.append(f"EXIT {pair} {d} {qty - wl:.2f}")
                 log and print(f"[mt5] EXIT {pair} {d} {qty - wl:.2f}", flush=True)
-            if k in want and wl >= qty - 1e-9:
+            if k in want and wl >= qty - EPS:
                 self._sent.pop(k, None)  # факт удовлетворил желание — снимаем флаг
         # 2) открыть желаемое, которого нет в факте (или недолот), с дедупом лага
         for k, lot in want.items():
             pair, d = k
             have = fact.get(k, 0.0)
-            miss = lot - have
-            if miss > 1e-9:
+            miss = _rnd(lot - have)
+            if miss > EPS:
                 sent = self._sent.get(k, 0.0)
-                if sent >= miss - 1e-9:
+                if sent >= miss - EPS:
                     continue  # уже отправлен, ждём исполнения моста
                 sig = Signal(symbol=pair, direction=d, price=0.0, timestamp="",
                              strategy="", score=1.0)

@@ -91,6 +91,7 @@ PYTHONPATH=.:strategies/fibretr:research/h6-fibretr \
 - ✅ `strategies/trend_sma/` — старый порт TQA-MOEX (detect/position_manager/broker/engine); остаётся, но НЕ активный деплой.
 - ✅ `strategies/ir/` — IR (impulse_retrace) стратегия.
 - ⏳ Реальный MT5-коннектор исполняет через Wine-мост (`fx_top.mt5_signals`); прямой `ExchangeMT5.open_position` — мост через reconcile-слой (`Signal` + `quantity`).
+- ✅ **1:1 по входам (чекп.010)**: `sync` ключ `(пара,сторона,id входа)`, id=md5(strat|pair|side|entry_price)[:12] → comment `TQA-<id>`; EXIT по тикету с частичным объёмом; eq = баланс брокера + PnL после старта (`eq_offset`). ⚠️ Бары в CH отстают ~20 мин (лоадер `*/20`) → цена входа live ≠ bt.
 
 ## Питфоллы (кратко; полный список — скилл `fibretr-tqa-f`)
 - **Live-шторм**: не вызывать детектор на каждый бар; пакетная пересборка за poll. Диагностика шторма: `ps TIME` растёт минутами, в логе только seed, CH отвечает (`/ping` 200), новых строк нет.

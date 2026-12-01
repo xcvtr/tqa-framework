@@ -1,3 +1,11 @@
+## [010] 2026-12-01
+### Changed
+- Исполнение **1:1 по входам**: `sync` ключуется `(пара, сторона, id входа)`, id = md5(strat|pair|side|entry_price)[:12]; каждый вход = отдельная позиция со своим тикетом и выходом.
+- Мост `mt5_bridge.py`: ENTER пишет `ref` в comment `TQA-<id>`; EXIT закрывает КОНКРЕТНЫЙ тикет с частичным объёмом (`positions_get(ticket=…)`); дедуп по `ref` вместо «уже в позиции»; `MAX_POSITIONS` 10→40; no-tick guard (мост умирал на `tick=None`).
+- `fx_top.mt5_signals`: колонки `ticket`, `ref`; `mt5_account.positions[]` отдаёт `comment`.
+- Честный equity: `eq = баланс брокера + PnL после старта` (`eq_offset`), догон `FOREX_START_TS` больше не подмешивает несуществующие сделки (2418 vs 2381 → 2376.35 = 2376.35).
+- Checkpoint: checkpoints/010-fibretr-live-1to1-per-entry.md
+
 ## [009] 2026-12-01
 ### Changed
 - Канон-конфиг fibretr перенесён в PG (`shared.strategies`, db=forex 10.0.0.64): таблица + строка `name='fibretr' version='live'`; GRANT для `user`.

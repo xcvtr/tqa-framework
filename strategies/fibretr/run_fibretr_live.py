@@ -14,7 +14,7 @@ pxg (не hi/lo), грид — фикс. ex ровно на ej. Сделки и 
 ExchangeMT5 (lot=nom/1000); None -> dry-run.
 """
 from __future__ import annotations
-import os, sys, importlib, datetime, json
+import os, sys, importlib, datetime, json, time
 import numpy as np
 sys.path.insert(0, '/home/user/projects/tqa-f')
 sys.path.insert(0, '/home/user/projects/tqa-f/research/h6-fibretr')
@@ -138,7 +138,10 @@ class LiveEngine:
         self.eq = self.START
         self.mtm = {"fibo": 0.0, "grid": 0.0}
         self.eq_full = self.START
+        self.eq_model = self.START   # модельный MTM (как в бэктесте) — для сравнения, не для отчёта
+        self.eq_broker: float | None = None        # факт брокера (equity из fx_top.mt5_account) — источник правды live
         self.desired: list = []
+        self._reject: set = set()    # ENTER без тикета дольше TTL → снят из desired/MTM (janitor)
         self.cnt = {"fill": 0, "skip": 0, "stops": 0, "exits": 0}
         self.spnl = {"fibo": 0.0, "grid": 0.0}
         self.start_ts = None  # 0 -> реплей всей истории (паритет-тест); >0 -> эпоха исполнения (live cold start)
@@ -228,6 +231,7 @@ class LiveEngine:
                 self.eq = self.START + self.eq_offset
                 self.mtm = {"fibo": 0.0, "grid": 0.0}
                 self.eq_full = self.eq
+                self.eq_model = self.eq
                 self.desired = []
                 return
 
@@ -338,12 +342,16 @@ class LiveEngine:
         last = len(grid) - 1
         for o in op:
             strat, pair, i1, en, st, ex, short, nom = o
+            if (strat, pair, short, _eid(strat, pair, short, en)) in self._reject:
+                continue  # janitor: у брокера нет такой позиции — не держим её и в модели
             mtm[strat] += nom * close_pnl(short, en, pxg[pair][last])
         self.eq = eq + self.eq_offset
         self.mtm = mtm
         self.eq_full = self.eq + mtm['fibo'] + mtm['grid']
+        self.eq_model = self.eq_full
         # желаемое состояние: открытые сделки на последнем баре (strat,pair,short,nom,en)
-        self.desired = [(o[0], o[1], o[6], o[7], o[3]) for o in op]
+        self.desired = [(o[0], o[1], o[6], o[7], o[3]) for o in op
+                        if (o[0], o[1], o[6], _eid(o[0], o[1], o[6], o[3])) not in self._reject]
 
     def sync(self, ex, log=True):
         """Reconcile желаемое состояние (self.desired) с фактическим счётом MT5.
@@ -358,19 +366,34 @@ class LiveEngine:
         STEP, EPS = 0.01, 0.005
         def _rnd(x):
             return round(round(x / STEP) * STEP, 2)
-        fact = {}  # (pair, dir, eid) -> (lot, ticket)
+        fact = {}  # (pair, dir, eid) -> (lot, ticket, entry_price)
         for p in ex.get_positions():
             k = (p.symbol.lower(), p.direction, p.id or "")
-            lot, tk = fact.get(k, (0.0, None))
-            fact[k] = (_rnd(lot + p.quantity), tk or p.ticket)
+            lot, tk, _px = fact.get(k, (0.0, None, 0.0))
+            fact[k] = (_rnd(lot + p.quantity), tk or p.ticket, _px or float(p.entry_price or 0.0))
         want = {}  # (pair, dir, eid) -> lot
         for strat, pair, short, nom, en in self.desired:
             d = "SHORT" if short else "LONG"
             k = (pair, d, _eid(strat, pair, short, en))
             want[k] = _rnd(want.get(k, 0.0) + nom / 100000.0)
         want = {k: max(v, STEP) for k, v in want.items()}
+        # 0) janitor: сигнал ушёл, тикета нет дольше TTL (мост берёт только created_at < 30 мин)
+        #    -> позиции не будет никогда; снимаем из желаемого, иначе фантомно живёт в MTM.
+        _now = time.time()
+        self._sent_ts = getattr(self, "_sent_ts", {})
+        TTL = float(os.environ.get("FOREX_ENTER_TTL", "1800"))
+        for k, ts in list(self._sent_ts.items()):
+            if k in want and _now - ts > TTL and fact.get(k, (0.0,))[0] <= EPS:
+                self._reject.add(k)
+                self._sent.pop(k, None); self._sent_ts.pop(k, None)
+                want.pop(k, None)
+                actions.append(f"REJECT {k[0]} {k[1]} {k[2]}")
+                log and print(f"[mt5] REJECT {k[0]} {k[1]} {k[2]} — нет тикета {TTL/60:.0f} мин, снят из модели", flush=True)
+        for k in list(want):
+            if k in self._reject:
+                want.pop(k, None)
         # 1) закрыть позиции, которых нет в желаемом (или лишний объём) — по тикету
-        for k, (qty, ticket) in fact.items():
+        for k, (qty, ticket, _px) in fact.items():
             pair, d, eid = k
             wl = want.get(k, 0.0)
             if qty - wl > EPS:
@@ -394,8 +417,27 @@ class LiveEngine:
                              strategy=eid, score=1.0)
                 ex.open_position(sig, miss)
                 self._sent[k] = sent + miss
+                self._sent_ts[k] = time.time()
                 actions.append(f"ENTER {pair} {d} {eid} {miss:.2f}")
                 log and print(f"[mt5] ENTER {pair} {d} {eid} {miss:.2f}", flush=True)
+        # 3) drift: цена фила брокера vs модельный вход (знак: + = фил хуже для стороны)
+        self._drift = getattr(self, "_drift", set())
+        self._drift_rep = getattr(self, "_drift_rep", {})
+        for k, lot in want.items():
+            f = fact.get(k)
+            if not f or f[0] <= EPS or f[2] <= 0 or k in self._drift_rep:
+                continue
+            pair, d, eid = k
+            en = next((x[4] for x in self.desired
+                       if (x[1], "SHORT" if x[2] else "LONG",
+                           _eid(x[0], x[1], x[2], x[4])) == k), None)
+            if en is None:
+                continue
+            pip = 0.01 if pair.endswith("jpy") else 0.0001
+            dr = (f[2] - en) / pip if d == "LONG" else (en - f[2]) / pip
+            self._drift_rep[k] = dr
+            self._drift.add(k)
+            log and print(f"[drift] {pair} {d} {eid} model={en:.5f} fill={f[2]:.5f} drift={dr:+.1f}p", flush=True)
         return actions
 
     # ---------- главный вход: новый закрытый бар ----------
@@ -460,14 +502,17 @@ class LiveEngine:
         return self._trim()
 
     def equity(self) -> float:
-        return self.eq_full
+        """Источник правды в live — счёт брокера; до первого опроса — модельный eq_full."""
+        return self.eq_broker if self.eq_broker is not None else self.eq_full
 
     def summary(self):
         c = self.cnt
+        eb = "n/a" if self.eq_broker is None else f"{self.eq_broker:.2f}"
+        dr = "" if self.eq_broker is None else f" diff={self.eq_model - self.eq_broker:+.2f}"
         return (f"filled={c['fill']} gate_skip={c['skip']} stops={c['stops']} "
-                f"exits={c['exits']} eq={self.eq:.2f} "
+                f"exits={c['exits']} eq={self.eq:.2f} eq_broker={eb}{dr} "
                 f"open_mtm_fibo={self.mtm['fibo']:.2f} open_mtm_grid={self.mtm['grid']:.2f} "
-                f"eq_full={self.eq_full:.2f}")
+                f"eq_model={self.eq_model:.2f}")
 
 
 if __name__ == "__main__":

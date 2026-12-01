@@ -1,0 +1,76 @@
+[cold-start] start_ts=1796080705 eq=2400.00 (исполняются только сделки с этого м��мента)
+fibretr-live: pairs=13 bars_total=380259 epoch=2026-01-01 START=2400.0 REINV=1.0 CAP=20.0 SLIP=0.0001 exec=LIVE
+[poll-seed] seen метим последний бар каждой из 13 пар
+[mt5] стартовый sync выполнен
+[poll] +260 бар (drop=0) bars_total=380519 filled=0 gate_skip=0 stops=0 exits=0 eq=2400.00 open_mtm_fibo=0.00 open_mtm_grid=0.00 eq_full=2400.00
+[poll] +180 бар (drop=0) bars_total=380699 filled=0 gate_skip=0 stops=0 exits=0 eq=2400.00 open_mtm_fibo=0.00 open_mtm_grid=0.00 eq_full=2400.00
+[poll] +80 бар (drop=0) bars_total=380779 filled=0 gate_skip=0 stops=0 exits=0 eq=2400.00 open_mtm_fibo=0.00 open_mtm_grid=0.00 eq_full=2400.00
+[poll] +260 бар (drop=0) bars_total=381039 filled=0 gate_skip=0 stops=0 exits=0 eq=2400.00 open_mtm_fibo=0.00 open_mtm_grid=0.00 eq_full=2400.00
+[poll] +260 бар (drop=0) bars_total=381299 filled=0 gate_skip=0 stops=0 exits=0 eq=2400.00 open_mtm_fibo=0.00 open_mtm_grid=0.00 eq_full=2400.00
+[poll] +260 бар (drop=0) bars_total=381559 filled=0 gate_skip=0 stops=0 exits=0 eq=2400.00 open_mtm_fibo=0.00 open_mtm_grid=0.00 eq_full=2400.00
+[poll] +260 бар (drop=0) bars_total=381819 filled=0 gate_skip=0 stops=0 exits=0 eq=2400.00 open_mtm_fibo=0.00 open_mtm_grid=0.00 eq_full=2400.00
+[poll] +260 бар (drop=0) bars_total=382079 filled=0 gate_skip=0 stops=0 exits=0 eq=2400.00 open_mtm_fibo=0.00 open_mtm_grid=0.00 eq_full=2400.00
+[poll] +260 бар (drop=0) bars_total=382339 filled=0 gate_skip=0 stops=0 exits=0 eq=2400.00 open_mtm_fibo=0.00 open_mtm_grid=0.00 eq_full=2400.00
+[poll] +260 бар (drop=0) bars_total=382599 filled=0 gate_skip=0 stops=0 exits=0 eq=2400.00 open_mtm_fibo=0.00 open_mtm_grid=0.00 eq_full=2400.00
+[poll] +260 бар (drop=0) bars_total=382859 filled=0 gate_skip=0 stops=0 exits=0 eq=2400.00 open_mtm_fibo=0.00 open_mtm_grid=0.00 eq_full=2400.00
+[poll] +260 бар (drop=0) bars_total=383119 filled=0 gate_skip=0 stops=0 exits=0 eq=2400.00 open_mtm_fibo=0.00 open_mtm_grid=0.00 eq_full=2400.00
+[poll] +260 бар (drop=0) bars_total=383379 filled=0 gate_skip=0 stops=0 exits=0 eq=2400.00 open_mtm_fibo=0.00 open_mtm_grid=0.00 eq_full=2400.00
+[cold-start] start_ts=1796106437 eq=2400.00 (исполняются только сделки с этого м��мента)
+fibretr-live: pairs=13 bars_total=385979 epoch=2026-01-01 START=2400.0 REINV=1.0 CAP=20.0 SLIP=0.0001 exec=LIVE
+[poll-seed] seen метим последний бар каждой из 13 пар
+[mt5] стартовый sync выполнен
+[cold-start] start_ts=1796106540 eq=2400.00 (исполняются только сделки с этого м��мента)
+fibretr-live: pairs=13 bars_total=385979 epoch=1796077739 START=2400.0 REINV=1.0 CAP=20.0 SLIP=0.0001 exec=LIVE
+[poll-seed] seen метим последний бар каждой из 13 пар
+[mt5] стартовый sync выполнен
+[cold-start] start_ts=1796077866 eq=2400.00 (исполняются только сделки с этого м��мента)
+fibretr-live: pairs=13 bars_total=385979 epoch=2026-01-01 START=2400.0 REINV=1.0 CAP=20.0 SLIP=0.0001 exec=LIVE
+[poll-seed] seen метим последний бар каждой из 13 пар
+[mt5] ENTER audusd LONG 0.02
+[mt5] ENTER audjpy LONG 0.02
+[mt5] ENTER usdjpy LONG 0.19
+[mt5] стартовый sync выполнен
+[poll] +260 бар (drop=0) bars_total=386239 filled=10 gate_skip=0 stops=0 exits=0 eq=2400.00 open_mtm_fibo=5.78 open_mtm_grid=0.00 eq_full=2405.78
+[mt5] EXIT audjpy LONG 0.00
+[mt5] ENTER audusd LONG 0.00
+[mt5] ENTER usdjpy LONG 0.00
+[poll] +260 бар (drop=0) bars_total=386499 filled=16 gate_skip=0 stops=0 exits=0 eq=2400.00 open_mtm_fibo=12.62 open_mtm_grid=0.00 eq_full=2412.62
+[mt5] ENTER audusd LONG 0.00
+[mt5] ENTER usdjpy LONG 0.00
+[mt5] ENTER chfjpy LONG 0.04
+[poll] +260 бар (drop=0) bars_total=386759 filled=22 gate_skip=0 stops=0 exits=0 eq=2400.00 open_mtm_fibo=1.55 open_mtm_grid=0.00 eq_full=2401.55
+[mt5] ENTER audusd LONG 0.00
+[mt5] ENTER usdjpy LONG 0.00
+[poll] +260 бар (drop=0) bars_total=387019 filled=28 gate_skip=0 stops=0 exits=0 eq=2400.00 open_mtm_fibo=1.24 open_mtm_grid=0.00 eq_full=2401.24
+[mt5] ENTER audusd LONG 0.00
+[mt5] ENTER usdjpy LONG 0.00
+[cold-start] start_ts=1796077866 eq=2400.00 (исполняются только сделки с этого м��мента)
+fibretr-live: pairs=13 bars_total=387019 epoch=2026-01-01 START=2400.0 REINV=1.0 CAP=20.0 SLIP=0.0001 exec=LIVE
+[poll-seed] seen метим последний бар каждой из 13 пар
+[mt5] ENTER audjpy LONG 0.02
+[mt5] ENTER chfjpy LONG 0.04
+[mt5] стартовый sync выполнен
+[poll] +260 бар (drop=0) bars_total=387279 filled=11 gate_skip=1 stops=0 exits=5 eq=2418.16 open_mtm_fibo=0.00 open_mtm_grid=0.00 eq_full=2418.16
+[mt5] EXIT audusd LONG 0.02
+[mt5] EXIT usdjpy LONG 0.19
+[poll] +260 бар (drop=0) bars_total=387539 filled=17 gate_skip=2 stops=0 exits=10 eq=2413.86 open_mtm_fibo=10.11 open_mtm_grid=0.00 eq_full=2423.97
+[mt5] EXIT audjpy LONG 0.02
+[mt5] ENTER usdchf SHORT 0.07
+[poll] +260 бар (drop=0) bars_total=387799 filled=25 gate_skip=3 stops=0 exits=15 eq=2413.86 open_mtm_fibo=2.36 open_mtm_grid=0.00 eq_full=2416.22
+[mt5] ENTER eurusd LONG 0.06
+[poll] +260 бар (drop=0) bars_total=388059 filled=33 gate_skip=4 stops=0 exits=20 eq=2413.86 open_mtm_fibo=9.90 open_mtm_grid=0.00 eq_full=2423.76
+[poll] +260 бар (drop=0) bars_total=388319 filled=43 gate_skip=5 stops=0 exits=25 eq=2418.16 open_mtm_fibo=8.63 open_mtm_grid=0.00 eq_full=2426.79
+[mt5] ENTER eurusd LONG 0.04
+[mt5] ENTER gbpusd LONG 0.03
+[cold-start] start_ts=1796116876 eq_offset=-22.86 (eq = баланс брокера + PnL после старта)
+fibretr-live: pairs=13 bars_total=388319 epoch=2026-01-01 START=2400.0 REINV=1.0 CAP=20.0 SLIP=0.0001 exec=LIVE
+[poll-seed] seen метим последний бар каждой из 13 пар
+[mt5] EXIT usdchf SHORT bc591d3c-4e4 0.07
+[mt5] EXIT eurusd LONG b85d6046-d75 0.06
+[mt5] EXIT gbpusd LONG 06e7a28e-fbf 0.03
+[mt5] стартовый sync выполнен
+[poll] +260 бар (drop=0) bars_total=388579 filled=0 gate_skip=0 stops=0 exits=0 eq=2400.00 open_mtm_fibo=0.00 open_mtm_grid=0.00 eq_full=2400.00
+[cold-start] start_ts=1796118164 eq_offset=-23.65 (eq = баланс брокера + PnL после старта)
+fibretr-live: pairs=13 bars_total=388579 epoch=2026-01-01 START=2400.0 REINV=1.0 CAP=20.0 SLIP=0.0001 exec=LIVE
+[poll-seed] seen метим последний бар каждой из 13 пар
+[mt5] стартовый sync выполнен

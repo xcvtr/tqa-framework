@@ -44,11 +44,16 @@ def main():
     # лоты — от фактического eq=START. start_ts=None -> реплей истории (паритет-тест).
     # Устанавливается ДО load_history, иначе seed уже отреплеит год в eq.
     if not os.environ.get("FOREX_FULL_REPLAY"):
-        # FOREX_START_TS=<epoch> — догон: исполняем сделки, открытые с этого момента
-        # (зеркало bt при рестарте посреди дня). Иначе строго с момента запуска.
+        # start_ts = момент запуска (не догон): eq считает только сделки после него.
+        # Честный equity: eq_offset = баланс брокера − START, иначе движок показывает
+        # реплей, которого на счёте не было (расхождение 2418 vs 2381).
         _st = os.environ.get("FOREX_START_TS")
         eng.start_ts = int(_st) if _st else int(datetime.now(timezone.utc).timestamp())
-        print(f"[cold-start] start_ts={eng.start_ts} eq={eng.eq:.2f} (исполняются только сделки с этого м��мента)", flush=True)
+        if ex is not None:
+            _bal = ex.get_account_balance()
+            if _bal > 0:
+                eng.eq_offset = _bal - eng.START
+        print(f"[cold-start] start_ts={eng.start_ts} eq_offset={eng.eq_offset:+.2f} (eq = баланс брокера + PnL после старта)", flush=True)
     # посев: один раз загружаем историю от эпохи старта (каузальный старт движка)
     eng.load_history(load_bars, pairs, epoch)
     print(f"fibretr-live: pairs={len(pairs)} bars_total={sum(map(len, eng.bars.values()))} "

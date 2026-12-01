@@ -28,6 +28,7 @@ class Position:
     bars_held: int = 0
     entry_time: Optional[str] = None
     id: Optional[str] = None
+    ticket: Optional[int] = None
 
 
 @dataclass

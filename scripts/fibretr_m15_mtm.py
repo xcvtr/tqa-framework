@@ -51,8 +51,12 @@ def make_events(pair, bars15):
         lvl=hh-f*rng if ddir==1 else ll+f*rng
         rmin=np.minimum.accumulate(lo[t+1:]); rmax=np.maximum.accumulate(hi[t+1:])
         wlen=len(rmin)
-        lim_pos=int(np.searchsorted(-rmin,-lvl,side='left')); lim_ok=lim_pos<wlen and rmin[lim_pos]<=lvl
-        bo_pos=int(np.searchsorted(rmax,hh,side='right')); bo_ok=bo_pos<wlen and rmax[bo_pos]>hh
+        if ddir==1:
+            lim_pos=int(np.searchsorted(-rmin,-lvl,side='left')); lim_ok=lim_pos<wlen and rmin[lim_pos]<=lvl
+            bo_pos=int(np.searchsorted(rmax,hh,side='right')); bo_ok=bo_pos<wlen and rmax[bo_pos]>hh
+        else:
+            lim_pos=int(np.searchsorted(rmax,lvl,side='left')); lim_ok=lim_pos<wlen and rmax[lim_pos]>=lvl
+            bo_pos=int(np.searchsorted(-rmin,-ll,side='right')); bo_ok=bo_pos<wlen and rmin[bo_pos]<ll
         pos=-1; filled=False
         if ENTRY=='limit' and lim_ok: filled=True; pos=lim_pos; epx=lvl
         elif ENTRY=='breakout' and bo_ok: filled=True; pos=bo_pos; epx=hh if ddir==1 else ll

@@ -27,3 +27,11 @@ cd /home/user/projects/tqa-f/strategies/fibretr
 export PYTHONPATH=.:../..:../../research/h6-fibretr
 export FOREX_EXEC=1 FOREX_ROLL_DAYS=30
 nohup python3 -u main.py > live.log 2>&1 &
+## 2026-12-01 — запуск в торг + 2 бага исполнения
+Запуск теперь через systemd --user (переживает смерть сессии Hermes):
+  systemctl --user status|restart tqa-f-fibretr   (unit: ~/.config/systemd/user/tqa-f-fibretr.service)
+  drop-in epoch.conf: FOREX_START_TS=<epoch> — догон открытых сделок при рестарте.
+Причина «0 сделок» (filled=0 всегда): _run_mtm считал epoch бара как naive .timestamp()
+→ локальная зона +08, grid уезжал на 8ч назад, ts_entry > grid → входы не филились.
+Фикс: _ts_of/_ts нормализуют naive→UTC. Второй баг: лот был nom/1000 → nom/100000 (контракт 100k).
+Первый запуск 06:31Z: 3 позиции (AUDUSD 0.02, AUDJPY 0.02, USDJPY 0.19), equity 2400→2396.

@@ -85,37 +85,42 @@ class ExchangeMT5(ExchangeBase):
         out = []
         for p in self._positions_jsonb():
             sym = str(p.get("symbol", "")).replace("rfd", "").upper()
+            cmt = str(p.get("comment") or "")
+            eid = cmt[4:] if cmt.startswith("TQA-") and "CLOSE" not in cmt else None
             out.append(Position(
                 symbol=sym, direction="LONG" if (p.get("type") or "").lower() == "buy" else "SHORT",
                 entry_price=float(p.get("price_open", 0.0)),
                 current_price=float(p.get("price_current", p.get("price_open", 0.0))),
-                quantity=float(p.get("volume", 0.0)), id=sym))
+                quantity=float(p.get("volume", 0.0)), id=eid,
+                ticket=int(p["ticket"]) if p.get("ticket") else None))
         return out
 
     # ── исполнение сигнала: запись в канал моста ──
     def open_position(self, signal: Signal, quantity: float) -> Optional[Position]:
         sig_id = str(uuid.uuid4())
+        ref = getattr(signal, "strategy", "") or None  # id входа (1:1) → comment TQA-<ref>
         with self._conn() as c:
             with c.cursor() as cur:
                 cur.execute(
-                    """INSERT INTO fx_top.mt5_signals (id, type, action, symbol, entry, sl_pips, tp_pips, lot_size)
-                       VALUES (%s, 'ENTER', %s, %s, %s, %s, %s, %s)""",
+                    """INSERT INTO fx_top.mt5_signals (id, type, action, symbol, entry, sl_pips, tp_pips, lot_size, ref)
+                       VALUES (%s, 'ENTER', %s, %s, %s, %s, %s, %s, %s)""",
                     (sig_id, "BUY" if signal.direction == "LONG" else "SELL",
-                     signal.symbol, signal.price, 0, 0, quantity))
+                     signal.symbol, signal.price, 0, 0, quantity, ref))
             c.commit()
         return Position(symbol=signal.symbol, direction=signal.direction,
                         entry_price=signal.price, current_price=signal.price,
-                        quantity=quantity, id=sig_id, entry_time=signal.timestamp)
+                        quantity=quantity, id=ref or sig_id, entry_time=signal.timestamp)
 
     def close_position(self, position: Position) -> bool:
         sig_id = str(uuid.uuid4())
         with self._conn() as c:
             with c.cursor() as cur:
                 cur.execute(
-                    """INSERT INTO fx_top.mt5_signals (id, type, action, symbol, entry, sl_pips, tp_pips, lot_size)
-                       VALUES (%s, 'EXIT', %s, %s, %s, 0, 0, %s)""",
+                    """INSERT INTO fx_top.mt5_signals (id, type, action, symbol, entry, sl_pips, tp_pips, lot_size, ticket, ref)
+                       VALUES (%s, 'EXIT', %s, %s, %s, 0, 0, %s, %s, %s)""",
                     (sig_id, "BUY" if position.direction == "SHORT" else "SELL",
-                     position.symbol, position.entry_price, position.quantity))
+                     position.symbol, position.entry_price, position.quantity,
+                     position.ticket, position.id))
             c.commit()
         return True
 

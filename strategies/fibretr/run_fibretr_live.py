@@ -98,8 +98,18 @@ def _grid_session_end(ts_int, ts, t, session_end):
     return ep if ep > t else None
 
 
+def _eid(strat, pair, short, en) -> str:
+    """Детерминированный id входа (12 hex) — стабилен между рестартами.
+    Мост пишет его в comment TQA-<id>, движок читает обратно → 1:1 по входам."""
+    import hashlib
+    s = f"{strat}|{pair}|{'S' if short else 'L'}|{float(en):.5f}"
+    return hashlib.md5(s.encode()).hexdigest()[:12]
+
+
 class _DryEx:
     def __init__(self): self.opens = 0
+    def close_position(self, position=None): return True
+    def get_positions(self): return []
     def open_position(self, **kw):
         self.opens += 1
         print(f"  [dry-open] {kw.get('symbol')} {kw.get('direction')} lot={kw.get('lot'):.3f}",
@@ -111,6 +121,7 @@ class LiveEngine:
         self.cfg = cfg
         self.ex = ex if ex is not None else _DryEx()
         self.START = float(cfg["START"]); self.REINV = float(cfg.get("REINV", 1.0))
+        self.eq_offset = 0.0  # баланс брокера − START: честный eq на cold start
         self.CAP = float(cfg.get("CAP", 0.0)); self.SLIP = float(cfg.get("SLIP", 0.0))
         self.LEV = float(cfg.get("LEV", 25.0)); self.RF = float(cfg.get("risk_fibo", 0.003))
         self.RG = float(cfg.get("risk_grid", 0.0015)); self.PRIO = cfg.get("PRIO", "fibo")
@@ -214,9 +225,9 @@ class LiveEngine:
         if self.start_ts is not None:
             trades = [t for t in trades if t[2] >= self.start_ts]
             if not trades:
-                self.eq = self.START
+                self.eq = self.START + self.eq_offset
                 self.mtm = {"fibo": 0.0, "grid": 0.0}
-                self.eq_full = self.START
+                self.eq_full = self.eq
                 self.desired = []
                 return
 
@@ -328,64 +339,63 @@ class LiveEngine:
         for o in op:
             strat, pair, i1, en, st, ex, short, nom = o
             mtm[strat] += nom * close_pnl(short, en, pxg[pair][last])
-        self.eq = eq
+        self.eq = eq + self.eq_offset
         self.mtm = mtm
-        self.eq_full = eq + mtm['fibo'] + mtm['grid']
+        self.eq_full = self.eq + mtm['fibo'] + mtm['grid']
         # желаемое состояние: открытые сделки на последнем баре (strat,pair,short,nom,en)
         self.desired = [(o[0], o[1], o[6], o[7], o[3]) for o in op]
 
     def sync(self, ex, log=True):
         """Reconcile желаемое состояние (self.desired) с фактическим счётом MT5.
-        Идемпотентно: ENTER для желаемых без факта, EXIT для факта без желания.
-        Дедуп: повторные ENTER не шлём, пока позиция не появилась в факте (лаг моста).
+        1:1 по входам: ключ (пара, сторона, id входа) — у каждого входа своя позиция,
+        свой тикет, свой выход. id входа детерминирован (strat|pair|side|ts) → стабилен
+        между рестартами, мост пишет его в comment TQA-<id>.
         Возвращает список действий (str)."""
         from tqa_f.connector.exchange_base import Signal
         if not hasattr(self, "_sent"):
             self._sent = {}
         actions = []
-        fact = {}
-        for p in ex.get_positions():
-            k = (p.symbol.lower(), p.direction)
-            fact[k] = fact.get(k, 0.0) + p.quantity
-        # желаемое по (pair, сторона) — объём лот (nom/контракт 100k)
-        # ВАЖНО: агрегируем и округляем до шага брокера (0.01), иначе сумма
-        # «сырых» лотов (0.0222) не совпадает с фактом (0.02) и sync спамит ENTER.
         STEP, EPS = 0.01, 0.005
         def _rnd(x):
             return round(round(x / STEP) * STEP, 2)
-        want = {}
+        fact = {}  # (pair, dir, eid) -> (lot, ticket)
+        for p in ex.get_positions():
+            k = (p.symbol.lower(), p.direction, p.id or "")
+            lot, tk = fact.get(k, (0.0, None))
+            fact[k] = (_rnd(lot + p.quantity), tk or p.ticket)
+        want = {}  # (pair, dir, eid) -> lot
         for strat, pair, short, nom, en in self.desired:
             d = "SHORT" if short else "LONG"
-            k = (pair, d)
-            want[k] = want.get(k, 0.0) + nom / 100000.0
-        want = {k: max(_rnd(v), STEP) for k, v in want.items()}
-        fact = {k: _rnd(v) for k, v in fact.items()}
-        # 1) закрыть факт, которого нет в желаемом (или лот лишний)
-        for k, qty in fact.items():
-            pair, d = k
+            k = (pair, d, _eid(strat, pair, short, en))
+            want[k] = _rnd(want.get(k, 0.0) + nom / 100000.0)
+        want = {k: max(v, STEP) for k, v in want.items()}
+        # 1) закрыть позиции, которых нет в желаемом (или лишний объём) — по тикету
+        for k, (qty, ticket) in fact.items():
+            pair, d, eid = k
             wl = want.get(k, 0.0)
             if qty - wl > EPS:
-                ex.close_position(type("P", (object,), dict(symbol=pair,
-                                   direction=d, entry_price=0.0, quantity=_rnd(qty - wl)))())
-                actions.append(f"EXIT {pair} {d} {qty - wl:.2f}")
-                log and print(f"[mt5] EXIT {pair} {d} {qty - wl:.2f}", flush=True)
+                ex.close_position(type("P", (object,), dict(
+                    symbol=pair, direction=d, entry_price=0.0,
+                    quantity=_rnd(qty - wl), ticket=ticket, id=eid))())
+                actions.append(f"EXIT {pair} {d} {eid} {qty - wl:.2f}")
+                log and print(f"[mt5] EXIT {pair} {d} {eid} {qty - wl:.2f}", flush=True)
             if k in want and wl >= qty - EPS:
                 self._sent.pop(k, None)  # факт удовлетворил желание — снимаем флаг
         # 2) открыть желаемое, которого нет в факте (или недолот), с дедупом лага
         for k, lot in want.items():
-            pair, d = k
-            have = fact.get(k, 0.0)
+            pair, d, eid = k
+            have = fact.get(k, (0.0, None))[0]
             miss = _rnd(lot - have)
             if miss > EPS:
                 sent = self._sent.get(k, 0.0)
                 if sent >= miss - EPS:
                     continue  # уже отправлен, ждём исполнения моста
                 sig = Signal(symbol=pair, direction=d, price=0.0, timestamp="",
-                             strategy="", score=1.0)
+                             strategy=eid, score=1.0)
                 ex.open_position(sig, miss)
                 self._sent[k] = sent + miss
-                actions.append(f"ENTER {pair} {d} {miss:.2f}")
-                log and print(f"[mt5] ENTER {pair} {d} {miss:.2f}", flush=True)
+                actions.append(f"ENTER {pair} {d} {eid} {miss:.2f}")
+                log and print(f"[mt5] ENTER {pair} {d} {eid} {miss:.2f}", flush=True)
         return actions
 
     # ---------- главный вход: новый закрытый бар ----------

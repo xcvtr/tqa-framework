@@ -66,7 +66,8 @@ def fibo_trades_unified():
     return out
 
 # ---------- общий MTM ----------
-def run(RF, RG):
+def prepare():
+    P={}
     fg=fibo_trades_unified(); gs=grid_trades_unified()
     rows=[]
     for strat,t in (('fibo',x) for x in fg): rows.append((strat,)+t)
@@ -94,7 +95,12 @@ def run(RF, RG):
     tr.sort(key=lambda x:(x[2], 0 if x[0]==first else 1))
     obi={}
     for t in tr: obi.setdefault(t[2],[]).append(t)
+    return dict(grid=grid,pxg=pxg,obi=obi,tr=tr)
+
+def sim(P,RF,RG,symcap=0.0):
+    grid=P['grid']; pxg=P['pxg']; obi=P['obi']
     eq=START; mu=0.0; op=[]; fil=0; skip=0; stophits=0; exi=0; wins=0; lost=0
+    pexp={}; scal=0
     spnl={'fibo':0.0,'grid':0.0}   # накопленный закрытый PnL по стратегиям
     eqarr=np.zeros(len(grid))
     def close_pnl(short,en,pxo):
@@ -123,7 +129,7 @@ def run(RF, RG):
                 if os.environ.get('DBG3') and not np.isfinite(pnl):
                     print('DBG3 close-nan',strat,pair,i1,'i',i,'en',en,'st',st,'ex',ex,'short',short,'nom',nom,'pxo',pxo,'eq',eq)
                     sys.exit(0)
-                wins+=pnl>0; lost+=pnl<0; mu-=nom/LEV; exi+=1
+                wins+=pnl>0; lost+=pnl<0; mu-=nom/LEV; pexp[pair]-=nom; exi+=1
             else:
                 keep.append(o)
         # стоп-проверка для ещё открытых (только у тех, кто держит до конца сессии без фикс. ex)
@@ -136,7 +142,7 @@ def run(RF, RG):
             hit = (pxo<=st) if not short else (pxo>=st)
             if hit:
                 pnl=nom*close_pnl(short,en,slip_px(short,st)); eq+=pnl; spnl[strat]+=pnl
-                wins+=pnl>0; lost+=pnl<0; mu-=nom/LEV; stophits+=1
+                wins+=pnl>0; lost+=pnl<0; mu-=nom/LEV; pexp[pair]-=nom; stophits+=1
             else:
                 newkeep.append(o)
         op=newkeep
@@ -148,8 +154,12 @@ def run(RF, RG):
             risk=RF if strat=='fibo' else RG
             base_e = START + REINV*(eq-START) if not NOCOMP else START
             nom=emod*risk/sd
+            if symcap>0:                      # бюджет на символ = риск ОДНОЙ сделки
+                budget=emod*risk/sd; used=pexp.get(pair,0.0)
+                if used>=budget*(1-1e-9): skip+=1; continue
+                if used+nom>budget: nom=budget-used; scal+=1
             if mu+nom/LEV>emod: skip+=1; continue
-            mu+=nom/LEV; op.append((strat,pair,i1,slip_en(short,en),st,ex,short,nom)); fil+=1
+            mu+=nom/LEV; pexp[pair]=pexp.get(pair,0.0)+nom; op.append((strat,pair,i1,slip_en(short,en),st,ex,short,nom)); fil+=1
         pnl=0.0
         for o in op:
             strat,pair,i1,en,st,ex,short,nom=o
@@ -177,11 +187,14 @@ def run(RF, RG):
         print(f'PORTFOLIO fibo={RF} grid={RG} PRIO={PRIO} YEAR={YEAR}: filled={fil} gate_skip={skip} '
               f'stops={stophits} exits={exi} WR={wr:.1f}% ret={ret:+.1f}% MaxDD={dd*100:.2f}%') if False else None
     print(f'PORTFOLIO fibo={RF} grid={RG} PRIO={PRIO} YEAR={YEAR}: filled={fil} gate_skip={skip} '
-          f'stops={stophits} exits={exi} WR={wr:.1f}% ret={ret:+.1f}% MaxDD={dd*100:.2f}% max_util={max_util*100:.0f}%')
+          f'stops={stophits} exits={exi} WR={wr:.1f}% ret={ret:+.1f}% MaxDD={dd*100:.2f}% max_util={max_util*100:.0f}%'+(f' symcap={symcap} scal={scal}' if symcap>0 else ''))
     if tot!=0:
         print(f'  вклад ftot=${tot:.0f}: fibo ${spnl["fibo"]+rem["fibo"]:.0f} ({100*(spnl["fibo"]+rem["fibo"])/tot:.1f}%) '
               f'| grid ${spnl["grid"]+rem["grid"]:.0f} ({100*(spnl["grid"]+rem["grid"])/tot:.1f}%) '
               f'[закрыто fibo ${spnl["fibo"]:.0f} grid ${spnl["grid"]:.0f} | MTM fibo ${rem["fibo"]:.0f} grid ${rem["grid"]:.0f}]')
+
+def run(RF,RG):
+    sim(prepare(),RF,RG)
 
 if __name__=='__main__':
     RF=float(os.environ.get('RISK_F','0.003'))
@@ -195,4 +208,8 @@ if __name__=='__main__':
         print('DBG bad fibo entry',len(badf),'bad grid',len(badg))
         print('DBG sample fibo',fg[:2]); print('DBG sample grid',gs[:2])
         sys.exit(0)
-    run(RF,RG)
+    if os.environ.get('AB'):
+        P=prepare()
+        for sc in (0.0,1.0): sim(P,RF,RG,symcap=sc)
+    else:
+        run(RF,RG)

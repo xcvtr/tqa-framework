@@ -30,6 +30,9 @@ live-обёртка только собирает кортежи `(strat, pair, 
 │ Executor (исполнение)        │ ← tqa_f/connector/exchange_mt5.py (ExchangeMT5)
 │   lot=nom/1000               │   пишет сигналы в fx_top.mt5_signals; реальный мост
 │                              │   в Wine-контейнере; None → dry-run
+│                              │   ⚠️ имена символов у брокера с суффиксом `rfd`
+│                              │   (GBPCHFrfd): мост пробует `<sym>rfd`, если
+│                              │   `symbol_info` == None (cp.013 — падал весь цикл)
 └──────────────────────────────┘
 ```
 

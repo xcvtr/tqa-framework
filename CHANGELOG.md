@@ -1,3 +1,13 @@
+## [013] 2026-12-03
+### Fixed
+- 🚨 **Мост MT5 падал на `gbpchf`, убивая цикл на часы.** GBPCHF/CHFJPY отсутствовали в `MT5_SYMBOL_MAP` → мост спрашивал у терминала `GBPCHF` вместо `GBPCHFrfd` → `symbol_info_tick()` = None → `AttributeError: 'NoneType' has no attribute 'ask'` → 4ч47м простоя (08:20:52 → 12:49 UTC), 8 ENTER сняты janitor'ом.
+- `mt5_bridge.py`: fallback на `<symbol>rfd`, если `symbol_info` == None; `try/except` вокруг `execute_signal` — один битый символ больше не валит весь проход. Залито в контейнер, md5 сверен, живой прогон чистый.
+### Changed
+- `research/h6-fibretr/portfolio_backtest.py`: `symcap` (кап `Σ лот по символу ≤ 1 риск`) + env `AB=1` (оба варианта за один детект). **Тест: кап ОТКЛОНЁН** — 2025 +2175%→+603% (DD −18.19→−15.23), 2026 +1440%→+366% (DD −17.95→−16.17); −73% прибыли за −1.9 пп DD. Live остаётся на каноне.
+### Notes
+- Разбор equity: −22.30 за два дня (−0.9%), из них USDCHF тремя пирамидными ногами −36.99 — штатный хвост канона, не дыра.
+- Checkpoint: checkpoints/013-bridge-rfd-fix-equity-breakdown-symcap-rejected.md
+
 ## [012] 2026-12-02
 ### Fixed
 - **Live eq = счёт брокера, всегда.** `equity()` возвращает `eq_broker` (equity из `fx_top.mt5_account`), а не модельный реплей; модельное значение живо отдельным полем `eq_model`. В каждой строке `[poll]` печатается `eq_broker=… diff=+X.XX` — расхождение модель↔брокер видно на каждом баре.

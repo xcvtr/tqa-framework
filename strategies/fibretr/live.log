@@ -148,3 +148,9 @@ fibretr-live: pairs=13 bars_total=398379 epoch=2026-01-01 START=2400.0 REINV=1.0
 [poll-seed] seen метим последний бар каждой из 13 пар
 [mt5] стартовый sync выполнен filled=0 gate_skip=0 stops=0 exits=0 eq=2416.90 eq_broker=2416.90 diff=+0.00 open_mtm_fibo=0.00 open_mtm_grid=0.00 eq_model=2416.90
 [poll] +260 бар (drop=39) bars_total=398600 filled=0 gate_skip=0 stops=0 exits=0 eq=2416.90 eq_broker=2416.90 diff=+0.00 open_mtm_fibo=0.00 open_mtm_grid=0.00 eq_model=2416.90
+[poll] +260 бар (drop=247) bars_total=398613 filled=0 gate_skip=0 stops=0 exits=0 eq=2416.90 eq_broker=2416.90 diff=+0.00 open_mtm_fibo=0.00 open_mtm_grid=0.00 eq_model=2416.90
+[poll] +100 бар (drop=260) bars_total=398453 filled=0 gate_skip=0 stops=0 exits=0 eq=2416.90 eq_broker=2416.90 diff=+0.00 open_mtm_fibo=0.00 open_mtm_grid=0.00 eq_model=2416.90
+[poll] +160 бар (drop=13) bars_total=398600 filled=0 gate_skip=0 stops=0 exits=0 eq=2416.90 eq_broker=2416.90 diff=+0.00 open_mtm_fibo=0.00 open_mtm_grid=0.00 eq_model=2416.90
+[poll] +260 бар (drop=260) bars_total=398600 filled=0 gate_skip=0 stops=0 exits=0 eq=2416.90 eq_broker=2416.90 diff=+0.00 open_mtm_fibo=0.00 open_mtm_grid=0.00 eq_model=2416.90
+[poll] +260 бар (drop=247) bars_total=398613 filled=0 gate_skip=0 stops=0 exits=0 eq=2416.90 eq_broker=2416.90 diff=+0.00 open_mtm_fibo=0.00 open_mtm_grid=0.00 eq_model=2416.90
+[poll] +260 бар (drop=260) bars_total=398613 filled=0 gate_skip=0 stops=0 exits=0 eq=2416.90 eq_broker=2416.90 diff=+0.00 open_mtm_fibo=0.00 open_mtm_grid=0.00 eq_model=2416.90

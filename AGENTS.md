@@ -92,6 +92,7 @@ PYTHONPATH=.:strategies/fibretr:research/h6-fibretr \
 - ✅ `strategies/trend_sma/` — старый порт TQA-MOEX (detect/position_manager/broker/engine); остаётся, но НЕ активный деплой.
 - ✅ `strategies/ir/` — IR (impulse_retrace) стратегия.
 - ⏳ Реальный MT5-коннектор исполняет через Wine-мост (`fx_top.mt5_signals`); прямой `ExchangeMT5.open_position` — мост через reconcile-слой (`Signal` + `quantity`).
+- ✅ **eq=брокер, janitor, drift (чекп.012, коммит 7df650b)**: `equity()` = equity из `fx_top.mt5_account`; модельный — `eq_model`; в `[poll]` печатается `eq_broker=… diff=…`; ENTER без тикета >30 мин → `REJECT` (`_reject`, вне MTM); филы логируются `[drift]`. 2026 REF: filled 1662, +1410.0%, MDD −17.95%.
 - ✅ **1:1 по входам (чекп.010)**: `sync` ключ `(пара,сторона,id входа)`, id=md5(strat|pair|side|entry_price)[:12] → comment `TQA-<id>`; EXIT по тикету с частичным объёмом; eq = баланс брокера + PnL после старта (`eq_offset`). ⚠️ Бары в CH отстают ~20 мин (лоадер `*/20`) → цена входа live ≠ bt.
 - 🚨 **Фикс look-ahead (чекп.011, 2026-12-02)**: `make_events` проверял касание фибо одной веткой (`rmin<=lvl`) для обоих направлений → шорты входили по недостижимой цене на 1-м баре (7–38 пп в сторону профита). Short-ветка переведена на `running_max`/`>=lvl` в `fibretr_mtm_amp.py`, `fibretr_mtm_sweep{,2}.py`, `scripts/fibretr_m15_mtm.py`. Портфель: 2026 **+2687338% → +1398.8%** (MDD −17.90%), 2025 **+5.5e5% → +2175.4%** (MDD −18.35%). Live рестартован на фиксе.
 

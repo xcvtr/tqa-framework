@@ -4,6 +4,7 @@
 - **Janitor зависших ENTER.** Мост берёт только `created_at < 30 мин`; сигнал старше TTL без тикета не исполнится никогда. Теперь `sync` снимает его (`REJECT …`) из `desired` и из MTM (`_reject`), т.е. фантом не живёт в модели (раньше так набежало +120 USD).
 - **Drift-лог по входам:** `[drift] pair SIDE eid model=… fill=… drift=±Np` — фактическое проскальзывание каждого фила против модели (единица: пункт, знак + = фил хуже).
 - Почищены 3 висящих `ENTER chfjpy` (processed_at), pending=0. Счёт брокера НЕ сбрасывался: баланс — единственный ground truth аудита.
+- Checkpoint: checkpoints/012-live-eq-broker-and-janitor.md
 
 ## [011] 2026-12-02
 ### Fixed

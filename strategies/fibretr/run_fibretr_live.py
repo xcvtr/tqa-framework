@@ -295,7 +295,10 @@ class LiveEngine:
         def slip_en(short, e):
             return e * (1 - self.SLIP) if short else e * (1 + self.SLIP)
         for i in range(len(grid)):
-            emod = self.START + self.REINV * (eq - self.START)
+            # сайзинг — от ФАКТА брокера (balance), не от реплея: реплей пропускает/дорисовывает
+            # сделки и завышает PnL на спреде/задержке (cp.014: +22 при факте −7).
+            base = self.eq_broker if self.eq_broker else eq
+            emod = self.START + self.REINV * (base - self.START)
             if self.CAP > 0 and emod > self.START * self.CAP:
                 emod = self.START * self.CAP
             keep = []
@@ -305,6 +308,9 @@ class LiveEngine:
                     pxo = ex if ex > 0 else pxg[pair][i]
                     pnl = nom * close_pnl(short, en, slip_px(short, pxo))
                     eq += pnl; self.spnl[strat] += pnl
+                    if hasattr(self, "_exits"):
+                        self._exits.append((strat, pair, _eid(strat, pair, short, en),
+                                            round(pxo, 8), round(pnl, 4), round(nom, 2)))
                     self.cnt["exits"] += 1; mu -= nom / self.LEV
                 else:
                     keep.append(o)
@@ -316,6 +322,9 @@ class LiveEngine:
                 if ((pxg[pair][i] <= st) if not short else (pxg[pair][i] >= st)):
                     pnl = nom * close_pnl(short, en, slip_px(short, st))
                     eq += pnl; self.spnl[strat] += pnl
+                    if hasattr(self, "_exits"):
+                        self._exits.append((strat, pair, _eid(strat, pair, short, en),
+                                            round(st, 8), round(pnl, 4), round(nom, 2)))
                     self.cnt["stops"] += 1; mu -= nom / self.LEV
                 else:
                     newkeep.append(o)
@@ -345,10 +354,13 @@ class LiveEngine:
             if (strat, pair, short, _eid(strat, pair, short, en)) in self._reject:
                 continue  # janitor: у брокера нет такой позиции — не держим её и в модели
             mtm[strat] += nom * close_pnl(short, en, pxg[pair][last])
+        # якорь на факт: offset = баланс брокера − START (ставится в main до посева)
         self.eq = eq + self.eq_offset
         self.mtm = mtm
         self.eq_full = self.eq + mtm['fibo'] + mtm['grid']
-        self.eq_model = self.eq_full
+        # eq_model = eq с якорем на баланс брокера (eq_offset): diff с equity = только расхождение MTM,
+        # а не накопленный дрейф реплея (+22 на cp.014). eq_full остаётся для паритет-теста.
+        self.eq_model = self.eq
         # желаемое состояние: открытые сделки на последнем баре (strat,pair,short,nom,en)
         self.desired = [(o[0], o[1], o[6], o[7], o[3]) for o in op
                         if (o[0], o[1], o[6], _eid(o[0], o[1], o[6], o[3])) not in self._reject]
@@ -366,17 +378,23 @@ class LiveEngine:
         STEP, EPS = 0.01, 0.005
         def _rnd(x):
             return round(round(x / STEP) * STEP, 2)
-        fact = {}  # (pair, dir, eid) -> (lot, ticket, entry_price)
+        # ключ = (пара, сторона), БЕЗ eid: eid считается от цены входа, а окно детектора
+        # сдвигается каждый poll → eid дрейфует и позиция «теряется» (бесконечные ENTER, cp.014)
+        fact = {}  # (pair, dir) -> (lot, ticket, entry_price)
         for p in ex.get_positions():
-            k = (p.symbol.lower(), p.direction, p.id or "")
+            k = (p.symbol.lower(), p.direction)
             lot, tk, _px = fact.get(k, (0.0, None, 0.0))
             fact[k] = (_rnd(lot + p.quantity), tk or p.ticket, _px or float(p.entry_price or 0.0))
-        want = {}  # (pair, dir, eid) -> lot
+        want, want_eid = {}, {}  # (pair, dir) -> lot / eid первого входа
         for strat, pair, short, nom, en in self.desired:
             d = "SHORT" if short else "LONG"
-            k = (pair, d, _eid(strat, pair, short, en))
+            k = (pair, d)
             want[k] = _rnd(want.get(k, 0.0) + nom / 100000.0)
+            want_eid.setdefault(k, _eid(strat, pair, short, en))
         want = {k: max(v, STEP) for k, v in want.items()}
+        if os.environ.get("FOREX_DEBUG_SYNC"):
+            print(f"[dbg] want={sorted(('|'.join(k), v) for k, v in want.items())}", flush=True)
+            print(f"[dbg] fact={sorted(('|'.join(k), v[0]) for k, v in fact.items())}", flush=True)
         # 0) janitor: сигнал ушёл, тикета нет дольше TTL (мост берёт только created_at < 30 мин)
         #    -> позиции не будет никогда; снимаем из желаемого, иначе фантомно живёт в MTM.
         _now = time.time()
@@ -387,29 +405,41 @@ class LiveEngine:
                 self._reject.add(k)
                 self._sent.pop(k, None); self._sent_ts.pop(k, None)
                 want.pop(k, None)
-                actions.append(f"REJECT {k[0]} {k[1]} {k[2]}")
-                log and print(f"[mt5] REJECT {k[0]} {k[1]} {k[2]} — нет тикета {TTL/60:.0f} мин, снят из модели", flush=True)
+                actions.append(f"REJECT {k[0]} {k[1]}")
+                log and print(f"[mt5] REJECT {k[0]} {k[1]} — нет тикета {TTL/60:.0f} мин, снят из модели", flush=True)
         for k in list(want):
             if k in self._reject:
                 want.pop(k, None)
-        # 1) закрыть позиции, которых нет в желаемом (или лишний объём) — по тикету
+        # дебаунс: желание должно продержаться 2 poll'а (rolling-окно дёргает сделки на границе
+        # → без дебаунса ENTER/EXIT флапают каждые 30с и жгут спред)
+        self._wc = getattr(self, "_wc", {}); self._ac = getattr(self, "_ac", {})
+        for k in list(want):
+            self._wc[k] = self._wc.get(k, 0) + 1; self._ac[k] = 0
+        for k in list(self._wc):
+            if k not in want:
+                self._wc[k] = 0; self._ac[k] = self._ac.get(k, 0) + 1
+        # 1) закрыть позиции, которых нет в желаемом (или лишний объём) — по тикету.
+        #    ЧУЖИЕ (eid, который модель никогда не видела — открыты до рестарта) НЕ трогаем:
+        #    иначе cold-start выносит их в рынок и паритет 1:1 теряется (cp.014).
+        self._known = getattr(self, "_known", set()) | set(want)
         for k, (qty, ticket, _px) in fact.items():
-            pair, d, eid = k
+            pair, d = k
             wl = want.get(k, 0.0)
-            if qty - wl > EPS:
+            if qty - wl > EPS and (wl > EPS or self._ac.get(k, 0) >= 2):
                 ex.close_position(type("P", (object,), dict(
                     symbol=pair, direction=d, entry_price=0.0,
-                    quantity=_rnd(qty - wl), ticket=ticket, id=eid))())
-                actions.append(f"EXIT {pair} {d} {eid} {qty - wl:.2f}")
-                log and print(f"[mt5] EXIT {pair} {d} {eid} {qty - wl:.2f}", flush=True)
-            if k in want and wl >= qty - EPS:
+                    quantity=_rnd(qty - wl), ticket=ticket, id=""))())
+                actions.append(f"EXIT {pair} {d} {qty - wl:.2f}")
+                log and print(f"[mt5] EXIT {pair} {d} {qty - wl:.2f}", flush=True)
+            if k in want and qty >= wl - EPS:
                 self._sent.pop(k, None)  # факт удовлетворил желание — снимаем флаг
         # 2) открыть желаемое, которого нет в факте (или недолот), с дедупом лага
         for k, lot in want.items():
-            pair, d, eid = k
+            pair, d = k
+            eid = want_eid.get(k, "")
             have = fact.get(k, (0.0, None))[0]
             miss = _rnd(lot - have)
-            if miss > EPS:
+            if miss > EPS and self._wc.get(k, 0) >= 2:
                 sent = self._sent.get(k, 0.0)
                 if sent >= miss - EPS:
                     continue  # уже отправлен, ждём исполнения моста
@@ -427,10 +457,10 @@ class LiveEngine:
             f = fact.get(k)
             if not f or f[0] <= EPS or f[2] <= 0 or k in self._drift_rep:
                 continue
-            pair, d, eid = k
+            pair, d = k
+            eid = want_eid.get(k, "")
             en = next((x[4] for x in self.desired
-                       if (x[1], "SHORT" if x[2] else "LONG",
-                           _eid(x[0], x[1], x[2], x[4])) == k), None)
+                       if (x[1], "SHORT" if x[2] else "LONG") == k), None)
             if en is None:
                 continue
             pip = 0.01 if pair.endswith("jpy") else 0.0001

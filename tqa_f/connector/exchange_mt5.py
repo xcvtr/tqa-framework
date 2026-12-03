@@ -82,11 +82,25 @@ class ExchangeMT5(ExchangeBase):
 
     # ── позиции: зеркало моста (свежий снэпшот аккаунта) ──
     def get_positions(self) -> list[Position]:
+        raw = self._positions_jsonb()
+        # id в комментарии EA бывает не наш ref (uuid) → достаём ref по тикету из signals,
+        # иначе движок не сопоставит позицию и будет слать ENTER каждый poll (cp.014).
+        _tk = [int(p["ticket"]) for p in raw if p.get("ticket")]
+        refs = {}
+        if _tk:
+            try:
+                with self._conn() as c, c.cursor() as cur:
+                    cur.execute("SELECT ticket, ref FROM fx_top.mt5_signals WHERE ticket = ANY(%s) AND ref IS NOT NULL", (_tk,))
+                    refs = dict(cur.fetchall())
+            except Exception:
+                refs = {}
         out = []
-        for p in self._positions_jsonb():
+        for p in raw:
             sym = str(p.get("symbol", "")).replace("rfd", "").upper()
             cmt = str(p.get("comment") or "")
             eid = cmt[4:] if cmt.startswith("TQA-") and "CLOSE" not in cmt else None
+            if p.get("ticket") and int(p["ticket"]) in refs:
+                eid = refs[int(p["ticket"])]  # ref из signals приоритетнее комментария EA
             out.append(Position(
                 symbol=sym, direction="LONG" if (p.get("type") or "").lower() == "buy" else "SHORT",
                 entry_price=float(p.get("price_open", 0.0)),
@@ -123,6 +137,13 @@ class ExchangeMT5(ExchangeBase):
                      position.ticket, position.id))
             c.commit()
         return True
+
+    def get_balance(self) -> float:
+        # realized balance (без плавающего) — якорь для eq_offset; equity плавает от MTM
+        with self._conn() as c, c.cursor() as cur:
+            cur.execute("SELECT balance FROM fx_top.mt5_account WHERE id=1 ORDER BY updated_at DESC LIMIT 1")
+            row = cur.fetchone()
+        return float(row[0]) if row else 0.0
 
     def get_account_balance(self) -> float:
         with self._conn() as c:

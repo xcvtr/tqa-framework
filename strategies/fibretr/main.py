@@ -44,15 +44,22 @@ def main():
     # лоты — от фактического eq=START. start_ts=None -> реплей истории (паритет-тест).
     # Устанавливается ДО load_history, иначе seed уже отреплеит год в eq.
     if not os.environ.get("FOREX_FULL_REPLAY"):
-        # start_ts = момент запуска (не догон): eq считает только сделки после него.
-        # Честный equity: eq_offset = баланс брокера − START, иначе движок показывает
-        # реплей, которого на счёте не было (расхождение 2418 vs 2381).
+        # start_ts = момент первого запуска (не догон), персистится в .live_state:
+        # рестарт продолжает с той же точки, иначе cold-start рвёт модель (cp.014).
+        _state = os.path.join(os.path.dirname(os.path.abspath(__file__)), ".live_state")
         _st = os.environ.get("FOREX_START_TS")
-        eng.start_ts = int(_st) if _st else int(datetime.now(timezone.utc).timestamp())
-        if ex is not None:
-            _bal = ex.get_account_balance()
-            if _bal > 0:
-                eng.eq_offset = _bal - eng.START
+        if not _st and os.path.exists(_state):
+            _st = open(_state).read().strip() or None
+        if not _st:
+            _st = str(int(datetime.now(timezone.utc).timestamp()))
+            open(_state, "w").write(_st)
+        eng.start_ts = int(_st)
+    # якорь ДО посева: иначе первый _run_mtm в load_history посчитает eq без offset
+    # (и стартовый sync покажет +40, а следующий poll — 0)
+    if not os.environ.get("FOREX_FULL_REPLAY") and ex is not None:
+        # offset = факт − реплей: eq_model = баланс брокера + PnL после старта (без дрейфа)
+        _off = os.environ.get("FOREX_EQ_OFFSET")
+        eng.eq_offset = float(_off) if _off else (ex.get_balance() - eng.START)
         print(f"[cold-start] start_ts={eng.start_ts} eq_offset={eng.eq_offset:+.2f} (eq = баланс брокера + PnL после старта)", flush=True)
     # посев: один раз загружаем историю от эпохи старта (каузальный старт движка)
     eng.load_history(load_bars, pairs, epoch)

@@ -1,3 +1,15 @@
+## [014] 2026-12-03
+### Fixed
+- 🚨 **Live-синк плодил позиции: ключ `(pair,dir,eid)` → `(pair,dir)`.** `_eid` считается от цены входа, rolling-окно сдвигается каждый poll → eid дрейфует → позиция «теряется» → 67 ENTER на 3 позиции. Теперь eid только в сигнале.
+- `get_positions`: ref из `signals` по тикету приоритетнее обрезанного комментария EA (`TQA-208a8f8a-6d3`).
+- Дебаунс 2 poll'а на ENTER/EXIT — граница окна больше не флапает сделки каждые 30 с.
+- Снят пропуск «чужих» позиций (ADOPT) — лишний объём закрывается.
+- **`eq_offset` ставился после `load_history`** → стартовый sync считал eq без якоря (+39). Теперь ставится до посева.
+- `start_ts` персистится в `.live_state` — рестарт не делает cold-start с нуля.
+### Notes
+- Живой прогон: стартовый `diff=-2.58` (было +39), устойчиво −3.5…−4.4 при `open_mtm` −1.7…−2.0 (остаток = swap/комиссия + drift). 0 ENTER/EXIT после рестарта.
+- Checkpoint: checkpoints/014-live-sync-eid-drift-debounce-anchor.md
+
 ## [013] 2026-12-03
 ### Fixed
 - 🚨 **Мост MT5 падал на `gbpchf`, убивая цикл на часы.** GBPCHF/CHFJPY отсутствовали в `MT5_SYMBOL_MAP` → мост спрашивал у терминала `GBPCHF` вместо `GBPCHFrfd` → `symbol_info_tick()` = None → `AttributeError: 'NoneType' has no attribute 'ask'` → 4ч47м простоя (08:20:52 → 12:49 UTC), 8 ENTER сняты janitor'ом.

@@ -15,6 +15,7 @@ ExchangeMT5 (lot=nom/1000); None -> dry-run.
 """
 from __future__ import annotations
 import os, sys, importlib, datetime, json, time
+UTC = datetime.timezone.utc
 import numpy as np
 sys.path.insert(0, '/home/user/projects/tqa-f')
 sys.path.insert(0, '/home/user/projects/tqa-f/research/h6-fibretr')
@@ -148,6 +149,7 @@ class LiveEngine:
         self.cnt = {"fill": 0, "skip": 0, "stops": 0, "exits": 0}
         self.spnl = {"fibo": 0.0, "grid": 0.0}
         self.start_ts = None  # 0 -> реплей всей истории (паритет-тест); >0 -> эпоха исполнения (live cold start)
+        self.booked: set = set()  # (strat,pair,entry_ts) уже исполненных в live сделок — переживает recompute
 
     # ---------- сделки (источник правды: research) ----------
     def _fibo_trades(self):
@@ -230,6 +232,18 @@ class LiveEngine:
         # реальный счёт сброшен и не имеет реплеенного капитала. eq стартует с START.
         if self.start_ts is not None:
             trades = [t for t in trades if t[2] >= self.start_ts]
+            # Реализм live: вход возможен только в момент, когда бар ещё торгуется.
+            # Сделка, которая открылась И закрылась между двумя поллами, не могла быть
+            # исполнена — иначе модель бухгалтерит PnL, которого у брокера нет (фантом).
+            now_ts = max((int(b["ts"].replace(tzinfo=UTC).timestamp())
+                          if hasattr(b["ts"], "replace") else int(b["ts"]))
+                         for p in self.bars for b in self.bars[p][-1:]) if self.bars else 0
+            kept = []
+            for t in trades:
+                k = (t[0], t[1], t[2])
+                if k in self.booked or t[3] >= now_ts:   # уже взята или ещё открыта
+                    self.booked.add(k); kept.append(t)
+            trades = kept
             if not trades:
                 self.eq = self.START + self.eq_offset
                 self.mtm = {"fibo": 0.0, "grid": 0.0}

@@ -44,6 +44,8 @@ SLIP=float(os.environ.get('SLIP','0'))    # slippage доля от цены, н�
 DSP=float(os.environ.get('DAILY_STOP','0') or 0)  # дневной стоп-кран: доля от eq на открытие дня (0=выкл)
 UTIL=float(os.environ.get('UTIL','1.0'))  # кэп утилизации ГО: mu <= UTIL*emod (1.0=как есть)
 MAXLEV=float(os.environ.get('MAXLEV','0'))  # кэп фактического плеча: сумма номиналов <= MAXLEV*eq (0=выкл)
+STOPMODE=os.environ.get('STOPMODE','touch')  # 'touch'=как live: стоп-ордер ловит прокол, исполнение по уровню стопа; ''=только по закрытию бара; 'x'=стресс по экстремуму
+if os.environ.get('STOPX')=='1': STOPMODE='x'   # backward-compat (STOPX=0 не должен включать стресс)
 
 # ---------- грид сделки: (pair, i0ts, i1ts, entry, stop, exit_pr, short_bool) ----------
 os.environ['PRES_YEAR']=str(YEAR)
@@ -110,6 +112,7 @@ def sim(P,RF,RG,symcap=0.0):
     eq=START; mu=0.0; op=[]; fil=0; skip=0; stophits=0; exi=0; wins=0; lost=0
     pexp={}; scal=0
     spnl={'fibo':0.0,'grid':0.0}   # накопленный закрытый PnL по стратегиям
+    _xd=[]
     eqarr=np.zeros(len(grid)); dda=np.full(len(grid),np.nan)
     def close_pnl(short,en,pxo):
         return ((pxo-en)/en) if not short else ((en-pxo)/en)
@@ -149,13 +152,17 @@ def sim(P,RF,RG,symcap=0.0):
                 newkeep.append(o); continue   # грид: схлопнут детектором, стоп на i1 уже учтён
             pxo=pxg[pair][i]
             hit = (pxo<=st) if not short else (pxo>=st)
-            if os.environ.get('STOPX') and pxh is not None:
-                # стресс: тик пробивает стоп -> исполнение по худшему экстремуму бара
+            if STOPMODE and pxh is not None:
+                # 'touch': триггер по экстремуму (стоп-ордер видит прокол), исполнение по уровню стопа
+                # 'x': стресс — исполнение по худшему экстремуму бара
                 xw = pxl[pair][i] if not short else pxh[pair][i]
                 hit = (xw<=st) if not short else (xw>=st)
-                if hit: pxo=xw
+                if hit and STOPMODE=='x': pxo=xw
             if hit:
-                pnl=nom*close_pnl(short,en,slip_px(short,st if not os.environ.get('STOPX') else pxo)); eq+=pnl; spnl[strat]+=pnl
+                if os.environ.get('XDUMP'):
+                    _xd.append((strat,pair,int(grid[i]),float(st),float(pxo),float(pxg[pair][i]),int(short),float(nom),STOPMODE or 'close'))
+                fillpx = pxo if STOPMODE=='x' else st
+                pnl=nom*close_pnl(short,en,slip_px(short,fillpx)); eq+=pnl; spnl[strat]+=pnl
                 wins+=pnl>0; lost+=pnl<0; mu-=nom/LEV; pexp[pair]-=nom; stophits+=1
             else:
                 newkeep.append(o)
@@ -232,6 +239,10 @@ def sim(P,RF,RG,symcap=0.0):
               f'stops={stophits} exits={exi} WR={wr:.1f}% ret={ret:+.1f}% MaxDD={dd*100:.2f}%') if False else None
     print(f'PORTFOLIO fibo={RF} grid={RG} PRIO={PRIO} YEAR={YEAR}: filled={fil} gate_skip={skip} '
           f'stops={stophits} exits={exi} WR={wr:.1f}% ret={ret:+.1f}% MaxDD={dd*100:.2f}% DDhl={ddhl*100:.2f}% max_util={max_util*100:.0f}%'+(f' maxlev={MAXLEV:.0f}' if MAXLEV>0 else '')+(f' symcap={symcap} scal={scal}' if symcap>0 else '')+(f' dstop={DSP:.3f} halts={halts}' if DSP>0 else ''))
+    _p = os.environ.get('XDUMP')
+    if _p:
+        pd.DataFrame(_xd, columns=['strat','pair','ts','st','pxo','pxc','short','nom','stopx']).to_csv(_p, index=False)
+        print(f'XDUMP -> {_p} rows={len(_xd)}')
     _p = os.environ.get('EQCSV')
     if _p:
         _n = min(len(grid), len(eqarr))

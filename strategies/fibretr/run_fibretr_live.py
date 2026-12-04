@@ -270,6 +270,12 @@ class LiveEngine:
                 continue
             idx = np.searchsorted(gi[p], grid, side="right") - 1
             pxg[p] = px[p][np.clip(idx, 0, len(px[p]) - 1)]
+        pxh = {p: np.array([b["hi"] for b in bars_win[p]]) for p in pxg}
+        pxl = {p: np.array([b["lo"] for b in bars_win[p]]) for p in pxg}
+        for p in pxg:
+            idx = np.searchsorted(gi[p], grid, side="right") - 1
+            c = np.clip(idx, 0, len(pxh[p]) - 1)
+            pxh[p] = pxh[p][c]; pxl[p] = pxl[p][c]
         # эталон (portfolio_backtest.run:75,88-94): строит df, sort_values('ts_entry'),
         # затем stable-sort по (i0, prio) => реальный порядок = (i0, prio, ts_entry)
         # с ТРЕТИЧНЫМ ключом, наследуемым из pandas sort_values('ts_entry')
@@ -326,7 +332,8 @@ class LiveEngine:
                 strat, pair, i1, en, st, ex, short, nom = o
                 if ex > 0:
                     newkeep.append(o); continue
-                if ((pxg[pair][i] <= st) if not short else (pxg[pair][i] >= st)):
+                # стоп-ордер срабатывает по проколу (интрабар), исполнение по уровню стопа = как live
+                if ((pxl[pair][i] <= st) if not short else (pxh[pair][i] >= st)):
                     pnl = nom * close_pnl(short, en, slip_px(short, st))
                     eq += pnl; self.spnl[strat] += pnl
                     if hasattr(self, "_exits"):

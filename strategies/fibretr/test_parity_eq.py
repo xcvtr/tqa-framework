@@ -19,6 +19,7 @@ import portfolio_backtest as PB
 Y = os.environ.get('PRES_YEAR', '2026')
 cfg = load_cfg(pg=None)
 cfg['START'] = FB.START; cfg['LEV'] = FB.LEV
+cfg['MAXLEV'] = float(os.environ.get('MAXLEV', '0'))  # env, иначе DEFAULT_CFG (не тянуть прод-значение)
 PAIRS = cfg['pairs'].split(',')
 
 eng = LiveEngine(cfg)

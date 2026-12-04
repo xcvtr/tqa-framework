@@ -32,6 +32,7 @@ tr.sort(key=lambda x:(x[2],0 if x[0]=='fibo' else 1))
 obi = {}
 for t in tr: obi.setdefault(t[2],[]).append(t)
 RF=0.003; RG=0.0015; LEV=PB.LEV; START=PB.START; REINV=1.0; CAP=20.0; SLIP=0.0001
+MAXLEV=float(os.environ.get('MAXLEV','0'))
 def close_pnl(short,en,pxo): return ((pxo-en)/en) if not short else ((en-pxo)/en)
 def slip_en(short,e): return e*(1-SLIP) if short else e*(1+SLIP)
 eq=START; mu=0.0; op=[]; ref=[]
@@ -59,11 +60,15 @@ for i in range(len(grid)):
         sd=abs(st-en)/en
         if sd<=0: continue
         risk=RF if strat=='fibo' else RG; nom=emod*risk/sd
+        if MAXLEV>0:
+            room=MAXLEV*eq-mu*LEV
+            if room<=0: continue
+            if nom>room: nom=room
         if mu+nom/LEV>emod: continue
         mu+=nom/LEV; op.append((strat,pair,i1,slip_en(short,en),st,ex,short,nom)); ref.append((strat,pair,i,round(en,8)))
 
 # ---- движок ----
-cfg = R.load_cfg(pg=None); cfg['START']=PB.START; cfg['LEV']=PB.LEV
+cfg = R.load_cfg(pg=None); cfg['START']=PB.START; cfg['LEV']=PB.LEV; cfg['MAXLEV']=MAXLEV
 eng = R.LiveEngine(cfg); eng._fills=[]
 raw={}
 for p in prs:

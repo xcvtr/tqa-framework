@@ -26,7 +26,7 @@ import sweep_fon_fibretr_v2 as SW    # noqa: E402
 DEFAULT_CFG = {
     "pairs": "eurusd,gbpusd,usdjpy,usdchf,usdcad,audusd,nzdusd,audjpy,chfjpy,eurgbp,eurjpy,gbpchf,gbpjpy",
     "START": 2400.0, "REINV": 1.0, "CAP": 20.0, "SLIP": 0.0001, "LEV": 25.0,
-    "risk_fibo": 0.003, "risk_grid": 0.0015, "PRIO": "fibo",
+    "risk_fibo": 0.003, "risk_grid": 0.0015, "PRIO": "fibo", "MAXLEV": 15.0,
     # стоп-кран (main._guard): 0 = выключен
     "daily_stop_pct": 0.0, "diff_halt_usd": 0.0,
 }
@@ -126,6 +126,7 @@ class LiveEngine:
         self.eq_offset = 0.0  # баланс брокера − START: честный eq на cold start
         self.CAP = float(cfg.get("CAP", 0.0)); self.SLIP = float(cfg.get("SLIP", 0.0))
         self.LEV = float(cfg.get("LEV", 25.0)); self.RF = float(cfg.get("risk_fibo", 0.003))
+        self.MAXLEV = float(cfg.get("MAXLEV", 0.0) or 0.0)  # кэп Σном ≤ MAXLEV·emod (0=выкл)
         self.RG = float(cfg.get("risk_grid", 0.0015)); self.PRIO = cfg.get("PRIO", "fibo")
         self.pairs = [p.strip() for p in str(cfg["pairs"]).split(",") if p.strip()]
         self.bars: dict[str, list[dict]] = {}
@@ -289,6 +290,10 @@ class LiveEngine:
         obi = {}
         for t in tr:
             obi.setdefault(t[2], []).append(t)
+        if os.environ.get("PARDBG"):
+            print("PARDBG grid=%d trades=%d obi=%d i1le0=%d" % (
+                len(grid), len(trades), sum(len(v) for v in obi.values()),
+                sum(1 for t in tr if t[3] <= t[2])), flush=True)
         eq = self.START; mu = 0.0; op = []
         def close_pnl(short, en, pxo):
             return ((pxo - en) / en) if not short else ((en - pxo) / en)
@@ -341,6 +346,12 @@ class LiveEngine:
                     continue
                 risk = self.RF if strat == "fibo" else self.RG
                 nom = emod * risk / sd
+                if self.MAXLEV > 0:              # кэп фактического плеча: защита от стопаута на тике
+                    room = self.MAXLEV * eq - mu * self.LEV
+                    if room <= 0:
+                        self.cnt["skip"] += 1; continue
+                    if nom > room:
+                        nom = room; self.cnt["levcap"] = self.cnt.get("levcap", 0) + 1
                 if mu + nom / self.LEV > emod:
                     self.cnt["skip"] += 1; continue
                 mu += nom / self.LEV

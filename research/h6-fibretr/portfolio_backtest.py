@@ -42,6 +42,8 @@ CAP=float(os.environ.get('CAP','0'))   # кап роста базы в кр. STA
 EWMA=float(os.environ.get('EWMA','0'))  # вариант 3: период сглаживания eq (0=выкл); база=START+REINV*ema(eq-START)
 SLIP=float(os.environ.get('SLIP','0'))    # slippage доля от цены, на вход И выход (реалистич. 0.0001~1bp)
 DSP=float(os.environ.get('DAILY_STOP','0') or 0)  # дневной стоп-кран: доля от eq на открытие дня (0=выкл)
+UTIL=float(os.environ.get('UTIL','1.0'))  # кэп утилизации ГО: mu <= UTIL*emod (1.0=как есть)
+MAXLEV=float(os.environ.get('MAXLEV','0'))  # кэп фактического плеча: сумма номиналов <= MAXLEV*eq (0=выкл)
 
 # ---------- грид сделки: (pair, i0ts, i1ts, entry, stop, exit_pr, short_bool) ----------
 os.environ['PRES_YEAR']=str(YEAR)
@@ -83,11 +85,15 @@ def prepare():
         e=pd.to_datetime(df['ts_exit'].max(),unit='s').strftime('%Y-%m-%d')
         try: bars=FB.load_ticker_bars(p,s,e)
         except Exception: continue
-        m1[p]=pd.DataFrame({'ts':[b['ts'].timestamp() for b in bars],'px':[b['prc'] for b in bars]})
+        m1[p]=pd.DataFrame({'ts':[int(b['ts'].replace(tzinfo=datetime.timezone.utc).timestamp()) for b in bars],'px':[b['prc'] for b in bars],
+                            'hi':[b['hi'] for b in bars],'lo':[b['lo'] for b in bars]})
     grid=np.unique(np.concatenate([m1[p]['ts'].values.astype('int64') for p in prs]))
     grid=grid[(grid>=int(df['ts_entry'].min()))&(grid<=int(df['ts_exit'].max()))]
     gi={p:m1[p]['ts'].values.astype('int64') for p in prs}; px={p:m1[p]['px'].values for p in prs}
     pxg={p:px[p][np.clip(np.searchsorted(gi[p],grid,side='right')-1,0,len(px[p])-1)] for p in prs}
+    def _al(f):
+        return {p:m1[p][f].values[np.clip(np.searchsorted(gi[p],grid,side='right')-1,0,len(m1[p])-1)] for p in prs}
+    pxh=_al('hi'); pxl=_al('lo')
     tr=[]
     for _,r in df.iterrows():
         i0=int(np.searchsorted(grid,r['ts_entry'])); i1=int(np.searchsorted(grid,r['ts_exit']))
@@ -97,14 +103,14 @@ def prepare():
     tr.sort(key=lambda x:(x[2], 0 if x[0]==first else 1))
     obi={}
     for t in tr: obi.setdefault(t[2],[]).append(t)
-    return dict(grid=grid,pxg=pxg,obi=obi,tr=tr)
+    return dict(grid=grid,pxg=pxg,pxh=pxh,pxl=pxl,obi=obi,tr=tr)
 
 def sim(P,RF,RG,symcap=0.0):
-    grid=P['grid']; pxg=P['pxg']; obi=P['obi']
+    grid=P['grid']; pxg=P['pxg']; obi=P['obi']; pxh=P.get('pxh'); pxl=P.get('pxl')
     eq=START; mu=0.0; op=[]; fil=0; skip=0; stophits=0; exi=0; wins=0; lost=0
     pexp={}; scal=0
     spnl={'fibo':0.0,'grid':0.0}   # накопленный закрытый PnL по стратегиям
-    eqarr=np.zeros(len(grid))
+    eqarr=np.zeros(len(grid)); dda=np.full(len(grid),np.nan)
     def close_pnl(short,en,pxo):
         return ((pxo-en)/en) if not short else ((en-pxo)/en)
     def slip_px(short,pxo):
@@ -143,8 +149,13 @@ def sim(P,RF,RG,symcap=0.0):
                 newkeep.append(o); continue   # грид: схлопнут детектором, стоп на i1 уже учтён
             pxo=pxg[pair][i]
             hit = (pxo<=st) if not short else (pxo>=st)
+            if os.environ.get('STOPX') and pxh is not None:
+                # стресс: тик пробивает стоп -> исполнение по худшему экстремуму бара
+                xw = pxl[pair][i] if not short else pxh[pair][i]
+                hit = (xw<=st) if not short else (xw>=st)
+                if hit: pxo=xw
             if hit:
-                pnl=nom*close_pnl(short,en,slip_px(short,st)); eq+=pnl; spnl[strat]+=pnl
+                pnl=nom*close_pnl(short,en,slip_px(short,st if not os.environ.get('STOPX') else pxo)); eq+=pnl; spnl[strat]+=pnl
                 wins+=pnl>0; lost+=pnl<0; mu-=nom/LEV; pexp[pair]-=nom; stophits+=1
             else:
                 newkeep.append(o)
@@ -172,7 +183,11 @@ def sim(P,RF,RG,symcap=0.0):
                 budget=emod*risk/sd; used=pexp.get(pair,0.0)
                 if used>=budget*(1-1e-9): skip+=1; continue
                 if used+nom>budget: nom=budget-used; scal+=1
-            if mu+nom/LEV>emod: skip+=1; continue
+            if MAXLEV>0:                      # кэп фактического плеча по equity (защита от стопаута на тике)
+                room=MAXLEV*eq-mu*LEV
+                if room<=0: skip+=1; continue
+                if nom>room: nom=room; scal+=1
+            if mu+nom/LEV>emod*UTIL: skip+=1; continue
             mu+=nom/LEV; pexp[pair]=pexp.get(pair,0.0)+nom; op.append((strat,pair,i1,slip_en(short,en),st,ex,short,nom)); fil+=1
         pnl=0.0
         for o in op:
@@ -183,8 +198,23 @@ def sim(P,RF,RG,symcap=0.0):
             pnl+= nom*close_pnl(short,en,pk)
         if eq>0: max_util=max(max_util, mu/eq)
         eqarr[i]=eq+pnl
+        if pxh is not None:
+            _a=eq+pnl   # худший внутрибарный MTM (тик): adverse-экстремум, убыток по позиции капится её стопом
+            for o in op:
+                _s,_p,_i1,_en,_st,_ex,_sh,_nm=o
+                _w=(max(pxl[_p][i],_st) if not _sh else min(pxh[_p][i],_st))
+                _a+= _nm*close_pnl(_sh,_en,_w)
+            dda[i]=_a
+        if os.environ.get('DBGTOP') and i>0 and eqarr[i-1]>0:
+            _d=eqarr[i]/eqarr[i-1]-1
+            if _d<-0.03:
+                per={}
+                for o in op:
+                    per[o[1]]=per.get(o[1],0.0)+o[7]*close_pnl(o[6],o[3],pxg[o[1]][i])
+                print(f'DBGTOP i={i} {pd.to_datetime(grid[i],unit="s")} deq={_d*100:.2f}% eq={eqarr[i-1]:.0f}->{eqarr[i]:.0f} mu={mu:.0f} emod={emod:.0f} lev={mu*LEV/eqarr[i]:.2f}x nom={sum(o[7] for o in op):.0f} op={len(op)} per={ {k:round(v) for k,v in sorted(per.items(),key=lambda x:x[1])[:5]} }',flush=True)
         if EWMA>0: ema_eq = k*eq + (1-k)*ema_eq   # вариант 3: сглаживание фактическим eq
     peak=np.maximum.accumulate(eqarr); dd=((eqarr-peak)/peak).min()
+    ddhl=float(np.nanmin(dda/peak-1)) if np.isfinite(dda).any() else float('nan')
     ret=(eqarr[-1]/eqarr[0]-1)*100
     # вклад стратегии = закрытый pnl + MTM её открытых на последнем баре
     rem={'fibo':0.0,'grid':0.0}
@@ -201,7 +231,7 @@ def sim(P,RF,RG,symcap=0.0):
         print(f'PORTFOLIO fibo={RF} grid={RG} PRIO={PRIO} YEAR={YEAR}: filled={fil} gate_skip={skip} '
               f'stops={stophits} exits={exi} WR={wr:.1f}% ret={ret:+.1f}% MaxDD={dd*100:.2f}%') if False else None
     print(f'PORTFOLIO fibo={RF} grid={RG} PRIO={PRIO} YEAR={YEAR}: filled={fil} gate_skip={skip} '
-          f'stops={stophits} exits={exi} WR={wr:.1f}% ret={ret:+.1f}% MaxDD={dd*100:.2f}% max_util={max_util*100:.0f}%'+(f' symcap={symcap} scal={scal}' if symcap>0 else '')+(f' dstop={DSP:.3f} halts={halts}' if DSP>0 else ''))
+          f'stops={stophits} exits={exi} WR={wr:.1f}% ret={ret:+.1f}% MaxDD={dd*100:.2f}% DDhl={ddhl*100:.2f}% max_util={max_util*100:.0f}%'+(f' maxlev={MAXLEV:.0f}' if MAXLEV>0 else '')+(f' symcap={symcap} scal={scal}' if symcap>0 else '')+(f' dstop={DSP:.3f} halts={halts}' if DSP>0 else ''))
     _p = os.environ.get('EQCSV')
     if _p:
         _n = min(len(grid), len(eqarr))
@@ -216,8 +246,9 @@ def run(RF,RG):
     sim(prepare(),RF,RG)
 
 if __name__=='__main__':
-    RF=float(os.environ.get('RISK_F','0.003'))
-    RG=float(os.environ.get('RISK_G','0.0015'))
+    # приоритет: argv[1]/argv[2] > env RISK_F/RISK_G > дефолт
+    RF=float(sys.argv[1]) if len(sys.argv)>1 else float(os.environ.get('RISK_F','0.003'))
+    RG=float(sys.argv[2]) if len(sys.argv)>2 else float(os.environ.get('RISK_G','0.0015'))
     if os.environ.get('DBG'):
         import numpy as _np
         fg=fibo_trades_unified(); gs=grid_trades_unified()

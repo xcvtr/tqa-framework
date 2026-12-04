@@ -31,6 +31,7 @@ import grid_mtm_amp as GR
 import sweep_fon_fibretr_v2 as SW
 
 LEV=FB.LEV; START=FB.START
+LEV=float(os.environ.get('PLEV',LEV))   # LEV брокера: live=25, research=40 (PLEV=25 = паритет с live)
 YEAR=int(os.environ.get('PRES_YEAR','2026'))
 TICKERS=(os.environ.get('PRES_PAIRS',
     'eurusd,gbpusd,usdjpy,usdchf,usdcad,audusd,nzdusd,audjpy,chfjpy,eurgbp,eurjpy,gbpchf,gbpjpy').split(','))
@@ -40,6 +41,7 @@ REINV=float(os.environ.get('REINV','1.0'))   # доля ЗАРАБОТАННОГ
 CAP=float(os.environ.get('CAP','0'))   # кап роста базы в кр. START (0=без капа); база=min(база, START*CAP)
 EWMA=float(os.environ.get('EWMA','0'))  # вариант 3: период сглаживания eq (0=выкл); база=START+REINV*ema(eq-START)
 SLIP=float(os.environ.get('SLIP','0'))    # slippage доля от цены, на вход И выход (реалистич. 0.0001~1bp)
+DSP=float(os.environ.get('DAILY_STOP','0') or 0)  # дневной стоп-кран: доля от eq на открытие дня (0=выкл)
 
 # ---------- грид сделки: (pair, i0ts, i1ts, entry, stop, exit_pr, short_bool) ----------
 os.environ['PRES_YEAR']=str(YEAR)
@@ -115,6 +117,7 @@ def sim(P,RF,RG,symcap=0.0):
     max_util=0.0
     ema_eq=START   # вариант 3: сглаженное eq
     k=2.0/(EWMA+1.0) if EWMA>0 else 0.0
+    cur_day=None; day_open=START; halted=False; halts=0
     for i in range(len(grid)):
         max_util=max(max_util, mu/eq if eq>0 else 0)
         emod = START + REINV*(eq-START)   # рабочий капитал при частичном реинвесте
@@ -146,7 +149,18 @@ def sim(P,RF,RG,symcap=0.0):
             else:
                 newkeep.append(o)
         op=newkeep
-        for t in obi.get(i,[]):
+        # --- дневной стоп-кран: база = eq на открытие дня (prev bar), проверка по MTM ---
+        d=int(grid[i]//86400)
+        if d!=cur_day:
+            cur_day=d; halted=False; day_open=eqarr[i-1] if i>0 else START
+        if DSP>0 and not halted and op:
+            mtm=eq+sum(nom*close_pnl(sh,en,pxg[pr][i]) for _,_p,_i1,en,_st,_ex,sh,nom in op for pr in [_p])
+            if mtm<=day_open*(1-DSP):
+                for _,_p,_i1,en,_st,_ex,sh,nom in op:
+                    pnl=nom*close_pnl(sh,en,slip_px(sh,pxg[_p][i])); eq+=pnl; spnl[_]+=pnl
+                    wins+=pnl>0; lost+=pnl<0; exi+=1
+                op=[]; mu=0.0; pexp={}; halted=True; halts+=1
+        for t in (obi.get(i,[]) if not halted else []):
             strat,pair,i0,i1,en,st,ex,short=t
             if i1<=i or en<=0: continue
             sd=abs(st-en)/en
@@ -187,7 +201,7 @@ def sim(P,RF,RG,symcap=0.0):
         print(f'PORTFOLIO fibo={RF} grid={RG} PRIO={PRIO} YEAR={YEAR}: filled={fil} gate_skip={skip} '
               f'stops={stophits} exits={exi} WR={wr:.1f}% ret={ret:+.1f}% MaxDD={dd*100:.2f}%') if False else None
     print(f'PORTFOLIO fibo={RF} grid={RG} PRIO={PRIO} YEAR={YEAR}: filled={fil} gate_skip={skip} '
-          f'stops={stophits} exits={exi} WR={wr:.1f}% ret={ret:+.1f}% MaxDD={dd*100:.2f}% max_util={max_util*100:.0f}%'+(f' symcap={symcap} scal={scal}' if symcap>0 else ''))
+          f'stops={stophits} exits={exi} WR={wr:.1f}% ret={ret:+.1f}% MaxDD={dd*100:.2f}% max_util={max_util*100:.0f}%'+(f' symcap={symcap} scal={scal}' if symcap>0 else '')+(f' dstop={DSP:.3f} halts={halts}' if DSP>0 else ''))
     _p = os.environ.get('EQCSV')
     if _p:
         _n = min(len(grid), len(eqarr))

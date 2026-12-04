@@ -40,7 +40,8 @@ CACHE=BASE+'research/h6-fibretr/ampl_boost/_m1cache'
 LEV=40.0; START=100000.0
 X=70; ENTRY='both'; L=5; RAT=4.0; ATR_N=14
 import sys as _s
-if len(_s.argv)>2:  # argv: risk X rat L entry atr_n year
+_self_run = os.path.basename(_s.argv[0] or '').startswith('fibretr_mtm_amp')
+if _self_run and len(_s.argv)>2:  # argv: risk X rat L entry atr_n year
     X=int(_s.argv[2]); RAT=float(_s.argv[3]); L=int(_s.argv[4]); ENTRY=_s.argv[5]
     ATR_N=int(_s.argv[6]) if len(_s.argv)>6 else 14
 DEFAULT_T='eurusd,gbpusd,usdjpy,usdchf,usdcad,audusd,nzdusd,audcad,audnzd,audjpy,gbpnzd,audchf,euraud,chfjpy,eurgbp,eurchf,eurjpy,eurnzd,eurcad,eurnok,gbpaud,gbpcad,gbpchf,gbpjpy,usdnok,usdzar,usdrub,eurrub,usdmxn,usddkk,eurdkk,usdsek,eursek,cnyrub,tryrub,usdcny,eurcny,usdtry,eurtry,usdsgd,usdils'

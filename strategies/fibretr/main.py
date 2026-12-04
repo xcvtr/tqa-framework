@@ -107,7 +107,7 @@ def main():
     eng.load_history(load_bars, pairs, epoch)
     print(f"fibretr-live: pairs={len(pairs)} bars_total={sum(map(len, eng.bars.values()))} "
           f"epoch={epoch} START={cfg['START']} REINV={cfg['REINV']} CAP={cfg['CAP']} "
-          f"SLIP={cfg['SLIP']} exec={'LIVE' if ex else 'dry-run'}", flush=True)
+          f"SLIP={cfg['SLIP']} LEV={cfg['LEV']} exec={'LIVE' if ex else 'dry-run'}", flush=True)
 
     seen: dict[str, int] = {}
     # после load_history движок уже владеет всей историей — метим последний бар каждой пары,

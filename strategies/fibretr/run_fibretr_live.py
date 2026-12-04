@@ -27,6 +27,8 @@ DEFAULT_CFG = {
     "pairs": "eurusd,gbpusd,usdjpy,usdchf,usdcad,audusd,nzdusd,audjpy,chfjpy,eurgbp,eurjpy,gbpchf,gbpjpy",
     "START": 2400.0, "REINV": 1.0, "CAP": 20.0, "SLIP": 0.0001, "LEV": 25.0,
     "risk_fibo": 0.003, "risk_grid": 0.0015, "PRIO": "fibo",
+    # стоп-кран (main._guard): 0 = выключен
+    "daily_stop_pct": 0.0, "diff_halt_usd": 0.0,
 }
 
 

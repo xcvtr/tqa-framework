@@ -188,6 +188,11 @@ def sim(P,RF,RG,symcap=0.0):
               f'stops={stophits} exits={exi} WR={wr:.1f}% ret={ret:+.1f}% MaxDD={dd*100:.2f}%') if False else None
     print(f'PORTFOLIO fibo={RF} grid={RG} PRIO={PRIO} YEAR={YEAR}: filled={fil} gate_skip={skip} '
           f'stops={stophits} exits={exi} WR={wr:.1f}% ret={ret:+.1f}% MaxDD={dd*100:.2f}% max_util={max_util*100:.0f}%'+(f' symcap={symcap} scal={scal}' if symcap>0 else ''))
+    _p = os.environ.get('EQCSV')
+    if _p:
+        _n = min(len(grid), len(eqarr))
+        pd.DataFrame({'ts': grid[:_n], 'eq': eqarr[:_n]}).to_csv(_p, index=False)
+        print(f'EQCSV -> {_p} rows={_n}')
     if tot!=0:
         print(f'  вклад ftot=${tot:.0f}: fibo ${spnl["fibo"]+rem["fibo"]:.0f} ({100*(spnl["fibo"]+rem["fibo"])/tot:.1f}%) '
               f'| grid ${spnl["grid"]+rem["grid"]:.0f} ({100*(spnl["grid"]+rem["grid"])/tot:.1f}%) '

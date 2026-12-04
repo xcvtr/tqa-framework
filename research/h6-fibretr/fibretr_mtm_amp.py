@@ -85,7 +85,12 @@ def make_events(pair, bars15):
         if end_ep<=tss[t]: continue
         rng=hh-ll; f=X/100.0
         lvl=hh-f*rng if ddir==1 else ll+f*rng
-        rmin=np.minimum.accumulate(lo[t+1:]); rmax=np.maximum.accumulate(hi[t+1:])
+        # филл ищем ТОЛЬКО до конца сессии: иначе entry уезжает за ts_exit
+        # (движок такие сделки молча отбрасывает i1<=i), а набор сделок зависит
+        # от того, сколько будущих баров уже загружено -> live!=bt.
+        end_pos=int(np.searchsorted(tss,end_ep,side='left'))-1
+        if end_pos<=t: continue
+        rmin=np.minimum.accumulate(lo[t+1:end_pos+1]); rmax=np.maximum.accumulate(hi[t+1:end_pos+1])
         wlen=len(rmin)
         if ddir==1:   # LONG: ретест снизу (running min), пробой вверх
             lim_pos=int(np.searchsorted(-rmin,-lvl,side='left')); lim_ok=lim_pos<wlen and rmin[lim_pos]<=lvl

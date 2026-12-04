@@ -9,6 +9,7 @@ dry-run, пока не задан FOREX_EXEC=1). Не хардкодить ни�
 
 from __future__ import annotations
 
+import json
 import os
 import sys
 import time
@@ -23,6 +24,47 @@ def env_pg() -> dict:
     return {k: os.environ.get(v) for k, v in {
         "host": "FOREX_PG_HOST", "port": "FOREX_PG_PORT", "dbname": "FOREX_PG_NAME",
         "user": "FOREX_PG_USER", "password": "FOREX_PG_PASS"}.items()}
+
+
+def _guard(eng, ex, cfg, path) -> bool:
+    """Стоп-кран: дневной убыток от eq на открытие дня и расхождение модель/брокер.
+    Сработал -> desired=[] (sync всё закрывает) и новые входы не берутся до следующего UTC-дня.
+    Пороги из PG-конфига: daily_stop_pct (0=выкл), diff_halt_usd (0=выкл)."""
+    pct = float(cfg.get("daily_stop_pct") or 0)
+    dthr = float(cfg.get("diff_halt_usd") or 0)
+    if not ex or (pct <= 0 and dthr <= 0):
+        return False
+    eq = ex.get_account_balance()
+    if not eq:
+        return False
+    day = datetime.now(timezone.utc).date().isoformat()
+    st = {}
+    if os.path.exists(path):
+        try:
+            st = json.loads(open(path).read())
+        except Exception:
+            st = {}
+    if st.get("day") != day:
+        st = {"day": day, "open": eq, "halted": False, "reason": "", "diff0": st.get("diff0")}
+    # diff0 — расхождение на момент привязки (eq_offset по определению даёт diff при cold start):
+    # ловим УХОД diff от базы, а не саму базу.
+    _d = None
+    if eng.eq_model:
+        _d = eng.eq_model - eq
+        if st.get("diff0") is None:
+            st["diff0"] = _d
+    if not st.get("halted") and pct > 0 and eq <= st["open"] * (1 - pct):
+        st.update(halted=True, reason=f"дневной стоп {pct*100:.1f}%: eq {eq:.2f} от open {st['open']:.2f}")
+    if not st.get("halted") and dthr > 0 and _d is not None and abs(_d - st["diff0"]) > dthr:
+        st.update(halted=True, reason=f"diff модель/брокер ушёл на {_d-st['diff0']:+.2f} > {dthr}")
+    if st.get("halted") and eng.desired:
+        print(f"[guard] HALT {st['reason']} — закрываю всё, входов не будет до {day}+1", flush=True)
+        eng.desired = []
+    try:
+        open(path, "w").write(json.dumps(st))
+    except Exception:
+        pass
+    return bool(st.get("halted"))
 
 
 def main():
@@ -77,8 +119,10 @@ def main():
             seen[p] = ts_last
     print(f"[poll-seed] seen метим последний бар каждой из {len(seen)} пар", flush=True)
     # стартовый sync: вычистить рассинхрон с фактом сразу (даже если новых баров нет)
+    _halt = os.path.join(os.path.dirname(os.path.abspath(__file__)), ".halt_state")
     if ex:
         try:
+            _guard(eng, ex, cfg, _halt)
             eng.sync(ex)
             eng.eq_broker = ex.get_account_balance() or None  # equity брокера = источник правды
             print(f"[mt5] стартовый sync выполнен {eng.summary()}", flush=True)
@@ -131,6 +175,7 @@ def main():
             print(f"[poll] +{n_bars} бар (drop={dropped}) bars_total={sum(map(len, eng.bars.values()))} {eng.summary()}", flush=True)
             if ex:
                 try:
+                    _guard(eng, ex, cfg, _halt)
                     eng.sync(ex)
                 except Exception as e:
                     print(f"[mt5] sync fail: {e}", flush=True)

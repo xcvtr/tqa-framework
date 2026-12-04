@@ -315,6 +315,9 @@ class LiveEngine:
                 len(grid), len(trades), sum(len(v) for v in obi.values()),
                 sum(1 for t in tr if t[3] <= t[2])), flush=True)
         eq = self.START; mu = 0.0; op = []
+        # cnt — счётчики ЭТОГО прогона: recompute() пересчитывает историю с нуля,
+        # без сброса filled растёт на каждом полле (ложный «фантом» в логе/мониторе).
+        self.cnt = {"fill": 0, "skip": 0, "stops": 0, "exits": 0, "levcap": 0}
         def close_pnl(short, en, pxo):
             return ((pxo - en) / en) if not short else ((en - pxo) / en)
         def slip_px(short, pxo):

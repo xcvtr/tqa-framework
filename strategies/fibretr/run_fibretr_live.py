@@ -31,6 +31,8 @@ DEFAULT_CFG = {
     "risk_fibo": 0.003, "risk_grid": 0.0015, "PRIO": "fibo", "MAXLEV": 15.0,
     # стоп-кран (main._guard): 0 = выключен
     "daily_stop_pct": 0.0, "diff_halt_usd": 0.0,
+    # тормоз DD от пика eq (компаунд): dd_prot — порог, dd_max — где риск=dd_floor, dd_floor=0 -> входы стоп
+    "dd_prot": 0.0, "dd_max": 0.0, "dd_floor": 0.0,
 }
 
 
@@ -370,7 +372,9 @@ class LiveEngine:
                 if sd <= 0:
                     continue
                 risk = self.RF if strat == "fibo" else self.RG
-                nom = emod * risk / sd
+                nom = emod * risk / sd * getattr(self, "dd_mult", 1.0)
+                if nom <= 0:
+                    self.cnt["skip"] += 1; continue
                 if self.MAXLEV > 0:              # кэп фактического плеча: защита от стопаута на тике
                     room = self.MAXLEV * eq - mu * self.LEV
                     if room <= 0:

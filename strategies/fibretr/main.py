@@ -30,9 +30,10 @@ def _guard(eng, ex, cfg, path) -> bool:
     """Стоп-кран: дневной убыток от eq на открытие дня и расхождение модель/брокер.
     Сработал -> desired=[] (sync всё закрывает) и новые входы не берутся до следующего UTC-дня.
     Пороги из PG-конфига: daily_stop_pct (0=выкл), diff_halt_usd (0=выкл)."""
+    eng.dd_mult = 1.0
     pct = float(cfg.get("daily_stop_pct") or 0)
     dthr = float(cfg.get("diff_halt_usd") or 0)
-    if not ex or (pct <= 0 and dthr <= 0):
+    if not ex or (pct <= 0 and dthr <= 0 and float(cfg.get("dd_prot") or 0) <= 0):
         return False
     eq = ex.get_account_balance()
     if not eq:
@@ -45,7 +46,8 @@ def _guard(eng, ex, cfg, path) -> bool:
         except Exception:
             st = {}
     if st.get("day") != day:
-        st = {"day": day, "open": eq, "halted": False, "reason": "", "diff0": st.get("diff0")}
+        st = {"day": day, "open": eq, "halted": False, "reason": "", "diff0": st.get("diff0"),
+              "peak": st.get("peak")}   # пик eq живёт сквозь дни — база для тормоза DD
     # diff0 — расхождение на момент привязки (eq_offset по определению даёт diff при cold start):
     # ловим УХОД diff от базы, а не саму базу.
     _d = None
@@ -57,6 +59,17 @@ def _guard(eng, ex, cfg, path) -> bool:
         st.update(halted=True, reason=f"дневной стоп {pct*100:.1f}%: eq {eq:.2f} от open {st['open']:.2f}")
     if not st.get("halted") and dthr > 0 and _d is not None and abs(_d - st["diff0"]) > dthr:
         st.update(halted=True, reason=f"diff модель/брокер ушёл на {_d-st['diff0']:+.2f} > {dthr}")
+    # тормоз компаунда: DD от пика eq -> множитель риска (1 -> dd_floor)
+    peak = max(float(st.get("peak") or eq), eq); st["peak"] = peak
+    prot = float(cfg.get("dd_prot") or 0); dmax = float(cfg.get("dd_max") or 0)
+    floor = float(cfg.get("dd_floor") or 0)
+    mult = 1.0
+    if prot > 0 and peak > 0:
+        dd = 1.0 - eq / peak
+        if dd > prot:
+            mult = max(floor, 1.0 - (dd - prot) / max((dmax if dmax > prot else 2 * prot) - prot, 1e-9))
+            print(f"[guard] DD {dd*100:.1f}% от пика {peak:.2f} -> риск x{mult:.2f}", flush=True)
+    eng.dd_mult = mult
     if st.get("halted") and eng.desired:
         print(f"[guard] HALT {st['reason']} — закрываю всё, входов не будет до {day}+1", flush=True)
         eng.desired = []

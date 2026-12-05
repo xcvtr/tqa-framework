@@ -1,0 +1,9 @@
+Traceback (most recent call last):
+  File "/home/user/projects/tqa-f/research/h6-fibretr/portfolio_backtest.py", line 326, in <module>
+    run(RF,RG)
+  File "/home/user/projects/tqa-f/research/h6-fibretr/portfolio_backtest.py", line 307, in run
+    sim(prepare(),RF,RG)
+  File "/home/user/projects/tqa-f/research/h6-fibretr/portfolio_backtest.py", line 186, in sim
+    if ex>0:
+       ^^^^
+TypeError: '>' not supported between instances of 'NoneType' and 'int'

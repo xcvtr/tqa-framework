@@ -41,6 +41,10 @@ REINV=float(os.environ.get('REINV','1.0'))   # доля ЗАРАБОТАННОГ
 CAP=float(os.environ.get('CAP','0'))   # кап роста базы в кр. START (0=без капа); база=min(база, START*CAP)
 EWMA=float(os.environ.get('EWMA','0'))  # вариант 3: период сглаживания eq (0=выкл); база=START+REINV*ema(eq-START)
 SLIP=float(os.environ.get('SLIP','0'))    # slippage доля от цены, на вход И выход (реалистич. 0.0001~1bp)
+SPREAD=os.environ.get('SPREAD','0')=='1'   # 1=учитывать спред из SPECS на входе (0 = старое поведение)
+def _spr(pair):
+    from tqa_f.data.forex_specs import SPECS
+    return SPECS[pair][3]*SPECS[pair][1]
 DSP=float(os.environ.get('DAILY_STOP','0') or 0)  # дневной стоп-кран: доля от eq на открытие дня (0=выкл)
 UTIL=float(os.environ.get('UTIL','1.0'))  # кэп утилизации ГО: mu <= UTIL*emod (1.0=как есть)
 MAXLEV=float(os.environ.get('MAXLEV','0'))  # кэп фактического плеча: сумма номиналов <= MAXLEV*eq (0=выкл)
@@ -119,9 +123,12 @@ def sim(P,RF,RG,symcap=0.0):
     def slip_px(short,pxo):
         # выход хуже: short продаёт (получает ниже), long покупает обратно (выше) -> доход меньше
         return pxo*(1-SLIP) if short else pxo*(1+SLIP)
-    def slip_en(short,e):
+    def slip_en(short,e,pair=None):
         # вход хуже: short входит продажей (ниже цена = меньше доход), long покупкой (выше = меньше)
-        return e*(1-SLIP) if short else e*(1+SLIP)
+        e = e*(1-SLIP) if short else e*(1+SLIP)
+        if SPREAD and pair:          # спред из SPECS, один раз на круг (вход хуже на полный спред)
+            e = e - _spr(pair) if short else e + _spr(pair)
+        return e
     # o=(strat,pair,i1,en,st,ex,short,nom)
     max_util=0.0
     ema_eq=START   # вариант 3: сглаженное eq
@@ -195,7 +202,7 @@ def sim(P,RF,RG,symcap=0.0):
                 if room<=0: skip+=1; continue
                 if nom>room: nom=room; scal+=1
             if mu+nom/LEV>emod*UTIL: skip+=1; continue
-            mu+=nom/LEV; pexp[pair]=pexp.get(pair,0.0)+nom; op.append((strat,pair,i1,slip_en(short,en),st,ex,short,nom)); fil+=1
+            mu+=nom/LEV; pexp[pair]=pexp.get(pair,0.0)+nom; op.append((strat,pair,i1,slip_en(short,en,pair),st,ex,short,nom)); fil+=1
         pnl=0.0
         for o in op:
             strat,pair,i1,en,st,ex,short,nom=o

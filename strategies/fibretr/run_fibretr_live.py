@@ -23,9 +23,10 @@ sys.path.insert(0, '/home/user/projects/tqa-f/research/h6-fibretr')
 import fibretr_mtm_amp as FB          # noqa: E402
 import grid_mtm_amp as GR            # noqa: E402
 import sweep_fon_fibretr_v2 as SW    # noqa: E402
+from tqa_f.data.forex_specs import SPECS  # noqa: E402  (контракт/пункт по паре — для лота)
 
 DEFAULT_CFG = {
-    "pairs": "eurusd,gbpusd,usdjpy,usdchf,usdcad,audusd,nzdusd,audjpy,chfjpy,eurgbp,eurjpy,gbpchf,gbpjpy",
+    "pairs": "eurusd,gbpusd,usdjpy,usdchf,usdcad,audusd,audjpy,chfjpy,eurjpy,gbpjpy,xauusd",
     "START": 2400.0, "REINV": 1.0, "CAP": 20.0, "SLIP": 0.0001, "LEV": 25.0,
     "risk_fibo": 0.003, "risk_grid": 0.0015, "PRIO": "fibo", "MAXLEV": 15.0,
     # стоп-кран (main._guard): 0 = выключен
@@ -426,7 +427,9 @@ class LiveEngine:
         for strat, pair, short, nom, en in self.desired:
             d = "SHORT" if short else "LONG"
             k = (pair, d)
-            want[k] = _rnd(want.get(k, 0.0) + nom / 100000.0)
+            _c = SPECS.get(pair, (100000,))[0]          # FX 100k; металлы 100/5000 oz
+            _lot = nom / 100000.0 if _c == 100000 else nom / (max(en, 1e-9) * _c)
+            want[k] = _rnd(want.get(k, 0.0) + _lot)
             want_eid.setdefault(k, _eid(strat, pair, short, en))
         want = {k: max(v, STEP) for k, v in want.items()}
         if os.environ.get("FOREX_DEBUG_SYNC"):

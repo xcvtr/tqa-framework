@@ -1,0 +1,2 @@
+PORTFOLIO fibo=0.01 grid=0.005 PRIO=fibo YEAR=2025: filled=2133 gate_skip=1590 stops=299 exits=1834 WR=48.3% ret=+220.9% MaxDD=-25.37% DDhl=-25.93% max_util=38% maxlev=15 trail[k=0.5 act=1.0] ddprot[0.10->0.18 bars=163437 min=0.30]
+  вклад ftot=$220561: fibo $193114 (87.6%) | grid $27447 (12.4%) [закрыто fibo $193114 grid $27447 | MTM fibo $0 grid $0]

@@ -118,6 +118,9 @@ def main():
         # offset = факт − реплей: eq_model = баланс брокера + PnL после старта (без дрейфа)
         _off = os.environ.get("FOREX_EQ_OFFSET")
         eng.eq_offset = float(_off) if _off else (ex.get_balance() - eng.START)
+        # баланс ДО посева: иначе seed-recompute отдаёт реплей-eq (фантом), и первый
+        # sync/guard работают не от факта (cp.021)
+        eng.eq_broker = ex.get_balance() or None
         print(f"[cold-start] start_ts={eng.start_ts} eq_offset={eng.eq_offset:+.2f} (eq = баланс брокера + PnL после старта)", flush=True)
     # посев: один раз загружаем историю от эпохи старта (каузальный старт движка)
     eng.load_history(load_bars, pairs, epoch)

@@ -242,7 +242,11 @@ class LiveEngine:
         return out
 
     # ---------- MTM (1:1 portfolio_backtest.run) ----------
-    def _run_mtm(self, trades):
+    def _eq_anchor(self, replay_eq: float) -> float:
+        """live: реализованный eq = баланс брокера (реплей-сумма после рестарта фантомит, cp.021)."""
+        return self.eq_broker if (self.start_ts is not None and self.eq_broker) else replay_eq + self.eq_offset
+
+    def _run_mtm(self, trades) -> None:
         if not trades:
             return
         prs = sorted({t[1] for t in trades})
@@ -265,7 +269,7 @@ class LiveEngine:
                     self.booked.add(k); kept.append(t)
             trades = kept
             if not trades:
-                self.eq = self.START + self.eq_offset
+                self.eq = self._eq_anchor(self.START)
                 self.mtm = {"fibo": 0.0, "grid": 0.0}
                 self.eq_full = self.eq
                 self.eq_model = self.eq
@@ -451,7 +455,11 @@ class LiveEngine:
                 continue  # janitor: у брокера нет такой позиции — не держим её и в модели
             mtm[strat] += nom * close_pnl(short, enp, pxg[pair][last])
         # якорь на факт: offset = баланс брокера − START (ставится в main до посева)
-        self.eq = eq + self.eq_offset
+        # live (start_ts задан): реализованный PnL = баланс брокера, а не сумма реплея —
+        # реплей после рестарта заново «закрывает» сделки (стопы/выходы), которых брокер
+        # не исполнял, и копит фантом (cp.021: +14.97 при diff_halt 50).
+        # реплей-eq остаётся только для паритет-теста (FOREX_FULL_REPLAY, start_ts=None).
+        self.eq = self._eq_anchor(eq)
         self.mtm = mtm
         self.eq_full = self.eq + mtm['fibo'] + mtm['grid']
         # eq_model = eq с якорем на баланс брокера (eq_offset): diff с equity = только расхождение MTM,
@@ -476,11 +484,14 @@ class LiveEngine:
             return round(round(x / STEP) * STEP, 2)
         # ключ = (пара, сторона), БЕЗ eid: eid считается от цены входа, а окно детектора
         # сдвигается каждый poll → eid дрейфует и позиция «теряется» (бесконечные ENTER, cp.014)
-        fact = {}  # (pair, dir) -> (lot, ticket, entry_price)
+        fact = {}  # (pair, dir) -> (lot, ticket, entry_price, ours)
         for p in ex.get_positions():
             k = (p.symbol.lower(), p.direction)
-            lot, tk, _px = fact.get(k, (0.0, None, 0.0))
-            fact[k] = (_rnd(lot + p.quantity), tk or p.ticket, _px or float(p.entry_price or 0.0))
+            lot, tk, _px, _own = fact.get(k, (0.0, None, 0.0, False))
+            # ours = у позиции есть наш eid (comment TQA-/ref из signals). Чужие позиции
+            # (ручные/другой стратегии) не закрываем ни при каких условиях.
+            fact[k] = (_rnd(lot + p.quantity), tk or p.ticket,
+                       _px or float(p.entry_price or 0.0), _own or bool(p.id))
         want, want_eid = {}, {}  # (pair, dir) -> lot / eid первого входа
         for strat, pair, short, nom, en in self.desired:
             d = "SHORT" if short else "LONG"
@@ -513,17 +524,17 @@ class LiveEngine:
         self._wc = getattr(self, "_wc", {}); self._ac = getattr(self, "_ac", {})
         for k in list(want):
             self._wc[k] = self._wc.get(k, 0) + 1; self._ac[k] = 0
-        for k in list(self._wc):
+        for k in set(self._wc) | set(fact):   # fact: cold-start позиции тоже копят дебаунс
             if k not in want:
                 self._wc[k] = 0; self._ac[k] = self._ac.get(k, 0) + 1
         # 1) закрыть позиции, которых нет в желаемом (или лишний объём) — по тикету.
         #    ЧУЖИЕ (eid, который модель никогда не видела — открыты до рестарта) НЕ трогаем:
         #    иначе cold-start выносит их в рынок и паритет 1:1 теряется (cp.014).
         self._known = getattr(self, "_known", set()) | set(want)
-        for k, (qty, ticket, _px) in fact.items():
+        for k, (qty, ticket, _px, ours) in fact.items():
             pair, d = k
             wl = want.get(k, 0.0)
-            if qty - wl > EPS and (wl > EPS or self._ac.get(k, 0) >= 2):
+            if qty - wl > EPS and ours and (wl > EPS or self._ac.get(k, 0) >= 2):
                 ex.close_position(type("P", (object,), dict(
                     symbol=pair, direction=d, entry_price=0.0,
                     quantity=_rnd(qty - wl), ticket=ticket, id=""))())

@@ -26,6 +26,18 @@ CFG = {
     'comp_pyr_5_2_1': dict(REINV='1', PYR_ADD='0.5', PYR_MAX='2', PYR_STEP='1.0'),
     'comp_pyr_5_2_1_dd': dict(REINV='1', PYR_ADD='0.5', PYR_MAX='2', PYR_STEP='1.0', DDPROT='0.10', DDMAX='0.20'),
     'comp_pyr_10_2_1_dd': dict(REINV='1', PYR_ADD='1.0', PYR_MAX='2', PYR_STEP='1.0', DDPROT='0.10', DDMAX='0.20'),
+    # трейлинг: k-дистанция от экстремума в sd, act — активация в sd
+    'tr_k10_a10': dict(REINV='1', TRAILK='1.0', TRAILACT='1.0'),
+    'tr_k15_a10': dict(REINV='1', TRAILK='1.5', TRAILACT='1.0'),
+    'tr_k10_a05': dict(REINV='1', TRAILK='1.0', TRAILACT='0.5'),
+    'tr_k05_a10': dict(REINV='1', TRAILK='0.5', TRAILACT='1.0'),
+    'tr_k20_a10': dict(REINV='1', TRAILK='2.0', TRAILACT='1.0'),
+    'tr_k10_a10_dd': dict(REINV='1', TRAILK='1.0', TRAILACT='1.0', DDPROT='0.10', DDMAX='0.20'),
+    'tr_k03_a10': dict(REINV='1', TRAILK='0.3', TRAILACT='1.0'),
+    'tr_k05_a05': dict(REINV='1', TRAILK='0.5', TRAILACT='0.5'),
+    'tr_k07_a10': dict(REINV='1', TRAILK='0.7', TRAILACT='1.0'),
+    'tr_k03_a05': dict(REINV='1', TRAILK='0.3', TRAILACT='0.5'),
+    'tr_k07_a05': dict(REINV='1', TRAILK='0.7', TRAILACT='0.5'),
 }
 
 def one(args):
@@ -49,12 +61,14 @@ def one(args):
     return dict(year=year, cfg=name, ret=g('ret'), mdd=g('MaxDD'), ddhl=g('DDhl'),
                 wr=g('WR'), fills=g('filled'), stops=g('stops'), util=g('max_util'),
                 pyr=int(pyr.group(1)) if pyr else 0,
+                trail=(re.search(r'trail\[k=([0-9.]+) act=([0-9.]+)\]', line).group(0) if 'trail[' in line else ''),
                 ddbar=int(dd.group(1)) if dd else 0,
                 ddmin=float(dd.group(2)) if dd else 1.0)
 
 if __name__ == '__main__':
     years = [int(y) for y in (sys.argv[1:] or ['2026'])]
-    jobs = [(y, n, e) for y in years for n, e in CFG.items()]
+    only = os.environ.get('ONLY','')
+    jobs = [(y, n, e) for y in years for n, e in CFG.items() if not only or n.startswith(tuple(only.split(',')))]
     with ThreadPoolExecutor(max_workers=int(os.environ.get('WORKERS','3'))) as ex:
         res = list(ex.map(one, jobs))
     out = f'{OUT}/results_{"_".join(map(str, years))}.csv'

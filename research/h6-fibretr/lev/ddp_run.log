@@ -1,0 +1,11 @@
+PORTFOLIO fibo=0.006 grid=0.003 PRIO=fibo YEAR=2022: filled=3233 gate_skip=529 stops=700 exits=2530 WR=51.2% ret=+295.4% MaxDD=-13.47% DDhl=-17.17% max_util=38% maxlev=15 trail[k=0.5 act=1.0] ddprot[0
+PORTFOLIO fibo=0.006 grid=0.003 PRIO=fibo YEAR=2023: filled=3495 gate_skip=760 stops=758 exits=2729 WR=54.0% ret=+433.9% MaxDD=-15.73% DDhl=-16.69% max_util=38% maxlev=15 trail[k=0.5 act=1.0] ddprot[0
+PORTFOLIO fibo=0.006 grid=0.003 PRIO=fibo YEAR=2024: filled=3775 gate_skip=735 stops=757 exits=3018 WR=54.5% ret=+438.2% MaxDD=-19.77% DDhl=-20.58% max_util=38% maxlev=15 trail[k=0.5 act=1.0] ddprot[0
+PORTFOLIO fibo=0.006 grid=0.003 PRIO=fibo YEAR=2025: filled=3074 gate_skip=649 stops=624 exits=2450 WR=53.4% ret=+666.6% MaxDD=-14.37% DDhl=-19.33% max_util=38% maxlev=15 trail[k=0.5 act=1.0] ddprot[0
+PORTFOLIO fibo=0.006 grid=0.003 PRIO=fibo YEAR=2026: filled=2671 gate_skip=1017 stops=522 exits=2149 WR=56.2% ret=+570.1% MaxDD=-13.79% DDhl=-14.90% max_util=38% maxlev=15 trail[k=0.5 act=1.0] ddprot[
+PORTFOLIO fibo=0.006 grid=0.003 PRIO=fibo YEAR=2022: filled=3223 gate_skip=539 stops=696 exits=2524 WR=51.3% ret=+297.0% MaxDD=-13.79% DDhl=-17.17% max_util=38% maxlev=15 trail[k=0.5 act=1.0] ddprot[0
+PORTFOLIO fibo=0.006 grid=0.003 PRIO=fibo YEAR=2023: filled=3464 gate_skip=791 stops=745 exits=2711 WR=54.0% ret=+471.7% MaxDD=-15.35% DDhl=-16.10% max_util=38% maxlev=15 trail[k=0.5 act=1.0] ddprot[0
+PORTFOLIO fibo=0.006 grid=0.003 PRIO=fibo YEAR=2024: filled=3763 gate_skip=747 stops=750 exits=3013 WR=54.7% ret=+442.2% MaxDD=-20.67% DDhl=-21.62% max_util=38% maxlev=15 trail[k=0.5 act=1.0] ddprot[0
+PORTFOLIO fibo=0.006 grid=0.003 PRIO=fibo YEAR=2025: filled=3084 gate_skip=639 stops=625 exits=2459 WR=53.6% ret=+666.3% MaxDD=-14.37% DDhl=-19.33% max_util=38% maxlev=15 trail[k=0.5 act=1.0] ddprot[0
+PORTFOLIO fibo=0.006 grid=0.003 PRIO=fibo YEAR=2026: filled=2657 gate_skip=1031 stops=519 exits=2138 WR=56.1% ret=+566.5% MaxDD=-14.01% DDhl=-15.15% max_util=38% maxlev=15 trail[k=0.5 act=1.0] ddprot[
+ALL_DONE

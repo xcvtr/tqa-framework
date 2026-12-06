@@ -60,6 +60,7 @@ DDFLOOR=float(os.environ.get('DDFLOOR','0'))   # нижняя граница м�
 TRAILK=float(os.environ.get('TRAILK','0'))     # дистанция стопа от экстремума в единицах sd (0=выкл)
 TRAILACT=float(os.environ.get('TRAILACT','1.0'))  # активация: ход в sd до первого подтягивания
 STOPMODE=os.environ.get('STOPMODE','touch')  # 'touch'=как live: стоп-ордер ловит прокол, исполнение по уровню стопа; ''=только по закрытию бара; 'x'=стресс по экстремуму
+MINSD=float(os.environ.get('MINSD','0'))  # отсев мелочи: пропускать сделки, где стоп-дистанция < MINSD спредов пары
 if os.environ.get('STOPX')=='1': STOPMODE='x'   # backward-compat (STOPX=0 не должен включать стресс)
 
 # ---------- грид сделки: (pair, i0ts, i1ts, entry, stop, exit_pr, short_bool) ----------
@@ -256,6 +257,7 @@ def sim(P,RF,RG,symcap=0.0):
             if i1<=i or en<=0: continue
             sd=abs(st-en)/en
             if sd<=0: continue
+            if MINSD>0 and sd*en < MINSD*_spr(pair)*max(SPREAD,1.0): skip+=1; continue   # мелочь: стоп уже MINSD спредов (спред масштабируется стрессом)
             if ps<0 and fopen.get((pair,i1),0)<=0: skip+=1; continue   # доливка без живого родителя
             risk=(RF if strat=='fibo' else RG)*abs(ps)*mult
             base_e = START + REINV*(eq-START) if not NOCOMP else START

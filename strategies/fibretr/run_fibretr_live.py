@@ -33,6 +33,8 @@ DEFAULT_CFG = {
     "daily_stop_pct": 0.0, "diff_halt_usd": 0.0,
     # тормоз DD от пика eq (компаунд): dd_prot — порог, dd_max — где риск=dd_floor, dd_floor=0 -> входы стоп
     "dd_prot": 0.0, "dd_max": 0.0, "dd_floor": 0.0,
+    # трейлинг стопа (фибо): dist от экстремума в sd, act — порог активации; 0 = выкл
+    "trail_k": 0.0, "trail_act": 1.0,
 }
 
 
@@ -277,6 +279,7 @@ class LiveEngine:
                                  for p in prs])
         grid = np.unique(all_ts)
         grid = grid[(grid >= te_min) & (grid <= tx_max)]
+        self._grid = grid
         if len(grid) == 0:
             return
         gi = {p: np.array([_ts(b) for b in bars_win.get(p, [])], dtype="int64") for p in prs}
@@ -336,7 +339,7 @@ class LiveEngine:
                 emod = self.START * self.CAP
             keep = []
             for o in op:
-                strat, pair, i1, en, st, ex, short, nom = o
+                strat, pair, i1, en, st, ex, short, nom = o[:8]
                 if i >= i1:
                     pxo = ex if ex > 0 else pxg[pair][i]
                     pnl = nom * close_pnl(short, en, slip_px(short, pxo))
@@ -344,12 +347,15 @@ class LiveEngine:
                     if hasattr(self, "_exits"):
                         self._exits.append((strat, pair, _eid(strat, pair, short, en),
                                             round(pxo, 8), round(pnl, 4), round(nom, 2)))
+                        if getattr(self, "_exL", None) is not None:
+                            self._exL.append((strat, pair, int(grid[i]), round(pxo, 8), "exit", round(en, 8), round(o[8], 8), round(o[9], 6)))
                     self.cnt["exits"] += 1; mu -= nom / self.LEV
                 else:
                     keep.append(o)
             newkeep = []
+            tk = float(self.cfg.get("trail_k") or 0); ta = float(self.cfg.get("trail_act") or 1.0)
             for o in keep:
-                strat, pair, i1, en, st, ex, short, nom = o
+                strat, pair, i1, en, st, ex, short, nom = o[:8]
                 if ex > 0:
                     newkeep.append(o); continue
                 # стоп-ордер срабатывает по проколу (интрабар), исполнение по уровню стопа = как live
@@ -359,8 +365,23 @@ class LiveEngine:
                     if hasattr(self, "_exits"):
                         self._exits.append((strat, pair, _eid(strat, pair, short, en),
                                             round(st, 8), round(pnl, 4), round(nom, 2)))
+                        if getattr(self, "_exL", None) is not None:
+                            self._exL.append((strat, pair, int(grid[i]), round(st, 8), "stop", round(en, 8), round(o[8], 8), round(o[9], 6)))
                     self.cnt["stops"] += 1; mu -= nom / self.LEV
                 else:
+                    # трейлинг: ratchet вперёд по экстремуму бара, стоп применяется со след. бара
+                    if tk > 0:
+                        sdpx = o[8]
+                        if not short:
+                            b = max(o[9], pxh[pair][i]); o[9] = b
+                            ns = max(st, b - tk * sdpx) if b - en >= ta * sdpx else st
+                            if ns > st: o[4] = ns
+                        else:
+                            b = min(o[9] if o[9] > 0 else 1e18, pxl[pair][i]); o[9] = b
+                            ns = min(st, b + tk * sdpx) if en - b >= ta * sdpx else st
+                            if ns < st: o[4] = ns
+                    if os.environ.get('TRDBG') and pair==os.environ['TRDBG'] and abs(en-float(os.environ['TREN']))<1e-6:
+                        print('ENGTRD ts=%d i=%d st=%.6f best=%.6f hi=%.6f lo=%.6f o3=%.8f o4=%.6f o8=%.8f nop=%d' % (grid[i], i, st, o[9], pxh[pair][i], pxl[pair][i], o[3], o[4], o[8], len(op)))
                     newkeep.append(o)
             op = newkeep
             for t in obi.get(i, []):
@@ -384,7 +405,10 @@ class LiveEngine:
                 if mu + nom / self.LEV > emod:
                     self.cnt["skip"] += 1; continue
                 mu += nom / self.LEV
-                op.append((strat, pair, i1, slip_en(short, en), st, ex, short, nom))
+                op.append([strat, pair, i1, slip_en(short, en), st, ex, short, nom,
+                           abs(st - en), 0.0])   # 8=sdpx,9=best
+                if os.environ.get('TRDBG') and pair==os.environ['TRDBG'] and i < 40:
+                    print('ENGOPEN ts=%d i=%d en=%.8f st=%.6f sdpx=%.8f nop=%d' % (grid[i], i, en, st, abs(st-en), len(op)))
                 self.cnt["fill"] += 1
                 if hasattr(self, "_fills"):
                     self._fills.append((strat, pair, i, round(en, 8)))
@@ -392,7 +416,7 @@ class LiveEngine:
         mtm = {'fibo': 0.0, 'grid': 0.0}
         last = len(grid) - 1
         for o in op:
-            strat, pair, i1, en, st, ex, short, nom = o
+            strat, pair, i1, en, st, ex, short, nom = o[:8]
             if (strat, pair, short, _eid(strat, pair, short, en)) in self._reject:
                 continue  # janitor: у брокера нет такой позиции — не держим её и в модели
             mtm[strat] += nom * close_pnl(short, en, pxg[pair][last])

@@ -1,0 +1,3 @@
+PORTFOLIO fibo=0.01 grid=0.005 PRIO=fibo YEAR=2026: filled=1497 gate_skip=2191 stops=1196 exits=301 WR=54.9% ret=+362.0% MaxDD=-27.63% DDhl=-30.70% max_util=38% maxlev=15 trail[k=0.5 act=0.2] ddprot[0.12->0.20 bars=19218 min=0.30]
+TDUMP fibo n=2538 stops=1196 stop_pnl_mean=$281.2 stop_win%=55.3 win_mean=$1168.6 loss_mean=$-808.0 pf=1.71
+  вклад ftot=$360694: fibo $332523 (92.2%) | grid $28171 (7.8%) [закрыто fibo $332523 grid $28171 | MTM fibo $0 grid $0]

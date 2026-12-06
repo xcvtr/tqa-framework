@@ -12,14 +12,32 @@ os.environ.setdefault('CAP', '20.0')
 os.environ.setdefault('RISK_F', '0.003')
 os.environ.setdefault('RISK_G', '0.0015')
 os.environ.setdefault('PRIO', 'fibo')
+# PRES_PAIRS ОБЯЗАН быть до импорта PB: TICKERS читается на импорте.
+# Если задан FOREX_PG_HOST — берём РЕАЛЬНЫЙ прод-набор пар из PG (name=fibretr/version=live).
+_pairs = 'eurusd,gbpusd,usdjpy,usdchf,usdcad,audusd,audjpy,chfjpy,eurjpy,gbpjpy,xauusd'
+if os.environ.get('FOREX_PG_HOST'):
+    import psycopg2
+    _c = psycopg2.connect(host=os.environ['FOREX_PG_HOST'], port=os.environ.get('FOREX_PG_PORT', '5432'),
+                          dbname=os.environ['FOREX_PG_NAME'], user=os.environ['FOREX_PG_USER'])
+    _cur = _c.cursor()
+    _cur.execute("SELECT yaml FROM shared.strategies WHERE name='fibretr' AND version='live'")
+    _y = _cur.fetchone()[0]; _c.close()
+    _y = _y if isinstance(_y, dict) else __import__('json').loads(_y)
+    _pairs = _y.get('pairs', _pairs)
+    print('[cfg] пары из PG:', _pairs)
+os.environ.setdefault('PRES_PAIRS', _pairs)
 import fibretr_mtm_amp as FB
 from run_fibretr_live import LiveEngine, load_cfg
 import portfolio_backtest as PB
 
 Y = os.environ.get('PRES_YEAR', '2026')
-cfg = load_cfg(pg=None)
+_pg = ({"host": os.environ['FOREX_PG_HOST'], "port": os.environ.get('FOREX_PG_PORT', '5432'),
+        "dbname": os.environ['FOREX_PG_NAME'], "user": os.environ['FOREX_PG_USER']}
+       if os.environ.get('FOREX_PG_HOST') else None)
+cfg = load_cfg(pg=_pg)
 cfg['START'] = FB.START; cfg['LEV'] = FB.LEV
-cfg['MAXLEV'] = float(os.environ.get('MAXLEV', '0'))  # env, иначе DEFAULT_CFG (не тянуть прод-значение)
+cfg['MAXLEV'] = float(os.environ.get('MAXLEV', '0'))
+cfg['trail_k'] = float(os.environ.get('TRAILK', '0')); cfg['trail_act'] = float(os.environ.get('TRAILACT', '1.0'))  # env, иначе DEFAULT_CFG (не тянуть прод-значение)
 PAIRS = cfg['pairs'].split(',')
 
 eng = LiveEngine(cfg)
@@ -34,7 +52,7 @@ print('ENG  :', eng.summary())
 print('ENG  spnl fibo=%.0f grid=%.0f   => закрытых всего=%.0f  +START=%d' % (
     eng.spnl['fibo'], eng.spnl['grid'], eng.spnl['fibo']+eng.spnl['grid'], eng.START))
 
-os.environ['PRES_PAIRS'] = cfg['pairs']
+assert sorted(os.environ['PRES_PAIRS'].split(',')) == sorted(cfg['pairs'].split(',')), 'набор пар расходится'
 buf = io.StringIO()
 with contextlib.redirect_stdout(buf):
     PB.run(float(cfg['risk_fibo']), float(cfg['risk_grid']))

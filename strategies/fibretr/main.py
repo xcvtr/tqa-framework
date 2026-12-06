@@ -192,12 +192,18 @@ def main():
                 except Exception as e:
                     print(f"[recon] broker equity fail: {e}", flush=True)
             print(f"[poll] +{n_bars} бар (drop={dropped}) bars_total={sum(map(len, eng.bars.values()))} {eng.summary()}", flush=True)
-            if ex:
-                try:
-                    _guard(eng, ex, cfg, _halt)
-                    eng.sync(ex)
-                except Exception as e:
-                    print(f"[mt5] sync fail: {e}", flush=True)
+        # guard+sync КАЖДЫЙ цикл, не только на новом баре: иначе рассинхрон с брокером
+        # (позиция, закрытая в модели) живёт до следующего бара — на H6 это часы.
+        if ex:
+            try:
+                eng.eq_broker = ex.get_account_balance() or eng.eq_broker
+            except Exception as e:
+                print(f"[recon] broker equity fail: {e}", flush=True)
+            try:
+                _guard(eng, ex, cfg, _halt)
+                eng.sync(ex)
+            except Exception as e:
+                print(f"[mt5] sync fail: {e}", flush=True)
         if os.environ.get("FOREX_ONESHOT") == "1":
             break
         time.sleep(int(os.environ.get("FOREX_POLL", "60")))

@@ -1,3 +1,12 @@
+## [020] 2026-12-06
+
+Деплой fibretr в live: PG `shared.strategies` (fibretr/live) — `risk_fibo 0.003→0.0125`, `risk_grid 0.0015→0.00625`,
+`trail_k=0.25 trail_act=0.4`, `dd_prot=0.12 dd_max=0.20 dd_floor=0.3`, `daily_stop_pct 0.06→0`, `diff_halt_usd 15→50`.
+Сервис `tqa-f-fibretr` перезапущен, `load_cfg` читает все ключи, `.halt_state` пере-привязан (сдвиг модель/брокер +14.97).
+Риск 0.0125 выбран как максимум с худшим MaxDD −17.9 (2026) при DD≤20; 0.010 давал −15.9.
+Дневной стоп выключен по замеру: 2025 −9.3% ROI без улучшения DD.
+См. `checkpoints/020-deploy-fibretr-risk0125-trail.md`, `strategies/fibretr/READINESS.md`.
+
 ## [019] 2026-12-06
 
 Трейлинг SL был в конфиге, но не срабатывал: `TRAILACT=1.0` = активация после хода в 1

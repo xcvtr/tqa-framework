@@ -61,6 +61,7 @@ TRAILK=float(os.environ.get('TRAILK','0'))     # дистанция стопа �
 TRAILACT=float(os.environ.get('TRAILACT','1.0'))  # активация: ход в sd до первого подтягивания
 STOPMODE=os.environ.get('STOPMODE','touch')  # 'touch'=как live: стоп-ордер ловит прокол, исполнение по уровню стопа; ''=только по закрытию бара; 'x'=стресс по экстремуму
 MINSD=float(os.environ.get('MINSD','0'))  # отсев мелочи: пропускать сделки, где стоп-дистанция < MINSD спредов пары
+XHOLD=int(os.environ.get('XHOLD','0'))    # эксперимент: выход через N минут вместо session end (0=как есть)
 if os.environ.get('STOPX')=='1': STOPMODE='x'   # backward-compat (STOPX=0 не должен включать стресс)
 
 # ---------- грид сделки: (pair, i0ts, i1ts, entry, stop, exit_pr, short_bool) ----------
@@ -115,6 +116,7 @@ def prepare():
     tr=[]
     for _,r in df.iterrows():
         i0=int(np.searchsorted(grid,r['ts_entry'])); i1=int(np.searchsorted(grid,r['ts_exit']))
+        if XHOLD>0: i1=min(i0+XHOLD,len(grid)-1)   # эксперимент: выход не по часам, а через N минут
         tr.append((r['strat'],r['pair'],i0,i1,r['entry'],r['stop'],r['exit_pr'],r['short'],1.0))
     if PYR_MAX>0 and PYR_ADD>0:
         # доливка — отдельная позиция с тем же выходом i1 и стопом; уровень берётся

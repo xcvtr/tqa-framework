@@ -58,12 +58,14 @@ TDIST = float(os.environ.get('AMP_TRAIL_DIST','0') or 0)
 TLOCK = float(os.environ.get('AMP_TRAIL_LOCK','0') or 0)
 AMP_ON = CMP or PSTEP>0 or TACT>0
 
+TF=os.environ.get('FB_TF','15min')   # ТФ детектора (по умолчанию M15 — как в live; '60min'/'240min' = эксперимент)
+
 def resample(bars):
     df=pd.DataFrame([{'ts':b['ts'],'o':b['opn'],'h':b['hi'],'l':b['lo'],'c':b['prc']} for b in bars]).set_index('ts')
-    out=pd.DataFrame({'o':df['o'].resample('15min').first().dropna(),
-                      'h':df['h'].resample('15min').max().dropna(),
-                      'l':df['l'].resample('15min').min().dropna(),
-                      'c':df['c'].resample('15min').last().dropna()}).dropna()
+    out=pd.DataFrame({'o':df['o'].resample(TF).first().dropna(),
+                      'h':df['h'].resample(TF).max().dropna(),
+                      'l':df['l'].resample(TF).min().dropna(),
+                      'c':df['c'].resample(TF).last().dropna()}).dropna()
     return [{'ts':ts,'opn':float(o),'hi':float(h),'lo':float(l),'prc':float(c)}
             for ts,o,h,l,c in zip(out.index,out['o'],out['h'],out['l'],out['c'])]
 

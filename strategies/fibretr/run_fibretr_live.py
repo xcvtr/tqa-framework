@@ -155,6 +155,21 @@ class LiveEngine:
         self.spnl = {"fibo": 0.0, "grid": 0.0}
         self.start_ts = None  # 0 -> реплей всей истории (паритет-тест); >0 -> эпоха исполнения (live cold start)
         self.booked: set = set()  # (strat,pair,entry_ts) уже исполненных в live сделок — переживает recompute
+        self._fill_px: dict = {}  # (pair,dir) -> фактическая цена входа брокера (пересобирается каждый recompute)
+        self._fill_eid: dict = {}  # eid -> факт. цена входа: переживает закрытие сделки в реплее
+
+    def _refresh_fills(self):
+        """Цены входа открытых позиций брокера. PnL/MTM модели считаем от них, а не от
+        модельной цены: иначе live систематически оптимистичен на спред+латентность."""
+        d = {}
+        try:
+            for p in self.ex.get_positions():
+                px = float(p.entry_price or 0.0)
+                if px > 0:
+                    d[(p.symbol.lower(), p.direction)] = px
+        except Exception:
+            pass
+        self._fill_px = d
 
     # ---------- сделки (источник правды: research) ----------
     def _fibo_trades(self):
@@ -340,9 +355,10 @@ class LiveEngine:
             keep = []
             for o in op:
                 strat, pair, i1, en, st, ex, short, nom = o[:8]
+                enp = o[10] if len(o) > 10 and o[10] > 0 else en  # 10=факт. фил брокера
                 if i >= i1:
                     pxo = ex if ex > 0 else pxg[pair][i]
-                    pnl = nom * close_pnl(short, en, slip_px(short, pxo))
+                    pnl = nom * close_pnl(short, enp, slip_px(short, pxo))
                     eq += pnl; self.spnl[strat] += pnl
                     if hasattr(self, "_exits"):
                         self._exits.append((strat, pair, _eid(strat, pair, short, en),
@@ -356,11 +372,12 @@ class LiveEngine:
             tk = float(self.cfg.get("trail_k") or 0); ta = float(self.cfg.get("trail_act") or 1.0)
             for o in keep:
                 strat, pair, i1, en, st, ex, short, nom = o[:8]
+                enp = o[10] if len(o) > 10 and o[10] > 0 else en  # 10=факт. фил брокера
                 if ex > 0:
                     newkeep.append(o); continue
                 # стоп-ордер срабатывает по проколу (интрабар), исполнение по уровню стопа = как live
                 if ((pxl[pair][i] <= st) if not short else (pxh[pair][i] >= st)):
-                    pnl = nom * close_pnl(short, en, slip_px(short, st))
+                    pnl = nom * close_pnl(short, enp, slip_px(short, st))
                     eq += pnl; self.spnl[strat] += pnl
                     if hasattr(self, "_exits"):
                         self._exits.append((strat, pair, _eid(strat, pair, short, en),
@@ -406,20 +423,33 @@ class LiveEngine:
                     self.cnt["skip"] += 1; continue
                 mu += nom / self.LEV
                 op.append([strat, pair, i1, slip_en(short, en), st, ex, short, nom,
-                           abs(st - en), 0.0])   # 8=sdpx,9=best
+                           abs(st - en), 0.0, 0.0])   # 8=sdpx,9=best,10=фил брокера
+                # вход уже когда-то видели открытым в live -> берём его факт. цену (иначе при
+                # закрытии в реплее PnL посчитается от модельной и дрейф копится по спреду/сделку)
+                op[-1][10] = self._fill_eid.get(_eid(strat, pair, short, en), 0.0)
                 if os.environ.get('TRDBG') and pair==os.environ['TRDBG'] and i < 40:
                     print('ENGOPEN ts=%d i=%d en=%.8f st=%.6f sdpx=%.8f nop=%d' % (grid[i], i, en, st, abs(st-en), len(op)))
                 self.cnt["fill"] += 1
                 if hasattr(self, "_fills"):
                     self._fills.append((strat, pair, i, round(en, 8)))
         # MTM открытых на последнем баре (как эталон rem: close_pnl от pxg[last], без slip)
+        for o in op:
+            # 10 = факт. цена входа брокера; модель считает PnL/MTM от неё (live иначе оптимистичен
+            # на спред+латентность). o[3] остаётся модельной — от неё eid, иначе позиция «теряется» (cp.014).
+            if len(o) < 11:
+                o.append(0.0)
+            px = self._fill_px.get((o[1], "SHORT" if o[6] else "LONG"), 0.0)
+            if px > 0:
+                o[10] = px
+                self._fill_eid[_eid(o[0], o[1], o[6], o[3])] = px
         mtm = {'fibo': 0.0, 'grid': 0.0}
         last = len(grid) - 1
         for o in op:
             strat, pair, i1, en, st, ex, short, nom = o[:8]
+            enp = o[10] if o[10] > 0 else en
             if (strat, pair, short, _eid(strat, pair, short, en)) in self._reject:
                 continue  # janitor: у брокера нет такой позиции — не держим её и в модели
-            mtm[strat] += nom * close_pnl(short, en, pxg[pair][last])
+            mtm[strat] += nom * close_pnl(short, enp, pxg[pair][last])
         # якорь на факт: offset = баланс брокера − START (ставится в main до посева)
         self.eq = eq + self.eq_offset
         self.mtm = mtm
@@ -595,6 +625,7 @@ class LiveEngine:
         """Один полный пересчёт (фибо+грид+MTM) — дешёвый на rolling-окне.
         Вызывается ОДИН раз за poll, а не на каждый бар (папер-модель)."""
         trades = self._fibo_trades() + self._grid_trades()
+        self._refresh_fills()
         self._run_mtm(trades)
         self.recompute_count += 1
         return self._trim()
@@ -606,7 +637,7 @@ class LiveEngine:
     def summary(self):
         c = self.cnt
         eb = "n/a" if self.eq_broker is None else f"{self.eq_broker:.2f}"
-        dr = "" if self.eq_broker is None else f" diff={self.eq_model - self.eq_broker:+.2f}"
+        dr = "" if self.eq_broker is None else f" diff={self.eq_full - self.eq_broker:+.2f}"
         return (f"filled={c['fill']} gate_skip={c['skip']} stops={c['stops']} "
                 f"exits={c['exits']} eq={self.eq:.2f} eq_broker={eb}{dr} "
                 f"open_mtm_fibo={self.mtm['fibo']:.2f} open_mtm_grid={self.mtm['grid']:.2f} "

@@ -50,9 +50,12 @@ def _guard(eng, ex, cfg, path) -> bool:
               "peak": st.get("peak")}   # пик eq живёт сквозь дни — база для тормоза DD
     # diff0 — расхождение на момент привязки (eq_offset по определению даёт diff при cold start):
     # ловим УХОД diff от базы, а не саму базу.
+    # eq_broker = equity брокера (баланс + плавающий), поэтому сравниваем с eq_full
+    # (реализованный + модельный MTM), а не с eq_model (только реализованный) — иначе
+    # diff = плавающий PnL брокера и diff_halt срабатывает на ровном месте.
     _d = None
-    if eng.eq_model:
-        _d = eng.eq_model - eq
+    if eng.eq_full:
+        _d = eng.eq_full - eq
         if st.get("diff0") is None:
             st["diff0"] = _d
     if not st.get("halted") and pct > 0 and eq <= st["open"] * (1 - pct):

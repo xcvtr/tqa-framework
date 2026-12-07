@@ -12,3 +12,4 @@ ampl_boost/_evcache/
 research/grid-pullback/per_ticker_results.csv
 research/h6-fibretr/sweep_causal*
 
+strategies/fibretr/.live_positions.json

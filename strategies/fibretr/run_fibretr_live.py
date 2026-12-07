@@ -248,6 +248,9 @@ class LiveEngine:
 
     def _run_mtm(self, trades) -> None:
         if not trades:
+            # нет сделок в окне (напр. после сброса start_ts) — сбросить и статус позиций
+            self.desired = []
+            self._dump_positions([], {}, 0)
             return
         prs = sorted({t[1] for t in trades})
         _ts = _ts_of  # naive = UTC (иначе grid уезжает на 8ч назад и входы не филятся)
@@ -468,6 +471,34 @@ class LiveEngine:
         # желаемое состояние: открытые сделки на последнем баре (strat,pair,short,nom,en)
         self.desired = [(o[0], o[1], o[6], o[7], o[3]) for o in op
                         if (o[0], o[1], o[6], _eid(o[0], o[1], o[6], o[3])) not in self._reject]
+        self._dump_positions(op, pxg, last)
+
+    def _dump_positions(self, op, pxg, last):
+        """Статус позиций для монитора. Трейл живёт ТОЛЬКО в модели (ratchet o[4]),
+        брокерский SL статичен — в терминале трейла не видно, выход идёт через EXIT."""
+        import json as _j
+        tk = float(self.cfg.get("trail_k") or 0); ta = float(self.cfg.get("trail_act") or 1.0)
+        out = []
+        for o in op:
+            strat, pair, _i, _en, st, _ex, short, nom = o[:8]
+            if (strat, pair, short, _eid(strat, pair, short, _en)) in self._reject:
+                continue
+            en = o[10] if len(o) > 10 and o[10] > 0 else _en
+            px = pxg[pair][last]
+            c = SPECS.get(pair, (100000,))[0]
+            lot = nom / 100000.0 if c == 100000 else nom / (max(en, 1e-9) * c)
+            out.append({"pair": pair, "side": "SHORT" if short else "LONG",
+                        "lot": round(lot, 2), "entry": round(en, 5), "px": round(px, 5),
+                        "stop": round(st, 5), "best": round(o[9] or px, 5),
+                        "sdpx": round(o[8], 5), "act": round(ta * o[8], 5),
+                        "trail": bool((st > en) if not short else (st < en)),
+                        "trail_on": tk > 0})
+        try:
+            _p = os.path.join(os.path.dirname(os.path.abspath(__file__)), ".live_positions.json")
+            with open(_p, "w") as f:
+                _j.dump({"ts": int(time.time()), "pos": out}, f)
+        except Exception as _e:
+            print(f"[pos] dump fail: {_e}", flush=True)
 
     def sync(self, ex, log=True):
         """Reconcile желаемое состояние (self.desired) с фактическим счётом MT5.
@@ -485,21 +516,27 @@ class LiveEngine:
         # ключ = (пара, сторона), БЕЗ eid: eid считается от цены входа, а окно детектора
         # сдвигается каждый poll → eid дрейфует и позиция «теряется» (бесконечные ENTER, cp.014)
         fact = {}  # (pair, dir) -> (lot, ticket, entry_price, ours)
+        fact_refs = set()
         for p in ex.get_positions():
             k = (p.symbol.lower(), p.direction)
+            if getattr(p, "id", None):
+                fact_refs.add(p.id)
             lot, tk, _px, _own = fact.get(k, (0.0, None, 0.0, False))
             # ours = у позиции есть наш eid (comment TQA-/ref из signals). Чужие позиции
             # (ручные/другой стратегии) не закрываем ни при каких условиях.
             fact[k] = (_rnd(lot + p.quantity), tk or p.ticket,
                        _px or float(p.entry_price or 0.0), _own or bool(p.id))
         want, want_eid = {}, {}  # (pair, dir) -> lot / eid первого входа
+        want_eids = {}           # (pair, dir) -> [eid всех входов] (для выбора неоткрытого)
         for strat, pair, short, nom, en in self.desired:
             d = "SHORT" if short else "LONG"
             k = (pair, d)
             _c = SPECS.get(pair, (100000,))[0]          # FX 100k; металлы 100/5000 oz
             _lot = nom / 100000.0 if _c == 100000 else nom / (max(en, 1e-9) * _c)
             want[k] = _rnd(want.get(k, 0.0) + _lot)
-            want_eid.setdefault(k, _eid(strat, pair, short, en))
+            _e = _eid(strat, pair, short, en)
+            want_eid.setdefault(k, _e)
+            want_eids.setdefault(k, []).append(_e)
         want = {k: max(v, STEP) for k, v in want.items()}
         if os.environ.get("FOREX_DEBUG_SYNC"):
             print(f"[dbg] want={sorted(('|'.join(k), v) for k, v in want.items())}", flush=True)
@@ -545,7 +582,10 @@ class LiveEngine:
         # 2) открыть желаемое, которого нет в факте (или недолот), с дедупом лага
         for k, lot in want.items():
             pair, d = k
-            eid = want_eid.get(k, "")
+            # eid для ENTER: первый вход, которого ещё нет у брокера. Иначе два входа
+            # по одной цене дают один ref → мост отвечает «Already in position», а модель
+            # держит фантом (cp.022: diff +52 → ложный HALT).
+            eid = next((e for e in want_eids.get(k, []) if e not in fact_refs), want_eid.get(k, ""))
             have = fact.get(k, (0.0, None))[0]
             miss = _rnd(lot - have)
             if miss > EPS and self._wc.get(k, 0) >= 2:

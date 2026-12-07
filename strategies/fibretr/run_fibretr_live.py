@@ -106,11 +106,12 @@ def _grid_session_end(ts_int, ts, t, session_end):
     return ep if ep > t else None
 
 
-def _eid(strat, pair, short, en) -> str:
+def _eid(strat, pair, short, en, te=0) -> str:
     """Детерминированный id входа (12 hex) — стабилен между рестартами.
-    Мост пишет его в comment TQA-<id>, движок читает обратно → 1:1 по входам."""
+    te обязателен: два входа по одной цене иначе дают один id → второй мост
+    отбивает «Already in position», а модель держит фантом (cp.022)."""
     import hashlib
-    s = f"{strat}|{pair}|{'S' if short else 'L'}|{float(en):.5f}"
+    s = f"{strat}|{pair}|{'S' if short else 'L'}|{int(te)}|{float(en):.5f}"
     return hashlib.md5(s.encode()).hexdigest()[:12]
 
 
@@ -250,6 +251,7 @@ class LiveEngine:
         if not trades:
             # нет сделок в окне (напр. после сброса start_ts) — сбросить и статус позиций
             self.desired = []
+            self._dump_args = ([], {}, 0)
             self._dump_positions([], {}, 0)
             return
         prs = sorted({t[1] for t in trades})
@@ -277,6 +279,8 @@ class LiveEngine:
                 self.eq_full = self.eq
                 self.eq_model = self.eq
                 self.desired = []
+                self._dump_args = ([], {}, 0)
+                self._dump_positions([], {}, 0)
                 return
 
         te_min = min(t[2] for t in trades); tx_max = max(t[3] for t in trades)
@@ -368,7 +372,7 @@ class LiveEngine:
                     pnl = nom * close_pnl(short, enp, slip_px(short, pxo))
                     eq += pnl; self.spnl[strat] += pnl
                     if hasattr(self, "_exits"):
-                        self._exits.append((strat, pair, _eid(strat, pair, short, en),
+                        self._exits.append((strat, pair, _eid(strat, pair, short, en, grid[i1]),
                                             round(pxo, 8), round(pnl, 4), round(nom, 2)))
                         if getattr(self, "_exL", None) is not None:
                             self._exL.append((strat, pair, int(grid[i]), round(pxo, 8), "exit", round(en, 8), round(o[8], 8), round(o[9], 6)))
@@ -387,7 +391,7 @@ class LiveEngine:
                     pnl = nom * close_pnl(short, enp, slip_px(short, st))
                     eq += pnl; self.spnl[strat] += pnl
                     if hasattr(self, "_exits"):
-                        self._exits.append((strat, pair, _eid(strat, pair, short, en),
+                        self._exits.append((strat, pair, _eid(strat, pair, short, en, grid[i1]),
                                             round(st, 8), round(pnl, 4), round(nom, 2)))
                         if getattr(self, "_exL", None) is not None:
                             self._exL.append((strat, pair, int(grid[i]), round(st, 8), "stop", round(en, 8), round(o[8], 8), round(o[9], 6)))
@@ -433,7 +437,7 @@ class LiveEngine:
                            abs(st - en), 0.0, 0.0])   # 8=sdpx,9=best,10=фил брокера
                 # вход уже когда-то видели открытым в live -> берём его факт. цену (иначе при
                 # закрытии в реплее PnL посчитается от модельной и дрейф копится по спреду/сделку)
-                op[-1][10] = self._fill_eid.get(_eid(strat, pair, short, en), 0.0)
+                op[-1][10] = self._fill_eid.get(_eid(strat, pair, short, en, grid[i1]), 0.0)
                 if os.environ.get('TRDBG') and pair==os.environ['TRDBG'] and i < 40:
                     print('ENGOPEN ts=%d i=%d en=%.8f st=%.6f sdpx=%.8f nop=%d' % (grid[i], i, en, st, abs(st-en), len(op)))
                 self.cnt["fill"] += 1
@@ -448,13 +452,13 @@ class LiveEngine:
             px = self._fill_px.get((o[1], "SHORT" if o[6] else "LONG"), 0.0)
             if px > 0:
                 o[10] = px
-                self._fill_eid[_eid(o[0], o[1], o[6], o[3])] = px
+                self._fill_eid[_eid(o[0], o[1], o[6], o[3], grid[o[2]])] = px
         mtm = {'fibo': 0.0, 'grid': 0.0}
         last = len(grid) - 1
         for o in op:
             strat, pair, i1, en, st, ex, short, nom = o[:8]
             enp = o[10] if o[10] > 0 else en
-            if (strat, pair, short, _eid(strat, pair, short, en)) in self._reject:
+            if (strat, pair, short, _eid(strat, pair, short, en, grid[i1])) in self._reject:
                 continue  # janitor: у брокера нет такой позиции — не держим её и в модели
             mtm[strat] += nom * close_pnl(short, enp, pxg[pair][last])
         # якорь на факт: offset = баланс брокера − START (ставится в main до посева)
@@ -469,9 +473,16 @@ class LiveEngine:
         # а не накопленный дрейф реплея (+22 на cp.014). eq_full остаётся для паритет-теста.
         self.eq_model = self.eq
         # желаемое состояние: открытые сделки на последнем баре (strat,pair,short,nom,en)
-        self.desired = [(o[0], o[1], o[6], o[7], o[3]) for o in op
-                        if (o[0], o[1], o[6], _eid(o[0], o[1], o[6], o[3])) not in self._reject]
+        self.desired = [(o[0], o[1], o[6], o[7], o[3], int(grid[o[2]])) for o in op
+                        if (o[0], o[1], o[6], _eid(o[0], o[1], o[6], o[3], grid[o[2]])) not in self._reject]
+        self._dump_args = (op, pxg, last)
         self._dump_positions(op, pxg, last)
+
+    def dump_status(self):
+        """Обновить .live_positions.json вне пересчёта (бары приходят раз в ~20 мин)."""
+        a = getattr(self, "_dump_args", None)
+        if a:
+            self._dump_positions(*a)
 
     def _dump_positions(self, op, pxg, last):
         """Статус позиций для монитора. Трейл живёт ТОЛЬКО в модели (ratchet o[4]),
@@ -479,9 +490,11 @@ class LiveEngine:
         import json as _j
         tk = float(self.cfg.get("trail_k") or 0); ta = float(self.cfg.get("trail_act") or 1.0)
         out = []
+        _g = getattr(self, "_grid", None)
         for o in op:
             strat, pair, _i, _en, st, _ex, short, nom = o[:8]
-            if (strat, pair, short, _eid(strat, pair, short, _en)) in self._reject:
+            _te = int(_g[o[2]]) if (_g is not None and len(_g) > o[2]) else 0
+            if (strat, pair, short, _eid(strat, pair, short, _en, _te)) in self._reject:
                 continue
             en = o[10] if len(o) > 10 and o[10] > 0 else _en
             px = pxg[pair][last]
@@ -528,13 +541,13 @@ class LiveEngine:
                        _px or float(p.entry_price or 0.0), _own or bool(p.id))
         want, want_eid = {}, {}  # (pair, dir) -> lot / eid первого входа
         want_eids = {}           # (pair, dir) -> [eid всех входов] (для выбора неоткрытого)
-        for strat, pair, short, nom, en in self.desired:
+        for strat, pair, short, nom, en, te in self.desired:
             d = "SHORT" if short else "LONG"
             k = (pair, d)
             _c = SPECS.get(pair, (100000,))[0]          # FX 100k; металлы 100/5000 oz
             _lot = nom / 100000.0 if _c == 100000 else nom / (max(en, 1e-9) * _c)
             want[k] = _rnd(want.get(k, 0.0) + _lot)
-            _e = _eid(strat, pair, short, en)
+            _e = _eid(strat, pair, short, en, te)
             want_eid.setdefault(k, _e)
             want_eids.setdefault(k, []).append(_e)
         want = {k: max(v, STEP) for k, v in want.items()}
@@ -545,10 +558,14 @@ class LiveEngine:
         #    -> позиции не будет никогда; снимаем из желаемого, иначе фантомно живёт в MTM.
         _now = time.time()
         self._sent_ts = getattr(self, "_sent_ts", {})
-        TTL = float(os.environ.get("FOREX_ENTER_TTL", "1800"))
+        TTL = float(os.environ.get("FOREX_ENTER_TTL", "180"))
         for k, ts in list(self._sent_ts.items()):
             if k in want and _now - ts > TTL and fact.get(k, (0.0,))[0] <= EPS:
-                self._reject.add(k)
+                # reject ПО ВХОДАМ (ключ MTM/desired = strat,pair,side,eid): иначе фантом
+                # остаётся в MTM и раздувает diff → ложный HALT (cp.022)
+                for _s, _p, _sh, _n, _e, _te in self.desired:
+                    if (_p, "SHORT" if _sh else "LONG") == k:
+                        self._reject.add((_s, _p, _sh, _eid(_s, _p, _sh, _e, _te)))
                 self._sent.pop(k, None); self._sent_ts.pop(k, None)
                 want.pop(k, None)
                 actions.append(f"REJECT {k[0]} {k[1]}")

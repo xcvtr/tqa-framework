@@ -20,7 +20,7 @@ print(f"  (eq должен = START=2400, НЕ 445k)")
 bal = cfg["START"]
 LEV = cfg["LEV"]
 total_margin = 0.0
-for (strat, pair, short, nom, en) in eng.desired:
+for (strat, pair, short, nom, en, *_) in eng.desired:
     lot = max(nom / 1000.0, 0.01)
     margin = lot * 100000.0 / LEV
     total_margin += margin

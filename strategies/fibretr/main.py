@@ -204,6 +204,7 @@ def main():
                 eng.sync(ex)
             except Exception as e:
                 print(f"[mt5] sync fail: {e}", flush=True)
+        eng.dump_status()
         if os.environ.get("FOREX_ONESHOT") == "1":
             break
         time.sleep(int(os.environ.get("FOREX_POLL", "60")))

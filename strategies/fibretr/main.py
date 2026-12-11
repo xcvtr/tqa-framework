@@ -17,7 +17,7 @@ from datetime import datetime, timezone
 
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)))))
 
-from strategies.fibretr.run_fibretr_live import LiveEngine, load_cfg  # noqa: E402
+from strategies.fibretr.run_fibretr_live import LiveEngine, load_cfg, _ts_of  # noqa: E402
 
 
 def env_pg() -> dict:
@@ -145,7 +145,7 @@ def main():
     for p, bars in eng.bars.items():
         if bars:
             b = bars[-1]
-            ts_last = int(b["ts"].timestamp()) if hasattr(b["ts"], "timestamp") else int(b["ts"])
+            ts_last = _ts_of(b)  # naive = UTC; .timestamp() на naive берёт TZ хоста (−8ч здесь)
             seen[p] = ts_last
     print(f"[poll-seed] seen метим последний бар каждой из {len(seen)} пар", flush=True)
     # стартовый sync: вычистить рассинхрон с фактом сразу (даже если новых баров нет)
@@ -188,7 +188,7 @@ def main():
             fresh = []
             last_seen = seen.get(p)
             for b in bars:
-                ts_last = int(b["ts"].timestamp()) if hasattr(b["ts"], "timestamp") else int(b["ts"])
+                ts_last = _ts_of(b)  # без .timestamp(): на naive он зависит от TZ хоста (cp.025)
                 # строго новые бары: ts ОБЯЗАТЕЛЬНО больше последнего уже обработанного.
                 # НЕ '!= seen', иначе все старые бары дня (ts != макс) попадут как 'fresh'
                 # и будут добавлены дубликатами -> eng.bars растёт квадратично, вечный CPU.

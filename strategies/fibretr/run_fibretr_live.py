@@ -254,7 +254,7 @@ class LiveEngine:
         и diff (= eq_full − equity) вырождался в чистый MTM → guard флэтил счёт на любом
         профите > diff_halt_usd (cp.025: HALT при +54 при живых позициях).
         """
-        return self.eq_bal if (self.start_ts is not None and self.eq_bal) else replay_eq + self.eq_offset
+        return self.eq_bal if (self.start_ts is not None and self.eq_bal is not None) else replay_eq + self.eq_offset
 
     def _run_mtm(self, trades) -> None:
         if not trades:
@@ -434,7 +434,9 @@ class LiveEngine:
                 if nom <= 0:
                     self.cnt["skip"] += 1; continue
                 if self.MAXLEV > 0:              # кэп фактического плеча: защита от стопаута на тике
-                    room = self.MAXLEV * eq - mu * self.LEV
+                    # live: кэп от баланса брокера (base фиксирован на бар — верно); replay: от eq,
+                    # как эталон (base заморожен на начале бара → разошёлся бы на внутрибарных закрытиях)
+                    room = self.MAXLEV * (self.eq_broker or eq) - mu * self.LEV
                     if room <= 0:
                         self.cnt["skip"] += 1; continue
                     if nom > room:
@@ -579,14 +581,14 @@ class LiveEngine:
                 actions.append(f"REJECT {k[0]} {k[1]}")
                 log and print(f"[mt5] REJECT {k[0]} {k[1]} — нет тикета {TTL/60:.0f} мин, снят из модели", flush=True)
         # _reject хранит (strat,pair,short,eid): сравниваем проекцию, и только если ВСЕ
-        # кандидаты ключа отклонены (иначе новая сделка по той же паре/стороне умрёт навсегда) (cp.026)
+        # кандидаты ключа отклонены (иначе новая сделка по той же паре/стороне умрёт навсегда) (cp.025)
         for k in list(want):
             _es = want_eids.get(k, [])
             if _es and all(any((p, sh, e) == (k[0], k[1] == "SHORT", _e) for (_s, p, sh, e) in self._reject)
                            for _e in _es):
                 want.pop(k, None)
-        # дебаунс: желание должно продержаться 2 poll'а (rolling-окно дёргает сделки на границе
-        # → без дебаунса ENTER/EXIT флапают каждые 30с и жгут спред)
+        # дебаунс: желание должно продержаться FOREX_ENTER_DEBOUNCE poll'ов (по умолчанию 1 = как в bt;
+        # 2 = старый анти-флап: rolling-окно дёргает сделки на границе и жжёт спред)
         self._wc = getattr(self, "_wc", {}); self._ac = getattr(self, "_ac", {})
         for k in list(want):
             self._wc[k] = self._wc.get(k, 0) + 1; self._ac[k] = 0
@@ -609,7 +611,7 @@ class LiveEngine:
             if k in want and qty >= wl - EPS:
                 self._sent.pop(k, None)  # факт удовлетворил желание — снимаем флаг
         # _sent по паре/стороне, которой больше нет ни в желании, ни у брокера: иначе
-        # следующая сделка с лотом ≤ прошлого молча пропускается → фантом → diff → HALT (cp.026)
+        # следующая сделка с лотом ≤ прошлого молча пропускается → фантом → diff → HALT (cp.025)
         for k in list(self._sent):
             if k not in want and fact.get(k, (0.0,))[0] <= EPS:
                 self._sent.pop(k, None); self._sent_ts.pop(k, None)

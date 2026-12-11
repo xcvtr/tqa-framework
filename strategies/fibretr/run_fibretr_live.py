@@ -235,8 +235,9 @@ class LiveEngine:
         return C
 
     def _grid_trades(self):
-        if self.RG <= 0:          # risk_grid=0 = грид выключен (иначе max(v,STEP) откроет мин-лот)
-            return []
+        # risk_grid=0: грид НЕ торгуется, но сделки обязаны существовать — эталон строит df из
+        # fibo+grid, и порядок pandas-quicksort по ts_entry (а с ним раздача room внутри бара)
+        # зависит от наличия grid-строк. Без них ENG даёт 1514 filled вместо 2307 (cp.028).
         from grid_mtm_amp import grid_trades, CONF
         out = []
         for p in self.pairs:
@@ -356,6 +357,7 @@ class LiveEngine:
         obi = {}
         for t in tr:
             obi.setdefault(t[2], []).append(t)
+        self._obi = obi; self._tr = tr        # для парного дампа (parity-диагностика)
         if os.environ.get("PARDBG"):
             print("PARDBG grid=%d trades=%d obi=%d i1le0=%d" % (
                 len(grid), len(trades), sum(len(v) for v in obi.values()),
@@ -438,7 +440,7 @@ class LiveEngine:
                     _dm = self.DDMAX if self.DDMAX > self.DDPROT else 2 * self.DDPROT
                     self.dd_mult = max(self.DDFLOOR, 1.0 - (ddn - self.DDPROT) / (_dm - self.DDPROT))
                     self.cnt["brakes"] = self.cnt.get("brakes", 0) + 1
-            for t in obi.get(i, []):
+            for t in (obi.get(i, []) if getattr(self, "dd_mult", 1.0) > 0 else []):
                 # t=(strat,pair,i0,i1,en,st,ex,short) — как эталон
                 strat, pair, i1, en, st, ex, short = t[0], t[1], t[3], t[4], t[5], t[6], t[7]
                 if i1 <= i or en <= 0:
@@ -446,10 +448,9 @@ class LiveEngine:
                 sd = abs(st - en) / en
                 if sd <= 0:
                     continue
-                risk = self.RF if strat == "fibo" else self.RG
-                nom = emod * risk / sd * getattr(self, "dd_mult", 1.0)
-                if nom <= 0:
-                    self.cnt["skip"] += 1; continue
+                risk = (self.RF if strat == "fibo" else self.RG) * getattr(self, "dd_mult", 1.0)
+                # порядок операций как в эталоне: risk уже включает dd_mult (emod*risk/sd, а не ...*mult)
+                nom = emod * risk / sd
                 if self.MAXLEV > 0:              # кэп фактического плеча: защита от стопаута на тике
                     # live: кэп от баланса брокера (base фиксирован на бар — верно); replay: от eq,
                     # как эталон (base заморожен на начале бара → разошёлся бы на внутрибарных закрытиях)
@@ -471,6 +472,10 @@ class LiveEngine:
                 self.cnt["fill"] += 1
                 if hasattr(self, "_fills"):
                     self._fills.append((strat, pair, i, round(en, 8)))
+                if hasattr(self, "_opens"):   # [DBG] паритет-дамп входов (сравнение с REF TDUMP)
+                    self._opens.append((strat, pair, int(grid[i]), round(en, 8), round(st, 8),
+                                        bool(short), round(nom, 2), round(sd, 8),
+                                        round(emod, 2), round(getattr(self, "dd_mult", 1.0), 4)))
         # MTM открытых на последнем баре (как эталон rem: close_pnl от pxg[last], без slip)
         for o in op:
             # 10 = факт. цена входа брокера; модель считает PnL/MTM от неё (live иначе оптимистичен
@@ -501,8 +506,11 @@ class LiveEngine:
         # а не накопленный дрейф реплея (+22 на cp.014). eq_full остаётся для паритет-теста.
         self.eq_model = self.eq
         # желаемое состояние: открытые сделки на последнем баре (strat,pair,short,nom,en)
+        # nom>=1: нулевые филы эталона (грид при RG=0, доливки по остатку room) не торгуются —
+        # иначе max(v,STEP) в sync превратит их в мин-лот 0.01 (паритет сохраняется, риск нет).
         self.desired = [(o[0], o[1], o[6], o[7], o[3], int(o[11])) for o in op
-                        if (o[0], o[1], o[6], _eid(o[0], o[1], o[6], o[3], o[11])) not in self._reject]
+                        if o[7] >= 1.0
+                        and (o[0], o[1], o[6], _eid(o[0], o[1], o[6], o[3], o[11])) not in self._reject]
         self._dump_args = (op, pxg, last)
         self._dump_positions(op, pxg, last)
 

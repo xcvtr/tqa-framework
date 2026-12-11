@@ -27,6 +27,14 @@ if os.environ.get('FOREX_PG_HOST'):
     print('[cfg] пары из PG:', _pairs)
 os.environ.setdefault('PRES_PAIRS', _pairs)
 import fibretr_mtm_amp as FB
+# 🚨 один снимок баров для ENG и REF: вторая загрузка из живой PG видит НОВЫЕ бары (дрейф за
+# минуты прогона) → grid/pxg расходятся → ложные 16 расхождений филов. Фиксируем снимок.
+import pickle as _pk
+_CACHE = os.environ.get('PARITY_BARS_PKL', '/tmp/pd_base/bars.pkl')
+if os.path.exists(_CACHE):
+    _b = _pk.load(open(_CACHE, 'rb'))
+    FB.load_ticker_bars = lambda p, s=None, e=None: _b[p]
+    print('[cache] frozen bars:', _CACHE)
 from run_fibretr_live import LiveEngine, load_cfg
 
 Y = os.environ.get('PRES_YEAR', '2026')

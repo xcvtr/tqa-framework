@@ -134,6 +134,7 @@ class LiveEngine:
         self.CAP = float(cfg.get("CAP", 0.0)); self.SLIP = float(cfg.get("SLIP", 0.0))
         self.LEV = float(cfg.get("LEV", 25.0)); self.RF = float(cfg.get("risk_fibo", 0.003))
         self.MAXLEV = float(cfg.get("MAXLEV", 0.0) or 0.0)  # кэп Σном ≤ MAXLEV·emod (0=выкл)
+        self.eq_bal: float | None = None   # баланс брокера (без плавающего) — якорь модели
         self.RG = float(cfg.get("risk_grid", 0.0015)); self.PRIO = cfg.get("PRIO", "fibo")
         self.pairs = [p.strip() for p in str(cfg["pairs"]).split(",") if p.strip()]
         self.bars: dict[str, list[dict]] = {}
@@ -151,6 +152,7 @@ class LiveEngine:
         self.eq_model = self.START   # модельный MTM (как в бэктесте) — для сравнения, не для отчёта
         self.eq_broker: float | None = None        # факт брокера (equity из fx_top.mt5_account) — источник правды live
         self.desired: list = []
+        self.exec_start_ts = 0   # сделки с te < этого момента НЕ исполняем (анти-догон, cp.024)
         self._reject: set = set()    # ENTER без тикета дольше TTL → снят из desired/MTM (janitor)
         self.cnt = {"fill": 0, "skip": 0, "stops": 0, "exits": 0}
         self.spnl = {"fibo": 0.0, "grid": 0.0}
@@ -179,7 +181,7 @@ class LiveEngine:
             bars = self.bars.get(p)
             if not bars:
                 continue
-            b15 = FB.resample(bars)
+            b15 = FB.resample(bars)   # ТФ задаёт FB_TF (env), не хардкод M15
             for (pair, te, tx, en, st, hh, ll, side) in FB.make_events(p, b15):
                 out.append(("fibo", pair, int(te), int(tx), float(en), float(st), 0.0, side == 's'))
         return out
@@ -228,6 +230,8 @@ class LiveEngine:
         return C
 
     def _grid_trades(self):
+        if self.RG <= 0:          # risk_grid=0 = грид выключен (иначе max(v,STEP) откроет мин-лот)
+            return []
         from grid_mtm_amp import grid_trades, CONF
         out = []
         for p in self.pairs:
@@ -244,8 +248,13 @@ class LiveEngine:
 
     # ---------- MTM (1:1 portfolio_backtest.run) ----------
     def _eq_anchor(self, replay_eq: float) -> float:
-        """live: реализованный eq = баланс брокера (реплей-сумма после рестарта фантомит, cp.021)."""
-        return self.eq_broker if (self.start_ts is not None and self.eq_broker) else replay_eq + self.eq_offset
+        """live: реализованный eq = БАЛАНС брокера (без плавающего).
+
+        Якорь на equity двойным счётом добавлял открытый PnL: eq_full = equity + mtm,
+        и diff (= eq_full − equity) вырождался в чистый MTM → guard флэтил счёт на любом
+        профите > diff_halt_usd (cp.025: HALT при +54 при живых позициях).
+        """
+        return self.eq_bal if (self.start_ts is not None and self.eq_bal) else replay_eq + self.eq_offset
 
     def _run_mtm(self, trades) -> None:
         if not trades:
@@ -569,8 +578,12 @@ class LiveEngine:
                 want.pop(k, None)
                 actions.append(f"REJECT {k[0]} {k[1]}")
                 log and print(f"[mt5] REJECT {k[0]} {k[1]} — нет тикета {TTL/60:.0f} мин, снят из модели", flush=True)
+        # _reject хранит (strat,pair,short,eid): сравниваем проекцию, и только если ВСЕ
+        # кандидаты ключа отклонены (иначе новая сделка по той же паре/стороне умрёт навсегда) (cp.026)
         for k in list(want):
-            if k in self._reject:
+            _es = want_eids.get(k, [])
+            if _es and all(any((p, sh, e) == (k[0], k[1] == "SHORT", _e) for (_s, p, sh, e) in self._reject)
+                           for _e in _es):
                 want.pop(k, None)
         # дебаунс: желание должно продержаться 2 poll'а (rolling-окно дёргает сделки на границе
         # → без дебаунса ENTER/EXIT флапают каждые 30с и жгут спред)
@@ -595,6 +608,11 @@ class LiveEngine:
                 log and print(f"[mt5] EXIT {pair} {d} {qty - wl:.2f}", flush=True)
             if k in want and qty >= wl - EPS:
                 self._sent.pop(k, None)  # факт удовлетворил желание — снимаем флаг
+        # _sent по паре/стороне, которой больше нет ни в желании, ни у брокера: иначе
+        # следующая сделка с лотом ≤ прошлого молча пропускается → фантом → diff → HALT (cp.026)
+        for k in list(self._sent):
+            if k not in want and fact.get(k, (0.0,))[0] <= EPS:
+                self._sent.pop(k, None); self._sent_ts.pop(k, None)
         # 2) открыть желаемое, которого нет в факте (или недолот), с дедупом лага
         for k, lot in want.items():
             pair, d = k
@@ -604,7 +622,8 @@ class LiveEngine:
             eid = next((e for e in want_eids.get(k, []) if e not in fact_refs), want_eid.get(k, ""))
             have = fact.get(k, (0.0, None))[0]
             miss = _rnd(lot - have)
-            if miss > EPS and self._wc.get(k, 0) >= 2:
+            _db = int(os.environ.get("FOREX_ENTER_DEBOUNCE", "1"))  # 1 = как в bt (вход на закрытии бара), 2 = старый анти-флап
+            if miss > EPS and self._wc.get(k, 0) >= _db:
                 sent = self._sent.get(k, 0.0)
                 if sent >= miss - EPS:
                     continue  # уже отправлен, ждём исполнения моста

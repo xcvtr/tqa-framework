@@ -112,6 +112,16 @@ def main():
             _st = str(int(datetime.now(timezone.utc).timestamp()))
             open(_state, "w").write(_st)
         eng.start_ts = int(_st)
+        # анти-догон: исполняем только сигналы новее запуска процесса. Модель/MTM остаются
+        # от start_ts (рестарт не рвёт eq), но старые входы не открываем по текущей цене (cp.024).
+        # Пустой счёт у брокера = сохранять в модели нечего: любая «открытая» сделка в ней
+        # фантом (её нет у брокера) → diff растёт до diff_halt_usd и guard флэтит счёт.
+        # Поэтому старт модели = старт процесса, независимо от возраста start_ts.
+        if ex is not None and not ex.get_positions():
+            eng.start_ts = int(time.time())
+            open(_state, "w").write(str(eng.start_ts))
+            print(f"[cold-start] счёт пуст → модель с нуля ({eng.start_ts})", flush=True)
+        eng.exec_start_ts = eng.start_ts
     # якорь ДО посева: иначе первый _run_mtm в load_history посчитает eq без offset
     # (и стартовый sync покажет +40, а следующий poll — 0)
     if not os.environ.get("FOREX_FULL_REPLAY") and ex is not None:
@@ -121,6 +131,7 @@ def main():
         # баланс ДО посева: иначе seed-recompute отдаёт реплей-eq (фантом), и первый
         # sync/guard работают не от факта (cp.021)
         eng.eq_broker = ex.get_balance() or None
+        eng.eq_bal = eng.eq_broker
         print(f"[cold-start] start_ts={eng.start_ts} eq_offset={eng.eq_offset:+.2f} (eq = баланс брокера + PnL после старта)", flush=True)
     # посев: один раз загружаем историю от эпохи старта (каузальный старт движка)
     eng.load_history(load_bars, pairs, epoch)
@@ -144,7 +155,17 @@ def main():
             _guard(eng, ex, cfg, _halt)
             eng.sync(ex)
             eng.eq_broker = ex.get_account_balance() or None  # equity брокера = источник правды
+            eng.eq_bal = ex.get_balance() or eng.eq_bal
             print(f"[mt5] стартовый sync выполнен {eng.summary()}", flush=True)
+            # база diff фиксируется ЗАНОВО после sync: до него eq_full ещё реплейный,
+            # и diff0 уезжает (напр. −30.55) → guard срабатывает на +20 вместо +50 (cp.025)
+            try:
+                _hs = json.loads(open(_halt).read())
+                if not _hs.get("halted"):
+                    _hs["diff0"] = None
+                    open(_halt, "w").write(json.dumps(_hs))
+            except Exception:
+                pass
         except Exception as e:
             print(f"[mt5] стартовый sync fail: {e}", flush=True)
     while True:
@@ -188,7 +209,8 @@ def main():
             dropped = eng.recompute()
             if ex:
                 try:
-                    eng.eq_broker = ex.get_account_balance() or None  # equity брокера, не модельный реплей
+                    eng.eq_broker = ex.get_account_balance() or None  # equity брокера (для diff/guard)
+                    eng.eq_bal = ex.get_balance() or None             # баланс = якорь модели (без плавающего)
                 except Exception as e:
                     print(f"[recon] broker equity fail: {e}", flush=True)
             print(f"[poll] +{n_bars} бар (drop={dropped}) bars_total={sum(map(len, eng.bars.values()))} {eng.summary()}", flush=True)
@@ -197,6 +219,7 @@ def main():
         if ex:
             try:
                 eng.eq_broker = ex.get_account_balance() or eng.eq_broker
+                eng.eq_bal = ex.get_balance() or eng.eq_bal
             except Exception as e:
                 print(f"[recon] broker equity fail: {e}", flush=True)
             try:

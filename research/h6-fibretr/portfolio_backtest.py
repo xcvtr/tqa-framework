@@ -45,6 +45,21 @@ SPREAD=float(os.environ.get('SPREAD','0'))   # множитель спреда �
 def _spr(pair):
     from tqa_f.data.forex_specs import SPECS
     return SPECS[pair][3]*SPECS[pair][1]
+SWAP=int(os.environ.get('SWAP','0'))   # 1=начислять свопы за ночи (ролловер 21:00 UTC, среда x3)
+def _swap_rel(pair, short, en, t0, t1):
+    """Своп в долях цены входа: pts*point/en за ночь, среда x3. t0..t1 — epoch сек."""
+    if not SWAP or t1 <= t0: return 0.0
+    from tqa_f.data.forex_specs import SPECS
+    sp_ = SPECS[pair]; sw = sp_[6] if short else sp_[5]
+    if sw == 0: return 0.0
+    d = datetime.datetime.utcfromtimestamp(t0)
+    nxt = datetime.datetime(d.year, d.month, d.day, 21, 0, 0)
+    if nxt.timestamp() <= t0: nxt += datetime.timedelta(days=1)
+    n = 0.0
+    while nxt.timestamp() <= t1:
+        n += 3.0 if nxt.weekday() == 2 else 1.0
+        nxt += datetime.timedelta(days=1)
+    return sw * sp_[1] / en * n
 DSP=float(os.environ.get('DAILY_STOP','0') or 0)  # дневной стоп-кран: доля от eq на открытие дня (0=выкл)
 UTIL=float(os.environ.get('UTIL','1.0'))  # кэп утилизации ГО: mu <= UTIL*emod (1.0=как есть)
 MAXLEV=float(os.environ.get('MAXLEV','0'))  # кэп фактического плеча: сумма номиналов <= MAXLEV*eq (0=выкл)
@@ -52,6 +67,7 @@ MAXLEV=float(os.environ.get('MAXLEV','0'))  # кэп фактического п
 PYR_ADD=float(os.environ.get('PYR_ADD','0'))   # доля базового номинала на ступень (0=выкл)
 PYR_MAX=int(os.environ.get('PYR_MAX','0'))     # число ступеней
 PYR_STEP=float(os.environ.get('PYR_STEP','0.5'))  # шаг в единицах стоп-дистанции sd
+PYR_SL=os.environ.get('PYR_SL','parent')  # 'parent'=стоп родителя (было), 'be'=стоп в точке входа родителя
 # --- тормоз компаунда: масштаб риска падает линейно с DD от пика ---
 DDPROT=float(os.environ.get('DDPROT','0'))     # DD (доля от пика), с которого риск режется
 DDMAX=float(os.environ.get('DDMAX','0'))       # DD, где множитель = DDFLOOR (0 => 2*DDPROT)
@@ -65,6 +81,7 @@ XHOLD=int(os.environ.get('XHOLD','0'))    # эксперимент: выход �
 if os.environ.get('STOPX')=='1': STOPMODE='x'   # backward-compat (STOPX=0 не должен включать стресс)
 
 # ---------- грид сделки: (pair, i0ts, i1ts, entry, stop, exit_pr, short_bool) ----------
+FROM_=os.environ.get('PRES_FROM') or f'{YEAR}-01-01'   # срез внутри года (режим рынка); конец — как было
 os.environ['PRES_YEAR']=str(YEAR)
 def grid_trades_unified():
     importlib.reload(SW)
@@ -81,7 +98,7 @@ def grid_trades_unified():
 def fibo_trades_unified():
     out=[]
     for p in TICKERS:
-        try: bars=FB.load_ticker_bars(p, f'{YEAR}-01-01', f'{YEAR}-12-31')
+        try: bars=FB.load_ticker_bars(p, FROM_, f'{YEAR}-12-31')
         except Exception: continue
         b15=FB.resample(bars)
         for (pair,et,xt,en,st,hh,ll,side) in FB.make_events(p,b15):
@@ -133,7 +150,12 @@ def prepare():
                 if h.size==0: continue
                 j=i0+1+int(h[0])
                 if j>=i1: continue
-                adds.append(('fibo',pr,j,i1,float(lvl),stp,0.0,sh,-PYR_ADD))   # ps<0 = доливка
+                if PYR_SL=='be':
+                    # доливка без риска: стоп в точке входа родителя -> худший исход 0;
+                    # риск масштабируем на (k*STEP), чтобы номинал остался ~PYR_ADD от базового
+                    adds.append(('fibo',pr,j,i1,float(lvl),en,0.0,sh,-PYR_ADD*k*PYR_STEP))
+                else:
+                    adds.append(('fibo',pr,j,i1,float(lvl),stp,0.0,sh,-PYR_ADD))   # ps<0 = доливка
         tr+=adds
     # приоритет на одном баре: фибо раньше грид (или наоборот по PRIO)
     first = 'fibo' if PRIO=='fibo' else 'grid'
@@ -179,12 +201,14 @@ def sim(P,RF,RG,symcap=0.0):
             strat,pair,i1,en,st,ex,short,nom,ps=o[:9]
             if i>=i1:
                 pxo=ex if ex>0 else pxg[pair][i]   # ex>0: фиксированный выход (грид); иначе рыночный (фибо)
-                pnl=nom*close_pnl(short,en,slip_px(short,pxo)); eq+=pnl; spnl[strat]+=pnl
+                pnl=nom*close_pnl(short,en,slip_px(short,pxo))
+                if SWAP: pnl += nom*_swap_rel(pair,short,en,o[11],int(grid[i]))
+                eq+=pnl; spnl[strat]+=pnl
                 if os.environ.get('DBG3') and not np.isfinite(pnl):
                     print('DBG3 close-nan',strat,pair,i1,'i',i,'en',en,'st',st,'ex',ex,'short',short,'nom',nom,'pxo',pxo,'eq',eq)
                     sys.exit(0)
                 wins+=pnl>0; lost+=pnl<0; mu-=nom/LEV; pexp[pair]-=nom; exi+=1
-                if _td is not None: _td.append((strat,pair,int(grid[i]),float(en),float(st),float(pxo),int(short),float(nom),float(pnl),'exit'))
+                if _td is not None: _td.append((strat,pair,int(grid[i]),float(en),float(st),float(pxo),int(short),float(nom),float(pnl),'exit',ps))
                 if strat=='fibo': fopen[(pair,i1)]=fopen.get((pair,i1),0)-1
             else:
                 keep.append(o)
@@ -206,9 +230,11 @@ def sim(P,RF,RG,symcap=0.0):
                 if os.environ.get('XDUMP'):
                     _xd.append((strat,pair,int(grid[i]),float(st),float(pxo),float(pxg[pair][i]),int(short),float(nom),STOPMODE or 'close'))
                 fillpx = pxo if STOPMODE=='x' else st
-                pnl=nom*close_pnl(short,en,slip_px(short,fillpx)); eq+=pnl; spnl[strat]+=pnl
+                pnl=nom*close_pnl(short,en,slip_px(short,fillpx))
+                if SWAP: pnl += nom*_swap_rel(pair,short,en,o[11],int(grid[i]))
+                eq+=pnl; spnl[strat]+=pnl
                 wins+=pnl>0; lost+=pnl<0; mu-=nom/LEV; pexp[pair]-=nom; stophits+=1
-                if _td is not None: _td.append((strat,pair,int(grid[i]),float(en),float(st),float(fillpx),int(short),float(nom),float(pnl),'stop'))
+                if _td is not None: _td.append((strat,pair,int(grid[i]),float(en),float(st),float(fillpx),int(short),float(nom),float(pnl),'stop',ps))
                 if strat=='fibo': fopen[(pair,i1)]=fopen.get((pair,i1),0)-1
             else:
                 # трейлинг: стоп едет за благоприятным экстремумом ТОЛЬКО вперёд (ratchet),
@@ -274,8 +300,8 @@ def sim(P,RF,RG,symcap=0.0):
                 if nom>room: nom=room; scal+=1
             if mu+nom/LEV>emod*UTIL: skip+=1; continue
             mu+=nom/LEV; pexp[pair]=pexp.get(pair,0.0)+nom; e_=slip_en(short,en,pair)
-            op.append([strat,pair,i1,e_,st,ex,short,nom,ps,abs(st-en),0.0])  # 9=sdpx (от входа без слиппеджа, как live),10=best
-            if _td is not None: _td.append((strat,pair,int(grid[i]),float(e_),float(st),0.0,int(short),float(nom),0.0,'open'))
+            op.append([strat,pair,i1,e_,st,ex,short,nom,ps,abs(st-en),0.0,int(grid[i])])  # 9=sdpx,10=best,11=ts входа (своп)
+            if _td is not None: _td.append((strat,pair,int(grid[i]),float(e_),float(st),0.0,int(short),float(nom),0.0,'open',ps))
             fil+=1
             if strat=='fibo':
                 fopen[(pair,i1)]=fopen.get((pair,i1),0)+1
@@ -324,8 +350,8 @@ def sim(P,RF,RG,symcap=0.0):
     print(f'PORTFOLIO fibo={RF} grid={RG} PRIO={PRIO} YEAR={YEAR}: filled={fil} gate_skip={skip} '
           f'stops={stophits} exits={exi} WR={wr:.1f}% ret={ret:+.1f}% MaxDD={dd*100:.2f}% DDhl={ddhl*100:.2f}% max_util={max_util*100:.0f}%'+(f' maxlev={MAXLEV:.0f}' if MAXLEV>0 else '')+(f' symcap={symcap} scal={scal}' if symcap>0 else '')+(f' dstop={DSP:.3f} halts={halts}' if DSP>0 else '')+(f' pyr[n={fpyr} add={PYR_ADD} max={PYR_MAX} step={PYR_STEP}]' if PYR_MAX>0 else '')+(f' trail[k={TRAILK} act={TRAILACT}]' if TRAILK>0 else '')+(f' ddprot[{DDPROT:.2f}->{DDMAX or 2*DDPROT:.2f} bars={brakes} min={brake_min:.2f}]' if DDPROT>0 else ''))
     if _td is not None:
-        pd.DataFrame(_td, columns=['strat','pair','ts','en','st','pxo','short','nom','pnl','why']).to_csv(os.environ['TDUMP'], index=False)
-        _df=pd.DataFrame(_td, columns=['strat','pair','ts','en','st','pxo','short','nom','pnl','why'])
+        pd.DataFrame(_td, columns=['strat','pair','ts','en','st','pxo','short','nom','pnl','why','ps']).to_csv(os.environ['TDUMP'], index=False)
+        _df=pd.DataFrame(_td, columns=['strat','pair','ts','en','st','pxo','short','nom','pnl','why','ps'])
         _f=_df[_df.strat=='fibo']
         _st=_f[_f.why=='stop']
         print(f'TDUMP fibo n={len(_f)} stops={len(_st)} stop_pnl_mean=${_st.pnl.mean():.1f} '

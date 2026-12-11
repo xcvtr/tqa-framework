@@ -1,3 +1,14 @@
+## [026] 2026-12-11
+
+### Fixed
+- Кэп плеча: `room = MAXLEV*(eq_broker or eq) − mu*LEV` (было от реплейного `eq` при `emod` от баланса брокера).
+- TZ-мина в дедупе баров: `int(b["ts"].timestamp())` → `_ts_of` (naive=UTC; `.timestamp()` брал TZ хоста).
+- `_eq_anchor`: `0.0` баланса больше не считается «нет данных» (`is not None`).
+
+### Changed
+- В git добавлено рабочее состояние research-движка (SWAP/PYR/UTIL/MAXLEV) — на нём снят паритет.
+- Checkpoint: checkpoints/026-code-audit-cap-tz-parity.md
+
 ## [025] 2026-12-11
 
 Убран корень ложного HALT: `_eq_anchor` привязывал эквити модели к **equity** брокера, а `_run_mtm`

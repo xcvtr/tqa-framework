@@ -38,7 +38,7 @@ def _eb(n,d):  # env bool
 
 CACHE=BASE+'research/h6-fibretr/ampl_boost/_m1cache'
 LEV=40.0; START=100000.0
-X=70; ENTRY='both'; L=5; RAT=4.0; ATR_N=14
+X=int(os.environ.get('FB_X',70)); ENTRY=os.environ.get('FB_ENTRY','both'); L=int(os.environ.get('FB_L',5)); RAT=float(os.environ.get('FB_RAT',4.0)); ATR_N=14
 import sys as _s
 _self_run = os.path.basename(_s.argv[0] or '').startswith('fibretr_mtm_amp')
 if _self_run and len(_s.argv)>2:  # argv: risk X rat L entry atr_n year
@@ -68,6 +68,9 @@ def resample(bars):
                       'c':df['c'].resample(TF).last().dropna()}).dropna()
     return [{'ts':ts,'opn':float(o),'hi':float(h),'lo':float(l),'prc':float(c)}
             for ts,o,h,l,c in zip(out.index,out['o'],out['h'],out['l'],out['c'])]
+
+DIAG={'both':0,'bo_first':0,'lim_first':0,'only_lim':0,'only_bo':0,'bo_worse_pips':0.0,'bo_n':0}
+
 
 def make_events(pair, bars15):
     """ts_entry M1, ts_exit конец сессии, entry_px, стоп_px, side."""
@@ -101,12 +104,26 @@ def make_events(pair, bars15):
         else:         # SHORT: ретест сверху (running max), пробой вниз
             lim_pos=int(np.searchsorted(rmax,lvl,side='left')); lim_ok=lim_pos<wlen and rmax[lim_pos]>=lvl
             bo_pos=int(np.searchsorted(-rmin,-ll,side='right')); bo_ok=bo_pos<wlen and rmin[bo_pos]<ll
-        pos=-1; filled=False
-        if ENTRY=='limit' and lim_ok: filled=True; pos=lim_pos; epx=lvl
+        pos=-1; filled=False; epx=None
+        if ENTRY=='both' and lim_ok and bo_ok:
+            # КАУЗАЛЬНО: что случилось РАНЬШЕ — лимитка или пробой (ничья -> лимитка).
+            # «лимитка в приоритете, если коснётся когда-нибудь в сессии» = заглядывание
+            # вперёд: live решает на баре, и пробой, взятый до касания лимитки, в
+            # бэктесте не должен исчезать (иначе live!=bt на каждом breakout-входе).
+            DIAG['both']+=1
+            if lim_pos <= bo_pos:
+                DIAG['lim_first']+=1; filled=True; pos=lim_pos; epx=lvl
+            else:
+                # вход пробоем ДО касания лимитки: цена хуже (или равна) лимитной
+                bp=hh if ddir==1 else ll
+                DIAG['bo_first']+=1; DIAG['bo_n']+=1
+                DIAG['bo_worse_pips']+=(bp-lvl)*ddir
+                filled=True; pos=bo_pos; epx=bp
+        elif ENTRY=='limit' and lim_ok: filled=True; pos=lim_pos; epx=lvl
         elif ENTRY=='breakout' and bo_ok: filled=True; pos=bo_pos; epx=hh if ddir==1 else ll
         elif ENTRY=='both':
-            if lim_ok: filled=True; pos=lim_pos; epx=lvl
-            elif bo_ok: filled=True; pos=bo_pos; epx=hh if ddir==1 else ll
+            if lim_ok: DIAG['only_lim']+=1; filled=True; pos=lim_pos; epx=lvl
+            elif bo_ok: DIAG['only_bo']+=1; filled=True; pos=bo_pos; epx=hh if ddir==1 else ll
         if not filled: continue
         ts_entry=tss[t+1+pos]
         ts_exit=end_ep
@@ -131,6 +148,7 @@ def run_year(y, RISKS):
         trades.extend(make_events(p,b15))
     if not trades:
         print('no trades'); return
+    print('DIAG', {k:(round(v,6) if isinstance(v,float) else v) for k,v in DIAG.items()}, flush=True)
     df=pd.DataFrame(trades,columns=['pair','ts_entry','ts_exit','entry','stop','hh','ll','side'])
     df=df.sort_values('ts_entry').reset_index(drop=True)
     pairs=sorted(df['pair'].unique())

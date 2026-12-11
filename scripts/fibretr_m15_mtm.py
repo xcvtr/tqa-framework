@@ -46,10 +46,15 @@ def make_events(pair, bars15):
         end_dt=e['sess_end_ts'].replace(tzinfo=datetime.timezone.utc)
         end_ep=int(end_dt.timestamp())
         if end_ep<=tss[t]: continue
-        w=slice(t+1,end_ep  )  # placeholder, ниже по индексам
         rng=hh-ll; f=X/100.0
         lvl=hh-f*rng if ddir==1 else ll+f*rng
-        rmin=np.minimum.accumulate(lo[t+1:]); rmax=np.maximum.accumulate(hi[t+1:])
+        # окно поиска филла — ТОЛЬКО до конца сессии. accumulate(lo[t+1:]) шёл до
+        # конца загруженной истории: вход находился через дни после ts_exit
+        # (i0>i1 -> сделка открывается «в прошлом»), и набор сделок зависел от
+        # глубины истории -> live != bt.
+        end_pos=int(np.searchsorted(tss,end_ep,side='left'))-1
+        if end_pos<=t: continue
+        rmin=np.minimum.accumulate(lo[t+1:end_pos+1]); rmax=np.maximum.accumulate(hi[t+1:end_pos+1])
         wlen=len(rmin)
         if ddir==1:
             lim_pos=int(np.searchsorted(-rmin,-lvl,side='left')); lim_ok=lim_pos<wlen and rmin[lim_pos]<=lvl

@@ -10,6 +10,7 @@ from strategies.fibretr.detect import detect, session_end, _to_dt, DEFAULT_PARAM
 from strategies.trend_sma.data_provider import load_ticker_bars
 
 YEAR = int(os.environ.get('PRES_YEAR','2026'))
+FROM_ = os.environ.get('PRES_FROM') or f'{YEAR}-01-01'
 
 def ts_i(b):
     return int(_to_dt(b['ts']).replace(tzinfo=timezone.utc).timestamp())
@@ -28,7 +29,8 @@ class Cache:
         bars_raw = load_ticker_bars(p, f'{YEAR}-01-01', f'{YEAR+1}-01-01')
         self.bars = [{'ts':b['ts'] if isinstance(b['ts'],datetime) else _to_dt(b['ts']),
                       'opn':float(b['opn']),'hi':float(b['hi']),'lo':float(b['lo']),'prc':float(b['prc'])}
-                     for b in bars_raw if _to_dt(b['ts']).year==YEAR]
+                     for b in bars_raw if _to_dt(b['ts']).year==YEAR
+                     and _to_dt(b['ts'])>=datetime.fromisoformat(FROM_)]
         if not self.bars: raise ValueError('no data')
         self.p=p
         n=len(self.bars)

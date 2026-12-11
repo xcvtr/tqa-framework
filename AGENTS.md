@@ -96,13 +96,13 @@ PYTHONPATH=.:strategies/fibretr:research/h6-fibretr \
 - ✅ `main.py` — poll-цикл: одна пересборка за poll для всех новых баров.
 - ✅ `detect.py` (фибо, каузальный: ATR14 + импульс L≤5, окна входа/выхода 480 бар) и `grid_detect.py` (каузальный ~18 бар + окна 480 бар).
 - ✅ `test_parity_eq.py` — паритет-тест, EXIT=0.
-- ✅ Live демо запущен: 13 пар, `FOREX_EXEC=1 FOREX_ROLL_DAYS=30`, START=$2400, REINV=1.0/CAP=20, CPU 4-14%, мост `mt5_bridge.py --loop` жив, счёт чист.
+- ✅ Live демо запущен: 13 пар, `FOREX_EXEC=1 FOREX_ROLL_DAYS=30`, START=$2400, REINV=1.0/CAP=20, `MAXLEV=15`, CPU 4-14%, мост `mt5_bridge.py --loop` жив, счёт чист.
 - ✅ `strategies/trend_sma/` — старый порт TQA-MOEX (detect/position_manager/broker/engine); остаётся, но НЕ активный деплой.
 - ✅ `strategies/ir/` — IR (impulse_retrace) стратегия.
 - ⏳ Реальный MT5-коннектор исполняет через Wine-мост (`fx_top.mt5_signals`); прямой `ExchangeMT5.open_position` — мост через reconcile-слой (`Signal` + `quantity`).
 - ✅ **eq=брокер, janitor, drift (чекп.012, коммит 7df650b)**: `equity()` = equity из `fx_top.mt5_account`; модельный — `eq_model`; в `[poll]` печатается `eq_broker=… diff=…`; ENTER без тикета >30 мин → `REJECT` (`_reject`, вне MTM); филы логируются `[drift]`. 2026 REF: filled 1662, +1410.0%, MDD −17.95%.
-- ✅ **Деплой live (чекп.020)**: PG fibretr/live — `risk 0.0125`, `trail_k=0.25 trail_act=0.4`, `dd_prot=0.12/0.20/0.3`, `daily_stop=0`, `diff_halt=50`; сервис перезапущен, ключи читаются.
-- ✅ **Трейлинг SL (чекп.019)**: `TRAILACT=0.4 TRAILK=0.25` внутри сессии. SPREAD=1: 5/5 лет DD ≤15.9% (+1603…+4217%), на ×2 все 5 лет в плюсе (2025 −24.9). Live-движок читает `trail_k/trail_act` из cfg, но в PG ключей нет → работает `trail_k=0`; в PG `risk_fibo=0.003` против 0.010 в прогонах.
+- ✅ **Деплой live (чекп.020, актуализировано в cp.026)**: PG fibretr/live — `risk_fibo=0.04`, `risk_grid=0` (грид выкл), `trail_k=0.25 trail_act=0.3`, `LEV=40`, `MAXLEV=15`, `dd_prot=0.12 / dd_max=0.2 / dd_floor=0.3`, `CAP=20`, `REINV=1.0`, `diff_halt_usd=50`, `daily_stop=0`. Это и есть канон cp.024 (фибо-only, грид off, риск 0.04).
+- ✅ **Трейлинг SL (чекп.019)**: `TRAILACT=0.4 TRAILK=0.25` внутри сессии. SPREAD=1: 5/5 лет DD ≤15.9% (+1603…+4217%), на ×2 все 5 лет в плюсе (2025 −24.9). В PG ключи ЕСТЬ: `trail_k=0.25 / trail_act=0.3` — трейл реально работает в live (проверено cp.026).
 - ✅ **1:1 по входам (чекп.010)**: `sync` ключ `(пара,сторона,id входа)`, id=md5(strat|pair|side|entry_price)[:12] → comment `TQA-<id>`; EXIT по тикету с частичным объёмом; eq = баланс брокера + PnL после старта (`eq_offset`). ⚠️ Бары в CH отстают ~20 мин (лоадер `*/20`) → цена входа live ≠ bt.
 - 🚨 **Честные цифры (чекп.024, 2026-12-09)**: после снятия look-ahead входа канон = **limit-only**
   (`FB_ENTRY=limit`), M15. Весь эдж — в трейле: без него вход убыточен (−85%), с ним 350–570%/год при DD 4–9%.

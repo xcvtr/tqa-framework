@@ -539,6 +539,7 @@ class LiveEngine:
         # ключ = (пара, сторона), БЕЗ eid: eid считается от цены входа, а окно детектора
         # сдвигается каждый poll → eid дрейфует и позиция «теряется» (бесконечные ENTER, cp.014)
         fact = {}  # (pair, dir) -> (lot, ticket, entry_price, ours)
+        fact_pos = {}  # (pair, dir) -> [(qty, ticket, px)] — для частичных закрытий по тикетам
         fact_refs = set()
         for p in ex.get_positions():
             k = (p.symbol.lower(), p.direction)
@@ -549,6 +550,8 @@ class LiveEngine:
             # (ручные/другой стратегии) не закрываем ни при каких условиях.
             fact[k] = (_rnd(lot + p.quantity), tk or p.ticket,
                        _px or float(p.entry_price or 0.0), _own or bool(p.id))
+            fact_pos.setdefault(k, []).append((_rnd(p.quantity), p.ticket,
+                                               float(p.entry_price or 0.0)))
         want, want_eid = {}, {}  # (pair, dir) -> lot / eid первого входа
         want_eids = {}           # (pair, dir) -> [eid всех входов] (для выбора неоткрытого)
         for strat, pair, short, nom, en, te in self.desired:
@@ -603,11 +606,26 @@ class LiveEngine:
             pair, d = k
             wl = want.get(k, 0.0)
             if qty - wl > EPS and ours and (wl > EPS or self._ac.get(k, 0) >= 2):
-                ex.close_position(type("P", (object,), dict(
-                    symbol=pair, direction=d, entry_price=0.0,
-                    quantity=_rnd(qty - wl), ticket=ticket, id=""))())
-                actions.append(f"EXIT {pair} {d} {qty - wl:.2f}")
-                log and print(f"[mt5] EXIT {pair} {d} {qty - wl:.2f}", flush=True)
+                # лишний объём может быть размазан по нескольким тикетам: закрываем по очереди,
+                # пока не наберём дельту. Объём больше одного тикета брокер отвергнет (cp.026).
+                delta, done = _rnd(qty - wl), 0.0
+                for pq, ptk, _ppx in fact_pos.get(k, []):
+                    if delta - done <= EPS:
+                        break
+                    part = _rnd(min(pq, delta - done))
+                    try:
+                        ex.close_position(type("P", (object,), dict(
+                            symbol=pair, direction=d, entry_price=0.0,
+                            quantity=part, ticket=ptk, id=""))())
+                    except Exception as e:  # один битый тикет не должен ронять весь sync
+                        print(f"[mt5] EXIT ERR {pair} {d} {part:.2f} ticket={ptk}: {e}", flush=True)
+                        continue
+                    done = _rnd(done + part)
+                if done > EPS:
+                    actions.append(f"EXIT {pair} {d} {done:.2f}")
+                    log and print(f"[mt5] EXIT {pair} {d} {done:.2f}", flush=True)
+                else:
+                    print(f"[mt5] EXIT не исполнен {pair} {d} (нет тикетов/отказ)", flush=True)
             if k in want and qty >= wl - EPS:
                 self._sent.pop(k, None)  # факт удовлетворил желание — снимаем флаг
         # _sent по паре/стороне, которой больше нет ни в желании, ни у брокера: иначе

@@ -13,3 +13,9 @@ research/grid-pullback/per_ticker_results.csv
 research/h6-fibretr/sweep_causal*
 
 strategies/fibretr/.live_positions.json
+# Сгенерированные результаты/сделочные дампы — не в git (раздувают историю, cp.026)
+results/*.csv
+results/*.json
+research/h6-fibretr/ptrades3/
+research/h6-fibretr/ampl_combos/
+research/h6-fibretr/analysis/

@@ -28,7 +28,6 @@ if os.environ.get('FOREX_PG_HOST'):
 os.environ.setdefault('PRES_PAIRS', _pairs)
 import fibretr_mtm_amp as FB
 from run_fibretr_live import LiveEngine, load_cfg
-import portfolio_backtest as PB
 
 Y = os.environ.get('PRES_YEAR', '2026')
 _pg = ({"host": os.environ['FOREX_PG_HOST'], "port": os.environ.get('FOREX_PG_PORT', '5432'),
@@ -37,7 +36,15 @@ _pg = ({"host": os.environ['FOREX_PG_HOST'], "port": os.environ.get('FOREX_PG_PO
 cfg = load_cfg(pg=_pg)
 cfg['START'] = FB.START; cfg['LEV'] = FB.LEV
 cfg['MAXLEV'] = float(os.environ.get('MAXLEV', '0'))
-cfg['trail_k'] = float(os.environ.get('TRAILK', '0')); cfg['trail_act'] = float(os.environ.get('TRAILACT', '1.0'))  # env, иначе DEFAULT_CFG (не тянуть прод-значение)
+# 🚨 env для REF выставляем ДО импорта PB: TRAILK/DDPROT/... читаются на импорте модуля.
+# Без этого REF гоняет «голый» конфиг (trail=0, dd_prot=0) → паритет с live недостижим (cp.026).
+for _k, _v in (('TRAILK', cfg.get('trail_k')), ('TRAILACT', cfg.get('trail_act')),
+               ('DDPROT', cfg.get('dd_prot')), ('DDMAX', cfg.get('dd_max')),
+               ('DDFLOOR', cfg.get('dd_floor')), ('DAILY_STOP', cfg.get('daily_stop_pct'))):
+    if _v is not None:
+        os.environ.setdefault(_k, str(_v))
+import portfolio_backtest as PB
+cfg['trail_k'] = float(os.environ['TRAILK']); cfg['trail_act'] = float(os.environ['TRAILACT'])
 PAIRS = cfg['pairs'].split(',')
 
 eng = LiveEngine(cfg)

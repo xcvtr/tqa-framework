@@ -134,6 +134,11 @@ class LiveEngine:
         self.CAP = float(cfg.get("CAP", 0.0)); self.SLIP = float(cfg.get("SLIP", 0.0))
         self.LEV = float(cfg.get("LEV", 25.0)); self.RF = float(cfg.get("risk_fibo", 0.003))
         self.MAXLEV = float(cfg.get("MAXLEV", 0.0) or 0.0)  # кэп Σном ≤ MAXLEV·emod (0=выкл)
+        # тормоз компаунда по MTM (как эталон portfolio_backtest): dd_prot → dd_max → dd_floor
+        self.DDPROT = float(cfg.get("dd_prot", 0.0) or 0.0)
+        self.DDMAX = float(cfg.get("dd_max", 0.0) or 0.0)
+        self.DDFLOOR = float(cfg.get("dd_floor", 0.0) or 0.0)
+        self.dd_mult = 1.0; self._peak_eq = 0.0
         self.eq_bal: float | None = None   # баланс брокера (без плавающего) — якорь модели
         self.RG = float(cfg.get("risk_grid", 0.0015)); self.PRIO = cfg.get("PRIO", "fibo")
         self.pairs = [p.strip() for p in str(cfg["pairs"]).split(",") if p.strip()]
@@ -421,6 +426,18 @@ class LiveEngine:
                         print('ENGTRD ts=%d i=%d st=%.6f best=%.6f hi=%.6f lo=%.6f o3=%.8f o4=%.6f o8=%.8f nop=%d' % (grid[i], i, st, o[9], pxh[pair][i], pxl[pair][i], o[3], o[4], o[8], len(op)))
                     newkeep.append(o)
             op = newkeep
+            # тормоз компаунда по MTM (1:1 с эталоном): DD от пика eq → множитель риска 1..dd_floor.
+            # Без этого live игнорировал dd_prot из PG (dd_mult никто не выставлял) — cp.027.
+            self.dd_mult = 1.0
+            if self.DDPROT > 0:
+                _m = eq + sum(o[7] * close_pnl(o[6], (o[10] if len(o) > 10 and o[10] > 0 else o[3]), pxg[o[1]][i])
+                              for o in op)
+                self._peak_eq = max(self._peak_eq, _m)
+                ddn = 1.0 - _m / self._peak_eq if self._peak_eq > 0 else 0.0
+                if ddn > self.DDPROT:
+                    _dm = self.DDMAX if self.DDMAX > self.DDPROT else 2 * self.DDPROT
+                    self.dd_mult = max(self.DDFLOOR, 1.0 - (ddn - self.DDPROT) / (_dm - self.DDPROT))
+                    self.cnt["brakes"] = self.cnt.get("brakes", 0) + 1
             for t in obi.get(i, []):
                 # t=(strat,pair,i0,i1,en,st,ex,short) — как эталон
                 strat, pair, i1, en, st, ex, short = t[0], t[1], t[3], t[4], t[5], t[6], t[7]

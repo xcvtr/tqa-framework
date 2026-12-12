@@ -17,6 +17,11 @@ from datetime import datetime, timezone
 
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)))))
 
+# 🚨 канон cp.024: вход только по лимитке (both = look-ahead). Дефолт ставим ДО импорта
+# движка: FB_ENTRY — константа модуля fibretr_mtm_amp, читается на импорте.
+os.environ.setdefault("FB_ENTRY", "limit")
+os.environ.setdefault("FB_TF", "15min")
+
 from strategies.fibretr.run_fibretr_live import LiveEngine, load_cfg, _ts_of  # noqa: E402
 
 

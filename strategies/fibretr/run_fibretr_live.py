@@ -29,6 +29,8 @@ DEFAULT_CFG = {
     "pairs": "eurusd,gbpusd,usdjpy,usdchf,usdcad,audusd,audjpy,chfjpy,eurjpy,gbpjpy,xauusd",
     "START": 2400.0, "REINV": 1.0, "CAP": 20.0, "SLIP": 0.0001, "LEV": 25.0,
     "risk_fibo": 0.003, "risk_grid": 0.0015, "PRIO": "fibo", "MAXLEV": 15.0,
+    # канон research cp.024 (издержки/выход) — читается из PG, ключи обязаны быть здесь
+    "SPREAD": 0.0, "SWAP": 0, "MINSD": 0.0, "XHOLD": 0,
     # стоп-кран (main._guard): 0 = выключен
     "daily_stop_pct": 0.0, "diff_halt_usd": 0.0,
     # тормоз DD от пика eq (компаунд): dd_prot — порог, dd_max — где риск=dd_floor, dd_floor=0 -> входы стоп
@@ -132,6 +134,12 @@ class LiveEngine:
         self.START = float(cfg["START"]); self.REINV = float(cfg.get("REINV", 1.0))
         self.eq_offset = 0.0  # баланс брокера − START: честный eq на cold start
         self.CAP = float(cfg.get("CAP", 0.0)); self.SLIP = float(cfg.get("SLIP", 0.0))
+        # канон research (cp.024): спред на входе, свопы за ночи, отсев мелочи, выход через N минут
+        # env приоритетнее PG (паритет-харнесс гоняет эталон через env, PG — прод-значения)
+        self.SPREAD = float(os.environ.get("SPREAD", cfg.get("SPREAD", 0)) or 0)
+        self.SWAP = int(os.environ.get("SWAP", cfg.get("SWAP", 0)) or 0)
+        self.MINSD = float(os.environ.get("MINSD", cfg.get("MINSD", 0)) or 0)
+        self.XHOLD = int(os.environ.get("XHOLD", cfg.get("XHOLD", 0)) or 0)
         self.LEV = float(cfg.get("LEV", 25.0)); self.RF = float(cfg.get("risk_fibo", 0.003))
         self.MAXLEV = float(cfg.get("MAXLEV", 0.0) or 0.0)  # кэп Σном ≤ MAXLEV·emod (0=выкл)
         # тормоз компаунда по MTM (как эталон portfolio_backtest): dd_prot → dd_max → dd_floor
@@ -351,6 +359,8 @@ class LiveEngine:
         tr = []
         for _, r in _df.iterrows():
             i0 = int(np.searchsorted(grid, r['ts_entry'])); i1 = int(np.searchsorted(grid, r['ts_exit']))
+            if self.XHOLD > 0:      # канон cp.024: выход не по сессии, а через N минут
+                i1 = min(i0 + self.XHOLD, len(grid) - 1)
             tr.append((r['strat'], r['pair'], i0, i1, r['entry'], r['stop'], r['exit_pr'], r['short']))
         first = "fibo" if self.PRIO == "fibo" else "grid"
         tr.sort(key=lambda x: (x[2], 0 if x[0] == first else 1))
@@ -370,8 +380,33 @@ class LiveEngine:
             return ((pxo - en) / en) if not short else ((en - pxo) / en)
         def slip_px(short, pxo):
             return pxo * (1 - self.SLIP) if short else pxo * (1 + self.SLIP)
-        def slip_en(short, e):
-            return e * (1 - self.SLIP) if short else e * (1 + self.SLIP)
+        def _spr(pair):
+            from tqa_f.data.forex_specs import SPECS
+            return SPECS[pair][3] * SPECS[pair][1]
+        def slip_en(short, e, pair=None):
+            e = e * (1 - self.SLIP) if short else e * (1 + self.SLIP)
+            if self.SPREAD > 0 and pair:      # спред из SPECS, один раз на круг (вход хуже)
+                _s = _spr(pair) * self.SPREAD
+                e = e - _s if short else e + _s
+            return e
+        def _swap_rel(pair, short, en, t0, t1):
+            """Своп в долях цены входа: pts*point/en за ночь, среда x3 (как эталон)."""
+            if not self.SWAP or t1 <= t0:
+                return 0.0
+            import datetime as _dt
+            from tqa_f.data.forex_specs import SPECS
+            sp_ = SPECS[pair]; sw = sp_[6] if short else sp_[5]
+            if sw == 0:
+                return 0.0
+            d = _dt.datetime.utcfromtimestamp(t0)
+            nxt = _dt.datetime(d.year, d.month, d.day, 21, 0, 0)
+            if nxt.timestamp() <= t0:
+                nxt += _dt.timedelta(days=1)
+            n = 0.0
+            while nxt.timestamp() <= t1:
+                n += 3.0 if nxt.weekday() == 2 else 1.0
+                nxt += _dt.timedelta(days=1)
+            return n * sw * sp_[1] / max(en, 1e-9)
         for i in range(len(grid)):
             # сайзинг — от ФАКТА брокера (balance), не от реплея: реплей пропускает/дорисовывает
             # сделки и завышает PnL на спреде/задержке (cp.014: +22 при факте −7).
@@ -386,10 +421,13 @@ class LiveEngine:
                 if i >= i1:
                     pxo = ex if ex > 0 else pxg[pair][i]
                     pnl = nom * close_pnl(short, enp, slip_px(short, pxo))
+                    if self.SWAP:
+                        pnl += nom * _swap_rel(pair, short, enp, int(o[12] if len(o) > 12 else grid[o[11]]), int(grid[i]))
                     eq += pnl; self.spnl[strat] += pnl
                     if hasattr(self, "_exits"):
                         self._exits.append((strat, pair, _eid(strat, pair, short, en, o[11]),
-                                            round(pxo, 8), round(pnl, 4), round(nom, 2)))
+                                            round(pxo, 8), round(pnl, 4), round(nom, 2),
+                                            round(enp, 5), round(st, 5), int(i), int(i1)))
                         if getattr(self, "_exL", None) is not None:
                             self._exL.append((strat, pair, int(grid[i]), round(pxo, 8), "exit", round(en, 8), round(o[8], 8), round(o[9], 6)))
                     self.cnt["exits"] += 1; mu -= nom / self.LEV
@@ -405,10 +443,13 @@ class LiveEngine:
                 # стоп-ордер срабатывает по проколу (интрабар), исполнение по уровню стопа = как live
                 if ((pxl[pair][i] <= st) if not short else (pxh[pair][i] >= st)):
                     pnl = nom * close_pnl(short, enp, slip_px(short, st))
+                    if self.SWAP:
+                        pnl += nom * _swap_rel(pair, short, enp, int(o[12] if len(o) > 12 else grid[o[11]]), int(grid[i]))
                     eq += pnl; self.spnl[strat] += pnl
                     if hasattr(self, "_exits"):
                         self._exits.append((strat, pair, _eid(strat, pair, short, en, o[11]),
-                                            round(st, 8), round(pnl, 4), round(nom, 2)))
+                                            round(st, 8), round(pnl, 4), round(nom, 2),
+                                            round(enp, 5), round(st, 5), int(i), int(i1)))
                         if getattr(self, "_exL", None) is not None:
                             self._exL.append((strat, pair, int(grid[i]), round(st, 8), "stop", round(en, 8), round(o[8], 8), round(o[9], 6)))
                     self.cnt["stops"] += 1; mu -= nom / self.LEV
@@ -448,6 +489,8 @@ class LiveEngine:
                 sd = abs(st - en) / en
                 if sd <= 0:
                     continue
+                if self.MINSD > 0 and sd * en < self.MINSD * _spr(pair) * max(self.SPREAD, 1.0):
+                    self.cnt["skip"] += 1; continue   # мелочь: стоп уже MINSD спредов (как эталон)
                 risk = (self.RF if strat == "fibo" else self.RG) * getattr(self, "dd_mult", 1.0)
                 # порядок операций как в эталоне: risk уже включает dd_mult (emod*risk/sd, а не ...*mult)
                 nom = emod * risk / sd
@@ -462,8 +505,8 @@ class LiveEngine:
                 if mu + nom / self.LEV > emod:
                     self.cnt["skip"] += 1; continue
                 mu += nom / self.LEV
-                op.append([strat, pair, i1, slip_en(short, en), st, ex, short, nom,
-                           abs(st - en), 0.0, 0.0, int(t[2])])   # 8=sdpx,9=best,10=фил,11=te
+                op.append([strat, pair, i1, slip_en(short, en, pair), st, ex, short, nom,
+                           abs(st - en), 0.0, 0.0, int(t[2]), int(grid[t[2]])])  # 8=sdpx,9=best,10=фил,11=i0,12=ts входа
                 # вход уже когда-то видели открытым в live -> берём его факт. цену (иначе при
                 # закрытии в реплее PnL посчитается от модельной и дрейф копится по спреду/сделку)
                 op[-1][10] = self._fill_eid.get(_eid(strat, pair, short, en, int(t[2])), 0.0)
@@ -511,6 +554,7 @@ class LiveEngine:
         self.desired = [(o[0], o[1], o[6], o[7], o[3], int(o[11])) for o in op
                         if o[7] >= 1.0
                         and (o[0], o[1], o[6], _eid(o[0], o[1], o[6], o[3], o[11])) not in self._reject]
+        self._pxg = pxg        # для диагностики паритета
         self._dump_args = (op, pxg, last)
         self._dump_positions(op, pxg, last)
 

@@ -26,6 +26,10 @@ if os.environ.get('FOREX_PG_HOST'):
     _pairs = _y.get('pairs', _pairs)
     print('[cfg] пары из PG:', _pairs)
 os.environ.setdefault('PRES_PAIRS', _pairs)
+# 🚨 канон cp.024 обязан прокидываться в ОБА движка ДО импорта (FB_ENTRY — константа модуля FB)
+for _k, _v in (('SPREAD', '1'), ('SWAP', '1'), ('MINSD', '3'), ('XHOLD', '1440'),
+               ('FB_ENTRY', 'limit'), ('FB_TF', '15min')):
+    os.environ.setdefault(_k, _v)
 import fibretr_mtm_amp as FB
 # 🚨 один снимок баров для ENG и REF: вторая загрузка из живой PG видит НОВЫЕ бары (дрейф за
 # минуты прогона) → grid/pxg расходятся → ложные 16 расхождений филов. Фиксируем снимок.

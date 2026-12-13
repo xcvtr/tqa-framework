@@ -1,0 +1,2 @@
+LIVE  : filled=1332 gate_skip=95 stops=282 exits=1050 eq=181205.81 eq_broker=n/a open_mtm_fibo=0.00 open_mtm_grid=0.00 eq_model=181205.81 | trades fibo=694 grid=733
+REF   : PORTFOLIO fibo=0.003 grid=0.0015 PRIO=fibo YEAR=2026: filled=1595 gate_skip=22 stops=339 exits=1256 WR=53.4% ret=+103.0% MaxDD=-14.25% DDhl=-15.40% max_util=100% |   вклад ftot=$102969: fibo $-20966 (-20.4%) | grid $123935 (120.4%) [закрыто fibo $-20966 grid $123935 | MTM fibo $0 grid $0]

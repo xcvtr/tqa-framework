@@ -1,0 +1,17 @@
+INFO:tqa_f.runner:Warmup: load from 2017-09-15, trade starts 2019-01-01
+INFO:tqa_f.runner:xauusd: 2738978 M1 bars, 548441 5m bars
+INFO:tqa_f.runner:Timeline: 2437 trading days (2019-01-01 → 2026-11-17)
+INFO:tqa_f.engine:Day 1/2437: 2019-01-01
+Traceback (most recent call last):
+  File "/home/user/projects/tqa-f/strategies/trend_sma/self_tester.py", line 242, in <module>
+    sys.exit(main() or 0)
+             ^^^^^^
+  File "/home/user/projects/tqa-f/strategies/trend_sma/self_tester.py", line 163, in main
+    run_days(md, st, cfg, md.dates)
+  File "/home/user/projects/tqa-f/strategies/trend_sma/engine.py", line 356, in run_days
+    _fx = _fx_usd(cfg, pos.ticker, ts_i)
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/user/projects/tqa-f/strategies/trend_sma/engine.py", line 157, in _fx_usd
+    q = SPECS.get(ticker, {}).get('quote', 'USD')
+        ^^^^^^^^^^^^^^^^^^^^^^^^^
+AttributeError: 'tuple' object has no attribute 'get'

@@ -1,0 +1,3 @@
+ENG  : filled=3197 gate_skip=481 stops=247 exits=2945 eq=918613.07 eq_broker=n/a open_mtm_fibo=9621.55 open_mtm_grid=0.00 eq_model=918613.07
+ENG  spnl fibo=641885 grid=176728   => закрытых всего=818613  +START=100000
+REF  : PORTFOLIO fibo=0.003 grid=0.0015 PRIO=fibo YEAR=2026: filled=3050 gate_skip=412 stops=550 exits=2500 WR=54.5% ret=+2017.9% MaxDD=-21.79% DDhl=-22.43% max_util=38% maxlev=15 |   вклад ftot=$2067119: fibo $1766782 (85.5%) | grid $300336 (14.5%) [закрыто fibo $1766782 grid $300336 | MTM fibo $0 grid $0]

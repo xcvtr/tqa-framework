@@ -1,0 +1,12 @@
+== YEAR=2026 risk=0.003/0.0015
+PORTFOLIO fibo=0.003 grid=0.0015 PRIO=fibo YEAR=2026: filled=3417 gate_skip=45 stops=613 exits=2804 WR=54.5% ret=+3412.4% MaxDD=-22.51% max_util=100%
+EQCSV -> /home/user/projects/tqa-f/tmp/eq26_r003.csv rows=337835
+== YEAR=2026 risk=0.0026/0.0013
+PORTFOLIO fibo=0.0026 grid=0.0013 PRIO=fibo YEAR=2026: filled=3434 gate_skip=28 stops=617 exits=2817 WR=54.5% ret=+2469.6% MaxDD=-19.94% max_util=100%
+EQCSV -> /home/user/projects/tqa-f/tmp/eq26_r0026.csv rows=337839
+== YEAR=2025 risk=0.003/0.0015
+PORTFOLIO fibo=0.003 grid=0.0015 PRIO=fibo YEAR=2025: filled=3392 gate_skip=22 stops=613 exits=2778 WR=54.7% ret=+3259.9% MaxDD=-17.08% max_util=100%
+EQCSV -> /home/user/projects/tqa-f/tmp/eq25_r003.csv rows=364596
+== YEAR=2024 risk=0.003/0.0015
+PORTFOLIO fibo=0.003 grid=0.0015 PRIO=fibo YEAR=2024: filled=4120 gate_skip=41 stops=713 exits=3402 WR=55.5% ret=+6142.1% MaxDD=-24.41% max_util=100%
+EQCSV -> /home/user/projects/tqa-f/tmp/eq24_r003.csv rows=366354

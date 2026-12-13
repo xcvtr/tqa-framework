@@ -1,0 +1,6 @@
+== PLEV=25 risk=0.003/0.0015
+PORTFOLIO fibo=0.003 grid=0.0015 PRIO=fibo YEAR=2026: filled=3279 gate_skip=183 stops=589 exits=2688 WR=54.3% ret=+2733.0% MaxDD=-22.85% max_util=100%
+  вклад ftot=$2798881: fibo $2375554 (84.9%) | grid $423328 (15.1%) [закрыто fibo $2382122 grid $423328 | MTM fibo $-6568 grid $0]
+== PLEV=25 risk=0.0026/0.0013
+PORTFOLIO fibo=0.003 grid=0.0015 PRIO=fibo YEAR=2026: filled=3279 gate_skip=183 stops=589 exits=2688 WR=54.3% ret=+2733.0% MaxDD=-22.85% max_util=100%
+  вклад ftot=$2798881: fibo $2375554 (84.9%) | grid $423328 (15.1%) [закрыто fibo $2382122 grid $423328 | MTM fibo $-6568 grid $0]

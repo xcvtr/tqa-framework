@@ -1,0 +1,4 @@
+trades 2848 + 832 = 3680
+PARDBG grid=338546 trades=3680 obi=3680 i1le0=0
+ENG filled=3180 gate_skip=500 stops=246 exits=2934 eq=928704.13 eq_broker=n/a open_mtm_fibo=0.00 open_mtm_grid=0.00 eq_model=928704.13 spnl {'fibo': np.float64(651587.9401812333), 'grid': np.float64(177116.19376322476)}
+dup trades: 243

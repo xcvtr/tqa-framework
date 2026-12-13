@@ -1,0 +1,2 @@
+DIAG {'both': 0, 'bo_first': 0, 'lim_first': 0, 'only_lim': 0, 'only_bo': 0, 'bo_worse_pips': 0.0, 'bo_n': 0}
+X=70 rat=4.0 L=5 ent=limit 2026 RISK=0.0125: events=778 filled=559 gate_skip=219 stops=224 exits=335 pyr_adds=0 WR=43.5% ret=+20.3% MaxDD=-35.31%

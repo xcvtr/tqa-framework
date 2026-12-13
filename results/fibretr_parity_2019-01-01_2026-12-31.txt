@@ -1,0 +1,25 @@
+H6-FIBRETR PARITY (порт на CH)  start=2019-01-01 end=2026-12-31
+anchors: /home/user/tmp/h6_fibretr/anchors.csv
+summary: /home/user/projects/tqa-f/results/fibretr_summary_2019-01-01_2026-12-31.json
+
+=== ЭТАЛОН H6 (X=70, both, L=5, rat>=4, parquet+сдвинутая TZ) ===
+  n=39611 mean=25.39 t=4.42 wr=0.546 cross=9 oos_mean=56.76 oos_t=3.03 train_mean=13.15
+  baseline: mean=25.39 (эталонный BASE: n=79448 mean=-6.56 t=-1.83 cross=1)
+
+=== ПОРТ НА CH (истинный UTC, сессии 0-8/8-13/13-22) ===
+  full:   n=504468 mean=19.291 t=10.05 wr=0.538 cross=9 net_pct=880.5
+  base:   n=504989 mean=-2.472 t=-1.88 wr=0.466 cross=0
+  train:  n=350488 mean=10.264 t=8.18 cross=9 net_pct=327.1
+  oos:    n=153980 mean=39.839 t=7.16 cross=9 net_pct=1717.9
+  by_year: {"2019": 389640.4, "2020": 1003038.4, "2021": 568074.6, "2022": 730007.9, "2023": 906646.2, "2024": 1483720.6, "2025": 1938967.5, "2026": 2711720.7}
+  by_pair: {"audusd": 2.583, "eurgbp": 0.621, "eurjpy": 4.54, "eurusd": 2.675, "gbpusd": 4.177, "usdcad": 3.073, "usdchf": 2.205, "usdjpy": 5.53, "xauusd": 207.494}
+
+  [PASS] full mean > 0 (порт даёт плюс)
+  [PASS] full cross >= 7 (большинство пар плюс)
+  [PASS] full t >= 3.5 (значимо по кластерам)
+  [PASS] base mean < 0 (baseline мёртв, как в эталоне)
+  [PASS] oos mean > 0
+
+PARITY: PASS
+NB: бай-в-бай паритет с эталоном H6 невозможен (разные системы времени),
+сравниваем класс результата той же механики на канонических данных CH.

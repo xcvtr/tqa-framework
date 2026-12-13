@@ -1,0 +1,6 @@
+REF fills 3056  ENG fills 3190
+first divergence at fill # 0
+  REF: [('grid', 'usdchf', 0, 0.791119), ('grid', 'usdchf', 0, 0.791236), ('grid', 'usdchf', 0, 0.791254), ('fibo', 'usdjpy', 555, 157.112)]
+  ENG: [('grid', 'eurusd', 0, 1.174763), ('grid', 'eurusd', 0, 1.174763), ('grid', 'eurusd', 0, 1.174763), ('grid', 'eurgbp', 6, 0.872255)]
+REF tail: [('fibo', 'gbpchf', 337257, 1.10205), ('fibo', 'gbpchf', 337272, 1.10195), ('fibo', 'audusd', 337452, 0.66048), ('fibo', 'audjpy', 337452, 105.896), ('fibo', 'eurgbp', 337467, 0.833921)]
+ENG tail: [('fibo', 'audjpy', 338245, 106.209), ('fibo', 'audusd', 338245, 0.66048), ('fibo', 'eurjpy', 338245, 173.806), ('fibo', 'gbpjpy', 338245, 208.358), ('fibo', 'gbpchf', 338275, 1.10354)]

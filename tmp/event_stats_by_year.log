@@ -1,0 +1,5 @@
+{'year': 2022, 'signals': 4171, 'fills': 514, 'fills_per_sig': 0.123, 'mean_RR': 2.333, 'med_RR': 2.333}
+{'year': 2023, 'signals': 4562, 'fills': 549, 'fills_per_sig': 0.12, 'mean_RR': 2.333, 'med_RR': 2.333}
+{'year': 2024, 'signals': 3896, 'fills': 722, 'fills_per_sig': 0.185, 'mean_RR': 2.333, 'med_RR': 2.333}
+{'year': 2025, 'signals': 3611, 'fills': 579, 'fills_per_sig': 0.16, 'mean_RR': 2.333, 'med_RR': 2.333}
+{'year': 2026, 'signals': 3688, 'fills': 301, 'fills_per_sig': 0.082, 'mean_RR': 2.333, 'med_RR': 2.333}

@@ -1703,3 +1703,220 @@ fibretr-live: pairs=13 bars_total=398475 epoch=2026-01-01 START=2400.0 REINV=1.0
 [poll] +36 бар (drop=0) bars_total=398511 filled=0 gate_skip=0 stops=0 exits=0 eq=2412.62 eq_broker=2412.62 diff=+0.00 open_mtm_fibo=0.00 open_mtm_grid=0.00 eq_model=2412.62
 [poll] +16 бар (drop=26) bars_total=398501 filled=0 gate_skip=0 stops=0 exits=0 eq=2412.62 eq_broker=2412.62 diff=+0.00 open_mtm_fibo=0.00 open_mtm_grid=0.00 eq_model=2412.62
 [poll] +36 бар (drop=26) bars_total=398511 filled=0 gate_skip=0 stops=0 exits=0 eq=2412.62 eq_broker=2412.62 diff=+0.00 open_mtm_fibo=0.00 open_mtm_grid=0.00 eq_model=2412.62
+[poll] +16 бар (drop=26) bars_total=398501 filled=0 gate_skip=0 stops=0 exits=0 eq=2412.62 eq_broker=2412.62 diff=+0.00 open_mtm_fibo=0.00 open_mtm_grid=0.00 eq_model=2412.62
+[poll] +36 бар (drop=26) bars_total=398511 filled=0 gate_skip=0 stops=0 exits=0 eq=2412.62 eq_broker=2412.62 diff=+0.00 open_mtm_fibo=0.00 open_mtm_grid=0.00 eq_model=2412.62
+[poll] +16 бар (drop=26) bars_total=398501 filled=0 gate_skip=0 stops=0 exits=0 eq=2412.62 eq_broker=2412.62 diff=+0.00 open_mtm_fibo=0.00 open_mtm_grid=0.00 eq_model=2412.62
+[poll] +36 бар (drop=26) bars_total=398511 filled=0 gate_skip=0 stops=0 exits=0 eq=2412.62 eq_broker=2412.62 diff=+0.00 open_mtm_fibo=0.00 open_mtm_grid=0.00 eq_model=2412.62
+[poll] +16 бар (drop=39) bars_total=398488 filled=0 gate_skip=0 stops=0 exits=0 eq=2412.62 eq_broker=2412.62 diff=+0.00 open_mtm_fibo=0.00 open_mtm_grid=0.00 eq_model=2412.62
+[poll] +36 бар (drop=26) bars_total=398498 filled=0 gate_skip=0 stops=0 exits=0 eq=2412.62 eq_broker=2412.62 diff=+0.00 open_mtm_fibo=0.00 open_mtm_grid=0.00 eq_model=2412.62
+[poll] +4 бар (drop=13) bars_total=398489 filled=0 gate_skip=0 stops=0 exits=0 eq=2412.62 eq_broker=2412.62 diff=+0.00 open_mtm_fibo=0.00 open_mtm_grid=0.00 eq_model=2412.62
+[poll] +12 бар (drop=13) bars_total=398488 filled=0 gate_skip=0 stops=0 exits=0 eq=2412.62 eq_broker=2412.62 diff=+0.00 open_mtm_fibo=0.00 open_mtm_grid=0.00 eq_model=2412.62
+[poll] +36 бар (drop=13) bars_total=398511 filled=0 gate_skip=0 stops=0 exits=0 eq=2412.62 eq_broker=2412.62 diff=+0.00 open_mtm_fibo=0.00 open_mtm_grid=0.00 eq_model=2412.62
+[cold-start] счёт пуст → модель с нуля (1797002582)
+[cold-start] start_ts=1797002582 eq_offset=+12.62 (eq = баланс брокера + PnL после старта)
+fibretr-live: pairs=13 bars_total=398498 epoch=2026-01-01 START=2400.0 REINV=1.0 CAP=20.0 SLIP=0.0001 LEV=40.0 MAXLEV=15.0 exec=LIVE
+[poll-seed] seen метим последний бар каждой из 13 пар
+[mt5] стартовый sync выполнен filled=0 gate_skip=0 stops=0 exits=0 eq=2412.62 eq_broker=2412.62 diff=+0.00 open_mtm_fibo=0.00 open_mtm_grid=0.00 eq_model=2412.62
+[poll] +16 бар (drop=26) bars_total=398488 filled=0 gate_skip=0 stops=0 exits=0 eq=2412.62 eq_broker=2412.62 diff=+0.00 open_mtm_fibo=0.00 open_mtm_grid=0.00 eq_model=2412.62
+[poll] +24 бар (drop=13) bars_total=398499 filled=0 gate_skip=0 stops=0 exits=0 eq=2412.62 eq_broker=2412.62 diff=+0.00 open_mtm_fibo=0.00 open_mtm_grid=0.00 eq_model=2412.62
+[poll] +12 бар (drop=13) bars_total=398498 filled=0 gate_skip=0 stops=0 exits=0 eq=2412.62 eq_broker=2412.62 diff=+0.00 open_mtm_fibo=0.00 open_mtm_grid=0.00 eq_model=2412.62
+[poll] +16 бар (drop=13) bars_total=398501 filled=0 gate_skip=0 stops=0 exits=0 eq=2412.62 eq_broker=2412.62 diff=+0.00 open_mtm_fibo=0.00 open_mtm_grid=0.00 eq_model=2412.62
+[poll] +36 бар (drop=26) bars_total=398511 filled=0 gate_skip=0 stops=0 exits=0 eq=2412.62 eq_broker=2412.62 diff=+0.00 open_mtm_fibo=0.00 open_mtm_grid=0.00 eq_model=2412.62
+[poll] +16 бар (drop=26) bars_total=398501 filled=0 gate_skip=0 stops=0 exits=0 eq=2412.62 eq_broker=2412.62 diff=+0.00 open_mtm_fibo=0.00 open_mtm_grid=0.00 eq_model=2412.62
+[poll] +36 бар (drop=26) bars_total=398511 filled=0 gate_skip=0 stops=0 exits=0 eq=2412.62 eq_broker=2412.62 diff=+0.00 open_mtm_fibo=0.00 open_mtm_grid=0.00 eq_model=2412.62
+[poll] +16 бар (drop=26) bars_total=398501 filled=0 gate_skip=0 stops=0 exits=0 eq=2412.62 eq_broker=2412.62 diff=+0.00 open_mtm_fibo=0.00 open_mtm_grid=0.00 eq_model=2412.62
+[poll] +36 бар (drop=26) bars_total=398511 filled=0 gate_skip=0 stops=0 exits=0 eq=2412.62 eq_broker=2412.62 diff=+0.00 open_mtm_fibo=0.00 open_mtm_grid=0.00 eq_model=2412.62
+[poll] +16 бар (drop=39) bars_total=398488 filled=0 gate_skip=0 stops=0 exits=0 eq=2412.62 eq_broker=2412.62 diff=+0.00 open_mtm_fibo=0.00 open_mtm_grid=0.00 eq_model=2412.62
+[poll] +36 бар (drop=26) bars_total=398498 filled=0 gate_skip=0 stops=0 exits=0 eq=2412.62 eq_broker=2412.62 diff=+0.00 open_mtm_fibo=0.00 open_mtm_grid=0.00 eq_model=2412.62
+[poll] +4 бар (drop=13) bars_total=398489 filled=0 gate_skip=0 stops=0 exits=0 eq=2412.62 eq_broker=2412.62 diff=+0.00 open_mtm_fibo=0.00 open_mtm_grid=0.00 eq_model=2412.62
+[poll] +12 бар (drop=13) bars_total=398488 filled=0 gate_skip=0 stops=0 exits=0 eq=2412.62 eq_broker=2412.62 diff=+0.00 open_mtm_fibo=0.00 open_mtm_grid=0.00 eq_model=2412.62
+[poll] +36 бар (drop=13) bars_total=398511 filled=0 gate_skip=0 stops=0 exits=0 eq=2412.62 eq_broker=2412.62 diff=+0.00 open_mtm_fibo=0.00 open_mtm_grid=0.00 eq_model=2412.62
+[poll] +16 бар (drop=26) bars_total=398501 filled=0 gate_skip=0 stops=0 exits=0 eq=2412.62 eq_broker=2412.62 diff=+0.00 open_mtm_fibo=0.00 open_mtm_grid=0.00 eq_model=2412.62
+[poll] +36 бар (drop=26) bars_total=398511 filled=0 gate_skip=0 stops=0 exits=0 eq=2412.62 eq_broker=2412.62 diff=+0.00 open_mtm_fibo=0.00 open_mtm_grid=0.00 eq_model=2412.62
+[poll] +16 бар (drop=26) bars_total=398501 filled=0 gate_skip=0 stops=0 exits=0 eq=2412.62 eq_broker=2412.62 diff=+0.00 open_mtm_fibo=0.00 open_mtm_grid=0.00 eq_model=2412.62
+[poll] +36 бар (drop=26) bars_total=398511 filled=0 gate_skip=0 stops=0 exits=0 eq=2412.62 eq_broker=2412.62 diff=+0.00 open_mtm_fibo=0.00 open_mtm_grid=0.00 eq_model=2412.62
+[poll] +16 бар (drop=26) bars_total=398501 filled=0 gate_skip=0 stops=0 exits=0 eq=2412.62 eq_broker=2412.62 diff=+0.00 open_mtm_fibo=0.00 open_mtm_grid=0.00 eq_model=2412.62
+[poll] +36 бар (drop=26) bars_total=398511 filled=0 gate_skip=0 stops=0 exits=0 eq=2412.62 eq_broker=2412.62 diff=+0.00 open_mtm_fibo=0.00 open_mtm_grid=0.00 eq_model=2412.62
+[poll] +16 бар (drop=39) bars_total=398488 filled=0 gate_skip=0 stops=0 exits=0 eq=2412.62 eq_broker=2412.62 diff=+0.00 open_mtm_fibo=0.00 open_mtm_grid=0.00 eq_model=2412.62
+[poll] +36 бар (drop=26) bars_total=398498 filled=0 gate_skip=0 stops=0 exits=0 eq=2412.62 eq_broker=2412.62 diff=+0.00 open_mtm_fibo=0.00 open_mtm_grid=0.00 eq_model=2412.62
+[poll] +4 бар (drop=13) bars_total=398489 filled=0 gate_skip=0 stops=0 exits=0 eq=2412.62 eq_broker=2412.62 diff=+0.00 open_mtm_fibo=0.00 open_mtm_grid=0.00 eq_model=2412.62
+[poll] +12 бар (drop=13) bars_total=398488 filled=0 gate_skip=0 stops=0 exits=0 eq=2412.62 eq_broker=2412.62 diff=+0.00 open_mtm_fibo=0.00 open_mtm_grid=0.00 eq_model=2412.62
+[poll] +36 бар (drop=13) bars_total=398511 filled=0 gate_skip=0 stops=0 exits=0 eq=2412.62 eq_broker=2412.62 diff=+0.00 open_mtm_fibo=0.00 open_mtm_grid=0.00 eq_model=2412.62
+[poll] +16 бар (drop=26) bars_total=398501 filled=0 gate_skip=0 stops=0 exits=0 eq=2412.62 eq_broker=2412.62 diff=+0.00 open_mtm_fibo=0.00 open_mtm_grid=0.00 eq_model=2412.62
+[poll] +36 бар (drop=26) bars_total=398511 filled=0 gate_skip=0 stops=0 exits=0 eq=2412.62 eq_broker=2412.62 diff=+0.00 open_mtm_fibo=0.00 open_mtm_grid=0.00 eq_model=2412.62
+[poll] +16 бар (drop=26) bars_total=398501 filled=0 gate_skip=0 stops=0 exits=0 eq=2412.62 eq_broker=2412.62 diff=+0.00 open_mtm_fibo=0.00 open_mtm_grid=0.00 eq_model=2412.62
+[poll] +36 бар (drop=26) bars_total=398511 filled=0 gate_skip=0 stops=0 exits=0 eq=2412.62 eq_broker=2412.62 diff=+0.00 open_mtm_fibo=0.00 open_mtm_grid=0.00 eq_model=2412.62
+[poll] +16 бар (drop=26) bars_total=398501 filled=0 gate_skip=0 stops=0 exits=0 eq=2412.62 eq_broker=2412.62 diff=+0.00 open_mtm_fibo=0.00 open_mtm_grid=0.00 eq_model=2412.62
+[poll] +36 бар (drop=26) bars_total=398511 filled=0 gate_skip=0 stops=0 exits=0 eq=2412.62 eq_broker=2412.62 diff=+0.00 open_mtm_fibo=0.00 open_mtm_grid=0.00 eq_model=2412.62
+[poll] +16 бар (drop=26) bars_total=398501 filled=0 gate_skip=0 stops=0 exits=0 eq=2412.62 eq_broker=2412.62 diff=+0.00 open_mtm_fibo=0.00 open_mtm_grid=0.00 eq_model=2412.62
+[poll] +36 бар (drop=39) bars_total=398498 filled=0 gate_skip=0 stops=0 exits=0 eq=2412.62 eq_broker=2412.62 diff=+0.00 open_mtm_fibo=0.00 open_mtm_grid=0.00 eq_model=2412.62
+[poll] +16 бар (drop=26) bars_total=398488 filled=0 gate_skip=0 stops=0 exits=0 eq=2412.62 eq_broker=2412.62 diff=+0.00 open_mtm_fibo=0.00 open_mtm_grid=0.00 eq_model=2412.62
+[poll] +36 бар (drop=26) bars_total=398498 filled=0 gate_skip=0 stops=0 exits=0 eq=2412.62 eq_broker=2412.62 diff=+0.00 open_mtm_fibo=0.00 open_mtm_grid=0.00 eq_model=2412.62
+[poll] +16 бар (drop=13) bars_total=398501 filled=0 gate_skip=0 stops=0 exits=0 eq=2412.62 eq_broker=2412.62 diff=+0.00 open_mtm_fibo=0.00 open_mtm_grid=0.00 eq_model=2412.62
+[poll] +36 бар (drop=26) bars_total=398511 filled=0 gate_skip=0 stops=0 exits=0 eq=2412.62 eq_broker=2412.62 diff=+0.00 open_mtm_fibo=0.00 open_mtm_grid=0.00 eq_model=2412.62
+[poll] +16 бар (drop=26) bars_total=398501 filled=0 gate_skip=0 stops=0 exits=0 eq=2412.62 eq_broker=2412.62 diff=+0.00 open_mtm_fibo=0.00 open_mtm_grid=0.00 eq_model=2412.62
+[poll] +36 бар (drop=26) bars_total=398511 filled=0 gate_skip=0 stops=0 exits=0 eq=2412.62 eq_broker=2412.62 diff=+0.00 open_mtm_fibo=0.00 open_mtm_grid=0.00 eq_model=2412.62
+[poll] +16 бар (drop=26) bars_total=398501 filled=0 gate_skip=0 stops=0 exits=0 eq=2412.62 eq_broker=2412.62 diff=+0.00 open_mtm_fibo=0.00 open_mtm_grid=0.00 eq_model=2412.62
+[poll] +36 бар (drop=26) bars_total=398511 filled=0 gate_skip=0 stops=0 exits=0 eq=2412.62 eq_broker=2412.62 diff=+0.00 open_mtm_fibo=0.00 open_mtm_grid=0.00 eq_model=2412.62
+[poll] +16 бар (drop=26) bars_total=398501 filled=0 gate_skip=0 stops=0 exits=0 eq=2412.62 eq_broker=2412.62 diff=+0.00 open_mtm_fibo=0.00 open_mtm_grid=0.00 eq_model=2412.62
+[poll] +36 бар (drop=39) bars_total=398498 filled=0 gate_skip=0 stops=0 exits=0 eq=2412.62 eq_broker=2412.62 diff=+0.00 open_mtm_fibo=0.00 open_mtm_grid=0.00 eq_model=2412.62
+[poll] +16 бар (drop=26) bars_total=398488 filled=0 gate_skip=0 stops=0 exits=0 eq=2412.62 eq_broker=2412.62 diff=+0.00 open_mtm_fibo=0.00 open_mtm_grid=0.00 eq_model=2412.62
+[poll] +36 бар (drop=26) bars_total=398498 filled=0 gate_skip=0 stops=0 exits=0 eq=2412.62 eq_broker=2412.62 diff=+0.00 open_mtm_fibo=0.00 open_mtm_grid=0.00 eq_model=2412.62
+[poll] +16 бар (drop=13) bars_total=398501 filled=0 gate_skip=0 stops=0 exits=0 eq=2412.62 eq_broker=2412.62 diff=+0.00 open_mtm_fibo=0.00 open_mtm_grid=0.00 eq_model=2412.62
+[poll] +36 бар (drop=26) bars_total=398511 filled=0 gate_skip=0 stops=0 exits=0 eq=2412.62 eq_broker=2412.62 diff=+0.00 open_mtm_fibo=0.00 open_mtm_grid=0.00 eq_model=2412.62
+[poll] +16 бар (drop=26) bars_total=398501 filled=0 gate_skip=0 stops=0 exits=0 eq=2412.62 eq_broker=2412.62 diff=+0.00 open_mtm_fibo=0.00 open_mtm_grid=0.00 eq_model=2412.62
+[poll] +36 бар (drop=26) bars_total=398511 filled=0 gate_skip=0 stops=0 exits=0 eq=2412.62 eq_broker=2412.62 diff=+0.00 open_mtm_fibo=0.00 open_mtm_grid=0.00 eq_model=2412.62
+[poll] +16 бар (drop=26) bars_total=398501 filled=0 gate_skip=0 stops=0 exits=0 eq=2412.62 eq_broker=2412.62 diff=+0.00 open_mtm_fibo=0.00 open_mtm_grid=0.00 eq_model=2412.62
+[poll] +36 бар (drop=26) bars_total=398511 filled=0 gate_skip=0 stops=0 exits=0 eq=2412.62 eq_broker=2412.62 diff=+0.00 open_mtm_fibo=0.00 open_mtm_grid=0.00 eq_model=2412.62
+[poll] +16 бар (drop=26) bars_total=398501 filled=0 gate_skip=0 stops=0 exits=0 eq=2412.62 eq_broker=2412.62 diff=+0.00 open_mtm_fibo=0.00 open_mtm_grid=0.00 eq_model=2412.62
+[poll] +36 бар (drop=39) bars_total=398498 filled=0 gate_skip=0 stops=0 exits=0 eq=2412.62 eq_broker=2412.62 diff=+0.00 open_mtm_fibo=0.00 open_mtm_grid=0.00 eq_model=2412.62
+[poll] +16 бар (drop=26) bars_total=398488 filled=0 gate_skip=0 stops=0 exits=0 eq=2412.62 eq_broker=2412.62 diff=+0.00 open_mtm_fibo=0.00 open_mtm_grid=0.00 eq_model=2412.62
+[poll] +36 бар (drop=26) bars_total=398498 filled=0 gate_skip=0 stops=0 exits=0 eq=2412.62 eq_broker=2412.62 diff=+0.00 open_mtm_fibo=0.00 open_mtm_grid=0.00 eq_model=2412.62
+[poll] +12 бар (drop=13) bars_total=398497 filled=0 gate_skip=0 stops=0 exits=0 eq=2412.62 eq_broker=2412.62 diff=+0.00 open_mtm_fibo=0.00 open_mtm_grid=0.00 eq_model=2412.62
+[poll] +4 бар (drop=13) bars_total=398488 filled=0 gate_skip=0 stops=0 exits=0 eq=2412.62 eq_broker=2412.62 diff=+0.00 open_mtm_fibo=0.00 open_mtm_grid=0.00 eq_model=2412.62
+[poll] +36 бар (drop=13) bars_total=398511 filled=0 gate_skip=0 stops=0 exits=0 eq=2412.62 eq_broker=2412.62 diff=+0.00 open_mtm_fibo=0.00 open_mtm_grid=0.00 eq_model=2412.62
+[poll] +16 бар (drop=26) bars_total=398501 filled=0 gate_skip=0 stops=0 exits=0 eq=2412.62 eq_broker=2412.62 diff=+0.00 open_mtm_fibo=0.00 open_mtm_grid=0.00 eq_model=2412.62
+[poll] +36 бар (drop=26) bars_total=398511 filled=0 gate_skip=0 stops=0 exits=0 eq=2412.62 eq_broker=2412.62 diff=+0.00 open_mtm_fibo=0.00 open_mtm_grid=0.00 eq_model=2412.62
+[poll] +16 бар (drop=26) bars_total=398501 filled=0 gate_skip=0 stops=0 exits=0 eq=2412.62 eq_broker=2412.62 diff=+0.00 open_mtm_fibo=0.00 open_mtm_grid=0.00 eq_model=2412.62
+[poll] +36 бар (drop=26) bars_total=398511 filled=0 gate_skip=0 stops=0 exits=0 eq=2412.62 eq_broker=2412.62 diff=+0.00 open_mtm_fibo=0.00 open_mtm_grid=0.00 eq_model=2412.62
+[poll] +16 бар (drop=26) bars_total=398501 filled=0 gate_skip=0 stops=0 exits=0 eq=2412.62 eq_broker=2412.62 diff=+0.00 open_mtm_fibo=0.00 open_mtm_grid=0.00 eq_model=2412.62
+[poll] +36 бар (drop=26) bars_total=398511 filled=0 gate_skip=0 stops=0 exits=0 eq=2412.62 eq_broker=2412.62 diff=+0.00 open_mtm_fibo=0.00 open_mtm_grid=0.00 eq_model=2412.62
+[poll] +16 бар (drop=39) bars_total=398488 filled=0 gate_skip=0 stops=0 exits=0 eq=2412.62 eq_broker=2412.62 diff=+0.00 open_mtm_fibo=0.00 open_mtm_grid=0.00 eq_model=2412.62
+[poll] +36 бар (drop=26) bars_total=398498 filled=0 gate_skip=0 stops=0 exits=0 eq=2412.62 eq_broker=2412.62 diff=+0.00 open_mtm_fibo=0.00 open_mtm_grid=0.00 eq_model=2412.62
+[poll] +16 бар (drop=13) bars_total=398501 filled=0 gate_skip=0 stops=0 exits=0 eq=2412.62 eq_broker=2412.62 diff=+0.00 open_mtm_fibo=0.00 open_mtm_grid=0.00 eq_model=2412.62
+[poll] +36 бар (drop=26) bars_total=398511 filled=0 gate_skip=0 stops=0 exits=0 eq=2412.62 eq_broker=2412.62 diff=+0.00 open_mtm_fibo=0.00 open_mtm_grid=0.00 eq_model=2412.62
+[poll] +16 бар (drop=26) bars_total=398501 filled=0 gate_skip=0 stops=0 exits=0 eq=2412.62 eq_broker=2412.62 diff=+0.00 open_mtm_fibo=0.00 open_mtm_grid=0.00 eq_model=2412.62
+[poll] +36 бар (drop=26) bars_total=398511 filled=0 gate_skip=0 stops=0 exits=0 eq=2412.62 eq_broker=2412.62 diff=+0.00 open_mtm_fibo=0.00 open_mtm_grid=0.00 eq_model=2412.62
+[poll] +16 бар (drop=26) bars_total=398501 filled=0 gate_skip=0 stops=0 exits=0 eq=2412.62 eq_broker=2412.62 diff=+0.00 open_mtm_fibo=0.00 open_mtm_grid=0.00 eq_model=2412.62
+[poll] +36 бар (drop=26) bars_total=398511 filled=0 gate_skip=0 stops=0 exits=0 eq=2412.62 eq_broker=2412.62 diff=+0.00 open_mtm_fibo=0.00 open_mtm_grid=0.00 eq_model=2412.62
+[poll] +16 бар (drop=26) bars_total=398501 filled=0 gate_skip=0 stops=0 exits=0 eq=2412.62 eq_broker=2412.62 diff=+0.00 open_mtm_fibo=0.00 open_mtm_grid=0.00 eq_model=2412.62
+[poll] +36 бар (drop=26) bars_total=398511 filled=0 gate_skip=0 stops=0 exits=0 eq=2412.62 eq_broker=2412.62 diff=+0.00 open_mtm_fibo=0.00 open_mtm_grid=0.00 eq_model=2412.62
+[poll] +16 бар (drop=39) bars_total=398488 filled=0 gate_skip=0 stops=0 exits=0 eq=2412.62 eq_broker=2412.62 diff=+0.00 open_mtm_fibo=0.00 open_mtm_grid=0.00 eq_model=2412.62
+[poll] +36 бар (drop=26) bars_total=398498 filled=0 gate_skip=0 stops=0 exits=0 eq=2412.62 eq_broker=2412.62 diff=+0.00 open_mtm_fibo=0.00 open_mtm_grid=0.00 eq_model=2412.62
+[poll] +4 бар (drop=13) bars_total=398489 filled=0 gate_skip=0 stops=0 exits=0 eq=2412.62 eq_broker=2412.62 diff=+0.00 open_mtm_fibo=0.00 open_mtm_grid=0.00 eq_model=2412.62
+[poll] +12 бар (drop=13) bars_total=398488 filled=0 gate_skip=0 stops=0 exits=0 eq=2412.62 eq_broker=2412.62 diff=+0.00 open_mtm_fibo=0.00 open_mtm_grid=0.00 eq_model=2412.62
+[poll] +36 бар (drop=13) bars_total=398511 filled=0 gate_skip=0 stops=0 exits=0 eq=2412.62 eq_broker=2412.62 diff=+0.00 open_mtm_fibo=0.00 open_mtm_grid=0.00 eq_model=2412.62
+[poll] +16 бар (drop=26) bars_total=398501 filled=0 gate_skip=0 stops=0 exits=0 eq=2412.62 eq_broker=2412.62 diff=+0.00 open_mtm_fibo=0.00 open_mtm_grid=0.00 eq_model=2412.62
+[poll] +36 бар (drop=26) bars_total=398511 filled=0 gate_skip=0 stops=0 exits=0 eq=2412.62 eq_broker=2412.62 diff=+0.00 open_mtm_fibo=0.00 open_mtm_grid=0.00 eq_model=2412.62
+[poll] +16 бар (drop=26) bars_total=398501 filled=0 gate_skip=0 stops=0 exits=0 eq=2412.62 eq_broker=2412.62 diff=+0.00 open_mtm_fibo=0.00 open_mtm_grid=0.00 eq_model=2412.62
+[poll] +36 бар (drop=26) bars_total=398511 filled=0 gate_skip=0 stops=0 exits=0 eq=2412.62 eq_broker=2412.62 diff=+0.00 open_mtm_fibo=0.00 open_mtm_grid=0.00 eq_model=2412.62
+[poll] +16 бар (drop=26) bars_total=398501 filled=0 gate_skip=0 stops=0 exits=0 eq=2412.62 eq_broker=2412.62 diff=+0.00 open_mtm_fibo=0.00 open_mtm_grid=0.00 eq_model=2412.62
+[poll] +36 бар (drop=39) bars_total=398498 filled=0 gate_skip=0 stops=0 exits=0 eq=2412.62 eq_broker=2412.62 diff=+0.00 open_mtm_fibo=0.00 open_mtm_grid=0.00 eq_model=2412.62
+[poll] +16 бар (drop=26) bars_total=398488 filled=0 gate_skip=0 stops=0 exits=0 eq=2412.62 eq_broker=2412.62 diff=+0.00 open_mtm_fibo=0.00 open_mtm_grid=0.00 eq_model=2412.62
+[poll] +36 бар (drop=26) bars_total=398498 filled=0 gate_skip=0 stops=0 exits=0 eq=2412.62 eq_broker=2412.62 diff=+0.00 open_mtm_fibo=0.00 open_mtm_grid=0.00 eq_model=2412.62
+[poll] +8 бар (drop=13) bars_total=398493 filled=0 gate_skip=0 stops=0 exits=0 eq=2412.62 eq_broker=2412.62 diff=+0.00 open_mtm_fibo=0.00 open_mtm_grid=0.00 eq_model=2412.62
+[poll] +8 бар (drop=13) bars_total=398488 filled=0 gate_skip=0 stops=0 exits=0 eq=2412.62 eq_broker=2412.62 diff=+0.00 open_mtm_fibo=0.00 open_mtm_grid=0.00 eq_model=2412.62
+[poll] +36 бар (drop=13) bars_total=398511 filled=0 gate_skip=0 stops=0 exits=0 eq=2412.62 eq_broker=2412.62 diff=+0.00 open_mtm_fibo=0.00 open_mtm_grid=0.00 eq_model=2412.62
+[poll] +16 бар (drop=26) bars_total=398501 filled=0 gate_skip=0 stops=0 exits=0 eq=2412.62 eq_broker=2412.62 diff=+0.00 open_mtm_fibo=0.00 open_mtm_grid=0.00 eq_model=2412.62
+[poll] +36 бар (drop=26) bars_total=398511 filled=0 gate_skip=0 stops=0 exits=0 eq=2412.62 eq_broker=2412.62 diff=+0.00 open_mtm_fibo=0.00 open_mtm_grid=0.00 eq_model=2412.62
+[poll] +16 бар (drop=26) bars_total=398501 filled=0 gate_skip=0 stops=0 exits=0 eq=2412.62 eq_broker=2412.62 diff=+0.00 open_mtm_fibo=0.00 open_mtm_grid=0.00 eq_model=2412.62
+[poll] +36 бар (drop=26) bars_total=398511 filled=0 gate_skip=0 stops=0 exits=0 eq=2412.62 eq_broker=2412.62 diff=+0.00 open_mtm_fibo=0.00 open_mtm_grid=0.00 eq_model=2412.62
+[poll] +16 бар (drop=26) bars_total=398501 filled=0 gate_skip=0 stops=0 exits=0 eq=2412.62 eq_broker=2412.62 diff=+0.00 open_mtm_fibo=0.00 open_mtm_grid=0.00 eq_model=2412.62
+[poll] +36 бар (drop=39) bars_total=398498 filled=0 gate_skip=0 stops=0 exits=0 eq=2412.62 eq_broker=2412.62 diff=+0.00 open_mtm_fibo=0.00 open_mtm_grid=0.00 eq_model=2412.62
+[poll] +16 бар (drop=26) bars_total=398488 filled=0 gate_skip=0 stops=0 exits=0 eq=2412.62 eq_broker=2412.62 diff=+0.00 open_mtm_fibo=0.00 open_mtm_grid=0.00 eq_model=2412.62
+[poll] +36 бар (drop=26) bars_total=398498 filled=0 gate_skip=0 stops=0 exits=0 eq=2412.62 eq_broker=2412.62 diff=+0.00 open_mtm_fibo=0.00 open_mtm_grid=0.00 eq_model=2412.62
+[poll] +16 бар (drop=13) bars_total=398501 filled=0 gate_skip=0 stops=0 exits=0 eq=2412.62 eq_broker=2412.62 diff=+0.00 open_mtm_fibo=0.00 open_mtm_grid=0.00 eq_model=2412.62
+[poll] +36 бар (drop=26) bars_total=398511 filled=0 gate_skip=0 stops=0 exits=0 eq=2412.62 eq_broker=2412.62 diff=+0.00 open_mtm_fibo=0.00 open_mtm_grid=0.00 eq_model=2412.62
+[poll] +16 бар (drop=26) bars_total=398501 filled=0 gate_skip=0 stops=0 exits=0 eq=2412.62 eq_broker=2412.62 diff=+0.00 open_mtm_fibo=0.00 open_mtm_grid=0.00 eq_model=2412.62
+[poll] +36 бар (drop=26) bars_total=398511 filled=0 gate_skip=0 stops=0 exits=0 eq=2412.62 eq_broker=2412.62 diff=+0.00 open_mtm_fibo=0.00 open_mtm_grid=0.00 eq_model=2412.62
+[poll] +16 бар (drop=26) bars_total=398501 filled=0 gate_skip=0 stops=0 exits=0 eq=2412.62 eq_broker=2412.62 diff=+0.00 open_mtm_fibo=0.00 open_mtm_grid=0.00 eq_model=2412.62
+[poll] +36 бар (drop=26) bars_total=398511 filled=0 gate_skip=0 stops=0 exits=0 eq=2412.62 eq_broker=2412.62 diff=+0.00 open_mtm_fibo=0.00 open_mtm_grid=0.00 eq_model=2412.62
+[poll] +16 бар (drop=26) bars_total=398501 filled=0 gate_skip=0 stops=0 exits=0 eq=2412.62 eq_broker=2412.62 diff=+0.00 open_mtm_fibo=0.00 open_mtm_grid=0.00 eq_model=2412.62
+[poll] +36 бар (drop=39) bars_total=398498 filled=0 gate_skip=0 stops=0 exits=0 eq=2412.62 eq_broker=2412.62 diff=+0.00 open_mtm_fibo=0.00 open_mtm_grid=0.00 eq_model=2412.62
+[poll] +16 бар (drop=26) bars_total=398488 filled=0 gate_skip=0 stops=0 exits=0 eq=2412.62 eq_broker=2412.62 diff=+0.00 open_mtm_fibo=0.00 open_mtm_grid=0.00 eq_model=2412.62
+[poll] +36 бар (drop=26) bars_total=398498 filled=0 gate_skip=0 stops=0 exits=0 eq=2412.62 eq_broker=2412.62 diff=+0.00 open_mtm_fibo=0.00 open_mtm_grid=0.00 eq_model=2412.62
+[poll] +16 бар (drop=13) bars_total=398501 filled=0 gate_skip=0 stops=0 exits=0 eq=2412.62 eq_broker=2412.62 diff=+0.00 open_mtm_fibo=0.00 open_mtm_grid=0.00 eq_model=2412.62
+[poll] +36 бар (drop=26) bars_total=398511 filled=0 gate_skip=0 stops=0 exits=0 eq=2412.62 eq_broker=2412.62 diff=+0.00 open_mtm_fibo=0.00 open_mtm_grid=0.00 eq_model=2412.62
+[poll] +16 бар (drop=26) bars_total=398501 filled=0 gate_skip=0 stops=0 exits=0 eq=2412.62 eq_broker=2412.62 diff=+0.00 open_mtm_fibo=0.00 open_mtm_grid=0.00 eq_model=2412.62
+[poll] +36 бар (drop=26) bars_total=398511 filled=0 gate_skip=0 stops=0 exits=0 eq=2412.62 eq_broker=2412.62 diff=+0.00 open_mtm_fibo=0.00 open_mtm_grid=0.00 eq_model=2412.62
+[poll] +16 бар (drop=26) bars_total=398501 filled=0 gate_skip=0 stops=0 exits=0 eq=2412.62 eq_broker=2412.62 diff=+0.00 open_mtm_fibo=0.00 open_mtm_grid=0.00 eq_model=2412.62
+[poll] +36 бар (drop=26) bars_total=398511 filled=0 gate_skip=0 stops=0 exits=0 eq=2412.62 eq_broker=2412.62 diff=+0.00 open_mtm_fibo=0.00 open_mtm_grid=0.00 eq_model=2412.62
+[poll] +16 бар (drop=26) bars_total=398501 filled=0 gate_skip=0 stops=0 exits=0 eq=2412.62 eq_broker=2412.62 diff=+0.00 open_mtm_fibo=0.00 open_mtm_grid=0.00 eq_model=2412.62
+[poll] +36 бар (drop=39) bars_total=398498 filled=0 gate_skip=0 stops=0 exits=0 eq=2412.62 eq_broker=2412.62 diff=+0.00 open_mtm_fibo=0.00 open_mtm_grid=0.00 eq_model=2412.62
+[poll] +16 бар (drop=26) bars_total=398488 filled=0 gate_skip=0 stops=0 exits=0 eq=2412.62 eq_broker=2412.62 diff=+0.00 open_mtm_fibo=0.00 open_mtm_grid=0.00 eq_model=2412.62
+[poll] +36 бар (drop=26) bars_total=398498 filled=0 gate_skip=0 stops=0 exits=0 eq=2412.62 eq_broker=2412.62 diff=+0.00 open_mtm_fibo=0.00 open_mtm_grid=0.00 eq_model=2412.62
+[poll] +16 бар (drop=13) bars_total=398501 filled=0 gate_skip=0 stops=0 exits=0 eq=2412.62 eq_broker=2412.62 diff=+0.00 open_mtm_fibo=0.00 open_mtm_grid=0.00 eq_model=2412.62
+[poll] +36 бар (drop=26) bars_total=398511 filled=0 gate_skip=0 stops=0 exits=0 eq=2412.62 eq_broker=2412.62 diff=+0.00 open_mtm_fibo=0.00 open_mtm_grid=0.00 eq_model=2412.62
+[poll] +16 бар (drop=26) bars_total=398501 filled=0 gate_skip=0 stops=0 exits=0 eq=2412.62 eq_broker=2412.62 diff=+0.00 open_mtm_fibo=0.00 open_mtm_grid=0.00 eq_model=2412.62
+[poll] +36 бар (drop=26) bars_total=398511 filled=0 gate_skip=0 stops=0 exits=0 eq=2412.62 eq_broker=2412.62 diff=+0.00 open_mtm_fibo=0.00 open_mtm_grid=0.00 eq_model=2412.62
+[poll] +16 бар (drop=26) bars_total=398501 filled=0 gate_skip=0 stops=0 exits=0 eq=2412.62 eq_broker=2412.62 diff=+0.00 open_mtm_fibo=0.00 open_mtm_grid=0.00 eq_model=2412.62
+[poll] +36 бар (drop=26) bars_total=398511 filled=0 gate_skip=0 stops=0 exits=0 eq=2412.62 eq_broker=2412.62 diff=+0.00 open_mtm_fibo=0.00 open_mtm_grid=0.00 eq_model=2412.62
+[poll] +16 бар (drop=26) bars_total=398501 filled=0 gate_skip=0 stops=0 exits=0 eq=2412.62 eq_broker=2412.62 diff=+0.00 open_mtm_fibo=0.00 open_mtm_grid=0.00 eq_model=2412.62
+[poll] +36 бар (drop=39) bars_total=398498 filled=0 gate_skip=0 stops=0 exits=0 eq=2412.62 eq_broker=2412.62 diff=+0.00 open_mtm_fibo=0.00 open_mtm_grid=0.00 eq_model=2412.62
+[poll] +16 бар (drop=26) bars_total=398488 filled=0 gate_skip=0 stops=0 exits=0 eq=2412.62 eq_broker=2412.62 diff=+0.00 open_mtm_fibo=0.00 open_mtm_grid=0.00 eq_model=2412.62
+[poll] +36 бар (drop=26) bars_total=398498 filled=0 gate_skip=0 stops=0 exits=0 eq=2412.62 eq_broker=2412.62 diff=+0.00 open_mtm_fibo=0.00 open_mtm_grid=0.00 eq_model=2412.62
+[poll] +16 бар (drop=13) bars_total=398501 filled=0 gate_skip=0 stops=0 exits=0 eq=2412.62 eq_broker=2412.62 diff=+0.00 open_mtm_fibo=0.00 open_mtm_grid=0.00 eq_model=2412.62
+[poll] +36 бар (drop=26) bars_total=398511 filled=0 gate_skip=0 stops=0 exits=0 eq=2412.62 eq_broker=2412.62 diff=+0.00 open_mtm_fibo=0.00 open_mtm_grid=0.00 eq_model=2412.62
+[poll] +16 бар (drop=26) bars_total=398501 filled=0 gate_skip=0 stops=0 exits=0 eq=2412.62 eq_broker=2412.62 diff=+0.00 open_mtm_fibo=0.00 open_mtm_grid=0.00 eq_model=2412.62
+[poll] +36 бар (drop=26) bars_total=398511 filled=0 gate_skip=0 stops=0 exits=0 eq=2412.62 eq_broker=2412.62 diff=+0.00 open_mtm_fibo=0.00 open_mtm_grid=0.00 eq_model=2412.62
+[poll] +16 бар (drop=26) bars_total=398501 filled=0 gate_skip=0 stops=0 exits=0 eq=2412.62 eq_broker=2412.62 diff=+0.00 open_mtm_fibo=0.00 open_mtm_grid=0.00 eq_model=2412.62
+[poll] +36 бар (drop=26) bars_total=398511 filled=0 gate_skip=0 stops=0 exits=0 eq=2412.62 eq_broker=2412.62 diff=+0.00 open_mtm_fibo=0.00 open_mtm_grid=0.00 eq_model=2412.62
+[poll] +16 бар (drop=26) bars_total=398501 filled=0 gate_skip=0 stops=0 exits=0 eq=2412.62 eq_broker=2412.62 diff=+0.00 open_mtm_fibo=0.00 open_mtm_grid=0.00 eq_model=2412.62
+[poll] +36 бар (drop=39) bars_total=398498 filled=0 gate_skip=0 stops=0 exits=0 eq=2412.62 eq_broker=2412.62 diff=+0.00 open_mtm_fibo=0.00 open_mtm_grid=0.00 eq_model=2412.62
+[poll] +16 бар (drop=26) bars_total=398488 filled=0 gate_skip=0 stops=0 exits=0 eq=2412.62 eq_broker=2412.62 diff=+0.00 open_mtm_fibo=0.00 open_mtm_grid=0.00 eq_model=2412.62
+[poll] +36 бар (drop=26) bars_total=398498 filled=0 gate_skip=0 stops=0 exits=0 eq=2412.62 eq_broker=2412.62 diff=+0.00 open_mtm_fibo=0.00 open_mtm_grid=0.00 eq_model=2412.62
+[poll] +16 бар (drop=13) bars_total=398501 filled=0 gate_skip=0 stops=0 exits=0 eq=2412.62 eq_broker=2412.62 diff=+0.00 open_mtm_fibo=0.00 open_mtm_grid=0.00 eq_model=2412.62
+[poll] +36 бар (drop=26) bars_total=398511 filled=0 gate_skip=0 stops=0 exits=0 eq=2412.62 eq_broker=2412.62 diff=+0.00 open_mtm_fibo=0.00 open_mtm_grid=0.00 eq_model=2412.62
+[poll] +16 бар (drop=26) bars_total=398501 filled=0 gate_skip=0 stops=0 exits=0 eq=2412.62 eq_broker=2412.62 diff=+0.00 open_mtm_fibo=0.00 open_mtm_grid=0.00 eq_model=2412.62
+[poll] +36 бар (drop=26) bars_total=398511 filled=0 gate_skip=0 stops=0 exits=0 eq=2412.62 eq_broker=2412.62 diff=+0.00 open_mtm_fibo=0.00 open_mtm_grid=0.00 eq_model=2412.62
+[poll] +16 бар (drop=26) bars_total=398501 filled=0 gate_skip=0 stops=0 exits=0 eq=2412.62 eq_broker=2412.62 diff=+0.00 open_mtm_fibo=0.00 open_mtm_grid=0.00 eq_model=2412.62
+[poll] +36 бар (drop=26) bars_total=398511 filled=0 gate_skip=0 stops=0 exits=0 eq=2412.62 eq_broker=2412.62 diff=+0.00 open_mtm_fibo=0.00 open_mtm_grid=0.00 eq_model=2412.62
+[poll] +16 бар (drop=26) bars_total=398501 filled=0 gate_skip=0 stops=0 exits=0 eq=2412.62 eq_broker=2412.62 diff=+0.00 open_mtm_fibo=0.00 open_mtm_grid=0.00 eq_model=2412.62
+[poll] +36 бар (drop=39) bars_total=398498 filled=0 gate_skip=0 stops=0 exits=0 eq=2412.62 eq_broker=2412.62 diff=+0.00 open_mtm_fibo=0.00 open_mtm_grid=0.00 eq_model=2412.62
+[poll] +16 бар (drop=26) bars_total=398488 filled=0 gate_skip=0 stops=0 exits=0 eq=2412.62 eq_broker=2412.62 diff=+0.00 open_mtm_fibo=0.00 open_mtm_grid=0.00 eq_model=2412.62
+[poll] +36 бар (drop=26) bars_total=398498 filled=0 gate_skip=0 stops=0 exits=0 eq=2412.62 eq_broker=2412.62 diff=+0.00 open_mtm_fibo=0.00 open_mtm_grid=0.00 eq_model=2412.62
+[poll] +16 бар (drop=13) bars_total=398501 filled=0 gate_skip=0 stops=0 exits=0 eq=2412.62 eq_broker=2412.62 diff=+0.00 open_mtm_fibo=0.00 open_mtm_grid=0.00 eq_model=2412.62
+[poll] +36 бар (drop=26) bars_total=398511 filled=0 gate_skip=0 stops=0 exits=0 eq=2412.62 eq_broker=2412.62 diff=+0.00 open_mtm_fibo=0.00 open_mtm_grid=0.00 eq_model=2412.62
+[poll] +16 бар (drop=26) bars_total=398501 filled=0 gate_skip=0 stops=0 exits=0 eq=2412.62 eq_broker=2412.62 diff=+0.00 open_mtm_fibo=0.00 open_mtm_grid=0.00 eq_model=2412.62
+[poll] +36 бар (drop=26) bars_total=398511 filled=0 gate_skip=0 stops=0 exits=0 eq=2412.62 eq_broker=2412.62 diff=+0.00 open_mtm_fibo=0.00 open_mtm_grid=0.00 eq_model=2412.62
+[poll] +16 бар (drop=26) bars_total=398501 filled=0 gate_skip=0 stops=0 exits=0 eq=2412.62 eq_broker=2412.62 diff=+0.00 open_mtm_fibo=0.00 open_mtm_grid=0.00 eq_model=2412.62
+[poll] +36 бар (drop=26) bars_total=398511 filled=0 gate_skip=0 stops=0 exits=0 eq=2412.62 eq_broker=2412.62 diff=+0.00 open_mtm_fibo=0.00 open_mtm_grid=0.00 eq_model=2412.62
+[poll] +16 бар (drop=26) bars_total=398501 filled=0 gate_skip=0 stops=0 exits=0 eq=2412.62 eq_broker=2412.62 diff=+0.00 open_mtm_fibo=0.00 open_mtm_grid=0.00 eq_model=2412.62
+[poll] +36 бар (drop=39) bars_total=398498 filled=0 gate_skip=0 stops=0 exits=0 eq=2412.62 eq_broker=2412.62 diff=+0.00 open_mtm_fibo=0.00 open_mtm_grid=0.00 eq_model=2412.62
+[poll] +16 бар (drop=26) bars_total=398488 filled=0 gate_skip=0 stops=0 exits=0 eq=2412.62 eq_broker=2412.62 diff=+0.00 open_mtm_fibo=0.00 open_mtm_grid=0.00 eq_model=2412.62
+[poll] +36 бар (drop=26) bars_total=398498 filled=0 gate_skip=0 stops=0 exits=0 eq=2412.62 eq_broker=2412.62 diff=+0.00 open_mtm_fibo=0.00 open_mtm_grid=0.00 eq_model=2412.62
+[poll] +16 бар (drop=13) bars_total=398501 filled=0 gate_skip=0 stops=0 exits=0 eq=2412.62 eq_broker=2412.62 diff=+0.00 open_mtm_fibo=0.00 open_mtm_grid=0.00 eq_model=2412.62
+[poll] +36 бар (drop=26) bars_total=398511 filled=0 gate_skip=0 stops=0 exits=0 eq=2412.62 eq_broker=2412.62 diff=+0.00 open_mtm_fibo=0.00 open_mtm_grid=0.00 eq_model=2412.62
+[poll] +16 бар (drop=26) bars_total=398501 filled=0 gate_skip=0 stops=0 exits=0 eq=2412.62 eq_broker=2412.62 diff=+0.00 open_mtm_fibo=0.00 open_mtm_grid=0.00 eq_model=2412.62
+[poll] +36 бар (drop=26) bars_total=398511 filled=0 gate_skip=0 stops=0 exits=0 eq=2412.62 eq_broker=2412.62 diff=+0.00 open_mtm_fibo=0.00 open_mtm_grid=0.00 eq_model=2412.62
+[poll] +16 бар (drop=26) bars_total=398501 filled=0 gate_skip=0 stops=0 exits=0 eq=2412.62 eq_broker=2412.62 diff=+0.00 open_mtm_fibo=0.00 open_mtm_grid=0.00 eq_model=2412.62
+[poll] +36 бар (drop=26) bars_total=398511 filled=0 gate_skip=0 stops=0 exits=0 eq=2412.62 eq_broker=2412.62 diff=+0.00 open_mtm_fibo=0.00 open_mtm_grid=0.00 eq_model=2412.62
+[poll] +16 бар (drop=26) bars_total=398501 filled=0 gate_skip=0 stops=0 exits=0 eq=2412.62 eq_broker=2412.62 diff=+0.00 open_mtm_fibo=0.00 open_mtm_grid=0.00 eq_model=2412.62
+[poll] +36 бар (drop=39) bars_total=398498 filled=0 gate_skip=0 stops=0 exits=0 eq=2412.62 eq_broker=2412.62 diff=+0.00 open_mtm_fibo=0.00 open_mtm_grid=0.00 eq_model=2412.62
+[poll] +16 бар (drop=26) bars_total=398488 filled=0 gate_skip=0 stops=0 exits=0 eq=2412.62 eq_broker=2412.62 diff=+0.00 open_mtm_fibo=0.00 open_mtm_grid=0.00 eq_model=2412.62
+[poll] +36 бар (drop=26) bars_total=398498 filled=0 gate_skip=0 stops=0 exits=0 eq=2412.62 eq_broker=2412.62 diff=+0.00 open_mtm_fibo=0.00 open_mtm_grid=0.00 eq_model=2412.62
+[poll] +16 бар (drop=13) bars_total=398501 filled=0 gate_skip=0 stops=0 exits=0 eq=2412.62 eq_broker=2412.62 diff=+0.00 open_mtm_fibo=0.00 open_mtm_grid=0.00 eq_model=2412.62
+[poll] +36 бар (drop=26) bars_total=398511 filled=0 gate_skip=0 stops=0 exits=0 eq=2412.62 eq_broker=2412.62 diff=+0.00 open_mtm_fibo=0.00 open_mtm_grid=0.00 eq_model=2412.62
+[poll] +16 бар (drop=26) bars_total=398501 filled=0 gate_skip=0 stops=0 exits=0 eq=2412.62 eq_broker=2412.62 diff=+0.00 open_mtm_fibo=0.00 open_mtm_grid=0.00 eq_model=2412.62
+[poll] +36 бар (drop=26) bars_total=398511 filled=0 gate_skip=0 stops=0 exits=0 eq=2412.62 eq_broker=2412.62 diff=+0.00 open_mtm_fibo=0.00 open_mtm_grid=0.00 eq_model=2412.62
+[poll] +8 бар (drop=0) bars_total=398519 filled=0 gate_skip=0 stops=0 exits=0 eq=2412.62 eq_broker=2412.62 diff=+0.00 open_mtm_fibo=0.00 open_mtm_grid=0.00 eq_model=2412.62
+[cold-start] счёт пуст → модель с нуля (1797036653)
+[cold-start] start_ts=1797036653 eq_offset=+12.62 (eq = баланс брокера + PnL после старта)
+fibretr-live: pairs=13 bars_total=395798 epoch=2026-01-01 START=2400.0 REINV=1.0 CAP=20.0 SLIP=0.0001 LEV=40.0 MAXLEV=15.0 exec=LIVE
+[poll-seed] seen метим последний бар каждой из 13 пар
+[mt5] стартовый sync выполнен filled=0 gate_skip=0 stops=0 exits=0 eq=2412.62 eq_broker=2412.62 diff=+0.00 open_mtm_fibo=0.00 open_mtm_grid=0.00 eq_model=2412.62
+[cold-start] счёт пуст → модель с нуля (1797047259)
+[cold-start] start_ts=1797047259 eq_offset=+12.62 (eq = баланс брокера + PnL после старта)
+fibretr-live: pairs=13 bars_total=393510 epoch=2026-01-01 START=2400.0 REINV=1.0 CAP=20.0 SLIP=0.0001 LEV=40.0 MAXLEV=15.0 exec=LIVE
+[poll-seed] seen метим последний бар каждой из 13 пар
+[mt5] стартовый sync выполнен filled=0 gate_skip=0 stops=0 exits=0 eq=2412.62 eq_broker=2412.62 diff=+0.00 open_mtm_fibo=0.00 open_mtm_grid=0.00 eq_model=2412.62
+[cold-start] счёт пуст → модель с нуля (1797047467)
+[cold-start] start_ts=1797047467 eq_offset=+12.62 (eq = баланс брокера + PnL после старта)
+fibretr-live: pairs=13 bars_total=393458 epoch=2026-01-01 START=2400.0 REINV=1.0 CAP=20.0 SLIP=0.0001 LEV=40.0 MAXLEV=15.0 exec=LIVE
+[poll-seed] seen метим последний бар каждой из 13 пар
+[mt5] стартовый sync выполнен filled=0 gate_skip=0 stops=0 exits=0 eq=2412.62 eq_broker=2412.62 diff=+0.00 open_mtm_fibo=0.00 open_mtm_grid=0.00 eq_model=2412.62
+[cold-start] счёт пуст → модель с нуля (1797064600)
+[cold-start] start_ts=1797064600 eq_offset=+12.62 (eq = баланс брокера + PnL после старта)
+fibretr-live: pairs=13 bars_total=389753 epoch=2026-01-01 START=2400.0 REINV=1.0 CAP=20.0 SLIP=0.0001 LEV=40.0 MAXLEV=15.0 SPREAD=1.0 SWAP=1 MINSD=3.0 XHOLD=1440 RF=0.04 RG=0.0 trail=0.25/0.3 exec=LIVE
+[poll-seed] seen метим последний бар каждой из 13 пар
+[mt5] стартовый sync выполнен filled=0 gate_skip=0 stops=0 exits=0 eq=2412.62 eq_broker=2412.62 diff=+0.00 open_mtm_fibo=0.00 open_mtm_grid=0.00 eq_model=2412.62
+[cold-start] счёт пуст → модель с нуля (1797128553)
+[cold-start] start_ts=1797128553 eq_offset=+12.62 (eq = баланс брокера + PnL после старта)
+fibretr-live: pairs=13 bars_total=376320 epoch=2026-01-01 START=2400.0 REINV=1.0 CAP=20.0 SLIP=0.0001 LEV=40.0 MAXLEV=15.0 SPREAD=1.0 SWAP=1 MINSD=3.0 XHOLD=1440 RF=0.04 RG=0.0 trail=0.25/0.3 exec=LIVE
+[poll-seed] seen метим последний бар каждой из 13 пар
+[mt5] стартовый sync выполнен filled=0 gate_skip=0 stops=0 exits=0 eq=2412.62 eq_broker=2412.62 diff=+0.00 open_mtm_fibo=0.00 open_mtm_grid=0.00 eq_model=2412.62
+[cold-start] счёт пуст → модель с нуля (1797133543)
+[cold-start] start_ts=1797133543 eq_offset=+12.62 (eq = баланс брокера + PnL после старта)
+fibretr-live: pairs=13 bars_total=375241 epoch=2026-01-01 START=2400.0 REINV=1.0 CAP=20.0 SLIP=0.0001 LEV=40.0 MAXLEV=15.0 SPREAD=1.0 SWAP=1 MINSD=3.0 XHOLD=1440 RF=0.04 RG=0.0 trail=0.25/0.3 exec=LIVE
+[poll-seed] seen метим последний бар каждой из 13 пар
+[mt5] стартовый sync выполнен filled=0 gate_skip=0 stops=0 exits=0 eq=2412.62 eq_broker=2412.62 diff=+0.00 open_mtm_fibo=0.00 open_mtm_grid=0.00 eq_model=2412.62

@@ -1,0 +1,17 @@
+== K=0 STOPX=0 17:34
+K=0 STOPX=0 PORTFOLIO fibo=0.003 grid=0.0015 PRIO=fibo YEAR=2026: filled=3616 gate_skip=64 stops=297 exits=3319 WR=59.2% ret=+1043.9% MaxDD=-11.18% DDhl=-13.74% max_util=100%
+== K=20 STOPX=0 17:39
+K=20 STOPX=0 PORTFOLIO fibo=0.003 grid=0.0015 PRIO=fibo YEAR=2026: filled=3400 gate_skip=280 stops=272 exits=3128 WR=59.5% ret=+944.5% MaxDD=-9.06% DDhl=-10.40% max_util=50% maxlev=20
+== K=15 STOPX=0 17:45
+K=15 STOPX=0 PORTFOLIO fibo=0.003 grid=0.0015 PRIO=fibo YEAR=2026: filled=3180 gate_skip=500 stops=246 exits=2934 WR=59.8% ret=+829.0% MaxDD=-7.64% DDhl=-8.81% max_util=38% maxlev=15
+== K=12 STOPX=0 17:50
+K=12 STOPX=0 PORTFOLIO fibo=0.003 grid=0.0015 PRIO=fibo YEAR=2026: filled=2962 gate_skip=718 stops=232 exits=2730 WR=59.8% ret=+674.5% MaxDD=-7.32% DDhl=-8.52% max_util=30% maxlev=12
+== K=10 STOPX=0 17:55
+K=10 STOPX=0 PORTFOLIO fibo=0.003 grid=0.0015 PRIO=fibo YEAR=2026: filled=2749 gate_skip=931 stops=209 exits=2540 WR=59.8% ret=+544.5% MaxDD=-7.55% DDhl=-8.74% max_util=25% maxlev=10
+== K=20 STOPX=1 18:00
+K=20 STOPX=1 PORTFOLIO fibo=0.003 grid=0.0015 PRIO=fibo YEAR=2026: filled=3415 gate_skip=265 stops=301 exits=3114 WR=58.9% ret=+601.4% MaxDD=-14.94% DDhl=-14.87% max_util=50% maxlev=20
+== K=15 STOPX=1 18:06
+K=15 STOPX=1 PORTFOLIO fibo=0.003 grid=0.0015 PRIO=fibo YEAR=2026: filled=3209 gate_skip=471 stops=277 exits=2932 WR=59.0% ret=+555.4% MaxDD=-11.55% DDhl=-12.70% max_util=38% maxlev=15
+== K=12 STOPX=1 18:11
+K=12 STOPX=1 PORTFOLIO fibo=0.003 grid=0.0015 PRIO=fibo YEAR=2026: filled=2966 gate_skip=714 stops=252 exits=2714 WR=59.4% ret=+475.7% MaxDD=-10.31% DDhl=-11.47% max_util=30% maxlev=12
+== DONE 18:16

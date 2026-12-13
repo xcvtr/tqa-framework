@@ -1,0 +1,28 @@
+DBGTOP i=11250 2026-01-14 12:30:00 deq=-4.83% eq=114210->108696 mu=53473 emod=114180 lev=19.68x nom=2138905 op=7 per={'gbpchf': -5532, 'chfjpy': 48}
+DBGTOP i=16159 2026-01-20 00:19:00 deq=-3.90% eq=116477->111935 mu=-0 emod=111005 lev=-0.00x nom=0 op=0 per={}
+DBGTOP i=39150 2026-02-11 05:30:00 deq=-3.46% eq=174794->168747 mu=62828 emod=171520 lev=14.89x nom=2513127 op=13 per={'usdjpy': -1738, 'gbpjpy': -895, 'audjpy': 133, 'eurjpy': 1275}
+DBGTOP i=57750 2026-03-02 09:30:00 deq=-4.65% eq=266140->253759 mu=26713 emod=266140 lev=4.21x nom=1068504 op=1 per={'gbpchf': -12381}
+DBGTOP i=61930 2026-03-05 07:10:00 deq=-3.95% eq=314048->301653 mu=47703 emod=296088 lev=6.33x nom=1908139 op=1 per={'eurusd': 4472}
+DBGTOP i=66972 2026-03-10 21:12:00 deq=-4.76% eq=346444->329948 mu=-0 emod=328001 lev=-0.00x nom=0 op=0 per={}
+DBGTOP i=77730 2026-03-20 10:30:00 deq=-4.32% eq=395771->378679 mu=72258 emod=393536 lev=7.63x nom=2890306 op=3 per={'gbpchf': -17031, 'gbpusd': 844, 'usdjpy': 1330}
+DBGTOP i=78840 2026-03-23 07:00:00 deq=-5.65% eq=421823->398003 mu=90204 emod=421823 lev=9.07x nom=3608171 op=2 per={'eurusd': -23820}
+DBGTOP i=112965 2026-04-24 07:45:00 deq=-3.49% eq=532791->514175 mu=280786 emod=532791 lev=21.84x nom=11231448 op=2 per={'usdcad': -18616}
+DBGTOP i=146317 2026-05-27 21:37:00 deq=-8.02% eq=804952->740427 mu=753818 emod=804952 lev=40.72x nom=30152732 op=2 per={'gbpjpy': -64525}
+DBGTOP i=146790 2026-05-28 05:30:00 deq=-3.78% eq=816371->785529 mu=451191 emod=816371 lev=22.98x nom=18047641 op=5 per={'usdchf': -11543, 'gbpusd': -11449, 'gbpjpy': -7850}
+DBGTOP i=146805 2026-05-28 05:45:00 deq=-5.80% eq=804125->757485 mu=653565 emod=804125 lev=34.51x nom=26142619 op=6 per={'usdcad': -17813, 'eurjpy': -11606, 'usdchf': -10715, 'gbpjpy': -5261, 'audjpy': -1244}
+DBGTOP i=146835 2026-05-28 06:15:00 deq=-6.18% eq=787275->738612 mu=474495 emod=787275 lev=25.70x nom=18979801 op=5 per={'eurusd': -35762, 'eurjpy': -6942, 'gbpjpy': -5958}
+DBGTOP i=155430 2026-06-05 07:30:00 deq=-5.91% eq=737773->694162 mu=189386 emod=737773 lev=10.91x nom=7575433 op=5 per={'eurusd': -10996, 'usdchf': -10285, 'eurjpy': -9717, 'gbpusd': -8365, 'usdcad': -4248}
+DBGTOP i=155730 2026-06-05 12:30:00 deq=-10.81% eq=718018->640400 mu=239067 emod=718018 lev=14.93x nom=9562695 op=2 per={'eurusd': -41989, 'eurjpy': -35630}
+DBGTOP i=168120 2026-06-18 07:00:00 deq=-5.23% eq=771357->731037 mu=304744 emod=771357 lev=16.67x nom=12189778 op=3 per={'gbpjpy': -23512, 'gbpusd': -16807}
+DBGTOP i=183143 2026-07-02 21:23:00 deq=-3.30% eq=945893->914637 mu=28950 emod=911599 lev=1.27x nom=1157993 op=3 per={'gbpusd': -437, 'audusd': -233}
+DBGTOP i=211239 2026-07-30 17:39:00 deq=-3.81% eq=1137143->1093830 mu=222281 emod=1120472 lev=8.13x nom=8891236 op=25 per={'audjpy': -4814, 'gbpjpy': -4687, 'eurjpy': -3398, 'chfjpy': -3228, 'usdjpy': -2781}
+DBGTOP i=220085 2026-08-10 01:05:00 deq=-5.23% eq=1181021->1119229 mu=288407 emod=1181021 lev=10.31x nom=11536281 op=4 per={'chfjpy': -61792}
+DBGTOP i=242907 2026-09-01 01:00:00 deq=-4.36% eq=1365130->1305592 mu=556365 emod=1365130 lev=17.05x nom=22254599 op=2 per={'audusd': -30726, 'eurusd': -28812}
+DBGTOP i=261339 2026-09-18 02:56:00 deq=-3.21% eq=1996186->1932161 mu=693805 emod=1802701 lev=14.36x nom=27752194 op=13 per={'chfjpy': -13008, 'gbpjpy': -12197, 'usdjpy': 40834, 'audjpy': 52330, 'eurjpy': 61502}
+DBGTOP i=274179 2026-10-01 07:15:00 deq=-10.77% eq=2171484->1937717 mu=1069196 emod=2000000 lev=22.07x nom=42767836 op=12 per={'gbpchf': -205889, 'usdjpy': -7323, 'chfjpy': -5192, 'nzdusd': 10685}
+DBGTOP i=278360 2026-10-06 07:45:00 deq=-3.23% eq=2331746->2256317 mu=999881 emod=2000000 lev=17.73x nom=39995235 op=4 per={'usdcad': -78512, 'gbpchf': 9677, 'eurusd': 58838}
+DBGTOP i=287378 2026-10-14 18:00:00 deq=-3.34% eq=2531980->2447420 mu=1309811 emod=2000000 lev=21.41x nom=52392434 op=23 per={'usdjpy': -95226, 'nzdusd': -14070, 'gbpusd': -9982, 'eurjpy': -2555, 'audusd': 3728}
+DBGTOP i=287427 2026-10-14 18:49:00 deq=-3.71% eq=2514659->2421320 mu=552913 emod=2000000 lev=9.13x nom=22116509 op=17 per={'gbpusd': -13121, 'eurjpy': -7510, 'audusd': 1332, 'usdjpy': 5702, 'gbpjpy': 11350}
+DBGTOP i=287520 2026-10-14 20:22:00 deq=-3.16% eq=2489986->2411230 mu=552913 emod=2000000 lev=9.17x nom=22116509 op=17 per={'gbpusd': -12684, 'eurjpy': -7221, 'audusd': 1973, 'usdjpy': 4448, 'gbpjpy': 8956}
+DBGTOP i=335744 2026-12-02 07:30:00 deq=-3.71% eq=3527921->3396963 mu=971304 emod=2000000 lev=11.44x nom=38852172 op=4 per={'gbpchf': -78911, 'usdchf': -52047}
+PORTFOLIO fibo=0.003 grid=0.0015 PRIO=fibo YEAR=2026: filled=3415 gate_skip=47 stops=612 exits=2803 WR=54.5% ret=+3391.0% MaxDD=-22.50% max_util=99%

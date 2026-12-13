@@ -1,0 +1,5 @@
+{'year': 2022, 'signals': 4171, 'pct_reaching_70': 12.3, 'med_max_retr': 0.306, 'mean_stop_pct': 0.281, 'med_stop_pct': 0.242, 'p25_stop': 0.182}
+{'year': 2023, 'signals': 4562, 'pct_reaching_70': 12.0, 'med_max_retr': 0.286, 'mean_stop_pct': 0.222, 'med_stop_pct': 0.199, 'p25_stop': 0.148}
+{'year': 2024, 'signals': 3896, 'pct_reaching_70': 18.5, 'med_max_retr': 0.337, 'mean_stop_pct': 0.212, 'med_stop_pct': 0.177, 'p25_stop': 0.13}
+{'year': 2025, 'signals': 3611, 'pct_reaching_70': 16.0, 'med_max_retr': 0.329, 'mean_stop_pct': 0.203, 'med_stop_pct': 0.179, 'p25_stop': 0.135}
+{'year': 2026, 'signals': 3688, 'pct_reaching_70': 8.2, 'med_max_retr': 0.305, 'mean_stop_pct': 0.171, 'med_stop_pct': 0.149, 'p25_stop': 0.106}

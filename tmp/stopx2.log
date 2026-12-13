@@ -1,0 +1,2 @@
+PORTFOLIO fibo=0.003 grid=0.0015 PRIO=fibo YEAR=2026: filled=3062 gate_skip=400 stops=571 exits=2491 WR=54.3% ret=+175.6% MaxDD=-39.94% DDhl=-40.17% max_util=38% maxlev=15
+PORTFOLIO fibo=0.003 grid=0.0015 PRIO=fibo YEAR=2026: filled=2856 gate_skip=606 stops=529 exits=2327 WR=54.7% ret=+151.4% MaxDD=-37.25% DDhl=-37.49% max_util=30% maxlev=12

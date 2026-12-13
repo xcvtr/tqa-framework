@@ -1,0 +1,8 @@
+== MAXLEV=0
+ENG  : filled=3619 gate_skip=61 stops=329 exits=3290 eq=1003996.16 eq_broker=n/a open_mtm_fibo=0.00 open_mtm_grid=0.00 eq_model=1003996.16
+ENG  spnl fibo=653806 grid=250190   => закрытых всего=903996  +START=100000
+REF  : PORTFOLIO fibo=0.003 grid=0.0015 PRIO=fibo YEAR=2026: filled=3619 gate_skip=61 stops=329 exits=3290 WR=58.7% ret=+904.3% MaxDD=-11.44% DDhl=-14.22% max_util=100% |   вклад ftot=$903996: fibo $653806 (72.3%) | grid $250190 (27.7%) [закрыто fibo $653806 grid $250190 | MTM fibo $0 grid $0]
+== MAXLEV=15
+ENG  : filled=3201 gate_skip=479 stops=277 exits=2924 eq=829958.29 eq_broker=n/a open_mtm_fibo=0.00 open_mtm_grid=0.00 eq_model=829958.29
+ENG  spnl fibo=560245 grid=169713   => закрытых всего=729958  +START=100000
+REF  : PORTFOLIO fibo=0.003 grid=0.0015 PRIO=fibo YEAR=2026: filled=3201 gate_skip=479 stops=277 exits=2924 WR=59.0% ret=+730.2% MaxDD=-7.64% DDhl=-8.81% max_util=38% maxlev=15 |   вклад ftot=$729958: fibo $560245 (76.8%) | grid $169713 (23.2%) [закрыто fibo $560245 grid $169713 | MTM fibo $0 grid $0]

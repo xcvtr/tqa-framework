@@ -1,0 +1,18 @@
+pairs cfg: True 13 13
+REF grid 338103 tr 3680
+ENG raw trades 3680
+ENG grid 338105 same as REF: False
+REF uniq 3436 ENG uniq 3436 общих 0
+только в REF 3680 только в ENG 3680
+  REF-only 1 ('fibo', 'eurjpy', 0, 184.0043, 183.83, None, False)
+  REF-only 1 ('fibo', 'usdchf', 0, 0.79021, 0.79395, None, True)
+  REF-only 3 ('grid', 'eurusd', 0, 1.174763, 1.175787, 1.173178, True)
+  REF-only 1 ('grid', 'eurgbp', 0, 0.872255, 0.872729, 0.87148, True)
+  REF-only 1 ('grid', 'eurgbp', 0, 0.872238, 0.872712, 0.871428, True)
+  ENG-only 1 ('fibo', 'eurusd', 1767790800, 1.169146, 1.16983, 0.0, True)
+  ENG-only 1 ('fibo', 'eurusd', 1767790800, 1.168753, 1.16941, 0.0, True)
+  ENG-only 1 ('fibo', 'eurusd', 1768204800, 1.16584, 1.16207, 0.0, False)
+  ENG-only 1 ('fibo', 'eurusd', 1768204800, 1.1664, 1.16207, 0.0, False)
+  ENG-only 1 ('fibo', 'eurusd', 1768204800, 1.16675, 1.16207, 0.0, False)
+fibo REF 2848 ENG 2848 same-seq: False
+grid REF 832 ENG 832 same-seq: False

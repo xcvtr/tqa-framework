@@ -1,0 +1,11 @@
+REF grid 338119 tr 3680
+ENG grid 338121
+в ENG лишние 2 ['2026-12-03 23:49:00', '2026-12-03 23:50:00']
+в REF лишние 0 []
+REF: tr=3680 i1<=i0=218 en<=0=0
+ENG: tr=3680 i1<=i0=218 en<=0=0
+Traceback (most recent call last):
+  File "/home/user/projects/tqa-f/tmp/parity_trades2.py", line 72, in <module>
+    for t in tr: kr.setdefault((t[0], t[1], int(grid[t[2]])), []).append(t)
+                                                ~~~~^^^^^^
+IndexError: index 338119 is out of bounds for axis 0 with size 338119

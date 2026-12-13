@@ -1,0 +1,8 @@
+PORTFOLIO fibo=0.003 grid=0.0015 PRIO=fibo YEAR=2026: filled=3218 gate_skip=40 stops=553 exits=2663 WR=54.4% ret=+2556.8% MaxDD=-28.50% max_util=100% dstop=0.030 halts=14
+  вклад ftot=$2618505: fibo $2391709 (91.3%) | grid $226796 (8.7%) [закрыто fibo $2398277 grid $226796 | MTM fibo $-6568 grid $0]
+PORTFOLIO fibo=0.003 grid=0.0015 PRIO=fibo YEAR=2026: filled=3339 gate_skip=47 stops=586 exits=2751 WR=54.3% ret=+2763.4% MaxDD=-29.87% max_util=100% dstop=0.040 halts=8
+  вклад ftot=$2829972: fibo $2548730 (90.1%) | grid $281242 (9.9%) [закрыто fibo $2555298 grid $281242 | MTM fibo $-6568 grid $0]
+PORTFOLIO fibo=0.003 grid=0.0015 PRIO=fibo YEAR=2026: filled=3393 gate_skip=47 stops=607 exits=2784 WR=54.5% ret=+2962.2% MaxDD=-29.87% max_util=100% dstop=0.050 halts=5
+  вклад ftot=$3033356: fibo $2717620 (89.6%) | grid $315736 (10.4%) [закрыто fibo $2724188 grid $315736 | MTM fibo $-6568 grid $0]
+PORTFOLIO fibo=0.003 grid=0.0015 PRIO=fibo YEAR=2026: filled=3395 gate_skip=47 stops=608 exits=2785 WR=54.4% ret=+2931.7% MaxDD=-29.87% max_util=100% dstop=0.060 halts=4
+  вклад ftot=$3002211: fibo $2689262 (89.6%) | grid $312949 (10.4%) [закрыто fibo $2695830 grid $312949 | MTM fibo $-6568 grid $0]

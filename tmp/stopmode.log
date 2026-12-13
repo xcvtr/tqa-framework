@@ -1,0 +1,9 @@
+== STOPMODE=close
+PORTFOLIO fibo=0.003 grid=0.0015 PRIO=fibo YEAR=2026: filled=3201 gate_skip=479 stops=277 exits=2924 WR=59.0% ret=+730.2% MaxDD=-7.64% DDhl=-8.81% max_util=38% maxlev=15
+  вклад ftot=$729958: fibo $560245 (76.8%) | grid $169713 (23.2%) [закрыто fibo $560245 grid $169713 | MTM fibo $0 grid $0]
+== STOPMODE=touch
+PORTFOLIO fibo=0.003 grid=0.0015 PRIO=fibo YEAR=2026: filled=3201 gate_skip=479 stops=277 exits=2924 WR=59.0% ret=+730.2% MaxDD=-7.64% DDhl=-8.81% max_util=38% maxlev=15
+  вклад ftot=$729958: fibo $560245 (76.8%) | grid $169713 (23.2%) [закрыто fibo $560245 grid $169713 | MTM fibo $0 grid $0]
+== STOPMODE=x
+PORTFOLIO fibo=0.003 grid=0.0015 PRIO=fibo YEAR=2026: filled=3209 gate_skip=471 stops=277 exits=2932 WR=59.0% ret=+555.4% MaxDD=-11.55% DDhl=-12.70% max_util=38% maxlev=15
+  вклад ftot=$555136: fibo $407744 (73.4%) | grid $147392 (26.6%) [закрыто fibo $407744 grid $147392 | MTM fibo $0 grid $0]

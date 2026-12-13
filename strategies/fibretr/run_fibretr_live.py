@@ -513,7 +513,18 @@ class LiveEngine:
                 if mu + nom / self.LEV > emod:
                     self.cnt["skip"] += 1; continue
                 mu += nom / self.LEV
-                op.append([strat, pair, i1, slip_en(short, en, pair), st, ex, short, nom,
+                _en0 = slip_en(short, en, pair)
+                # стоп в БАРЕ ВХОДА (как эталон): бар i мог пробить st сразу после фила
+                if ((pxl[pair][i] <= st) if not short else (pxh[pair][i] >= st)):
+                    pnl = nom * close_pnl(short, _en0, slip_px(short, st))
+                    eq += pnl; self.spnl[strat] += pnl
+                    self.cnt["stops"] += 1; mu -= nom / self.LEV
+                    if hasattr(self, "_exits"):
+                        self._exits.append((strat, pair, _eid(strat, pair, short, en, int(t[2])),
+                                            round(st, 8), round(pnl, 4), round(nom, 2),
+                                            round(_en0, 5), round(st, 5), int(i), int(i1)))
+                    continue
+                op.append([strat, pair, i1, _en0, st, ex, short, nom,
                            abs(st - en), 0.0, 0.0, int(t[2]), int(grid[t[2]])])  # 8=sdpx,9=best,10=фил,11=i0,12=ts входа
                 # вход уже когда-то видели открытым в live -> берём его факт. цену (иначе при
                 # закрытии в реплее PnL посчитается от модельной и дрейф копится по спреду/сделку)

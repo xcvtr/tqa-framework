@@ -300,6 +300,15 @@ def sim(P,RF,RG,symcap=0.0):
                 if nom>room: nom=room; scal+=1
             if mu+nom/LEV>emod*UTIL: skip+=1; continue
             mu+=nom/LEV; pexp[pair]=pexp.get(pair,0.0)+nom; e_=slip_en(short,en,pair)
+            # стоп в БАРЕ ВХОДА: лимитка исполнена по en внутри бара i, но бар мог пробить st.
+            # Проверяем сразу (иначе модель «переживает» стоп до следующего бара — look-ahead).
+            if (pxl[pair][i]<=st) if not short else (pxh[pair][i]>=st):
+                pnl=nom*close_pnl(short,e_,slip_px(short,st))
+                eq+=pnl; spnl[strat]+=pnl; wins+=pnl>0; lost+=pnl<0
+                mu-=nom/LEV; pexp[pair]-=nom; stophits+=1
+                if _td is not None:
+                    _td.append((strat,pair,int(grid[i]),float(e_),float(st),float(st),int(short),float(nom),float(pnl),'stop0',ps))
+                continue
             op.append([strat,pair,i1,e_,st,ex,short,nom,ps,abs(st-en),0.0,int(grid[i])])  # 9=sdpx,10=best,11=ts входа (своп)
             if _td is not None: _td.append((strat,pair,int(grid[i]),float(e_),float(st),0.0,int(short),float(nom),0.0,'open',ps))
             fil+=1

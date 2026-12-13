@@ -110,3 +110,21 @@ REF  : filled=878 gate_skip=774 stops=337 exits=541 ftot 518453
    чтобы live мог торговать канон. Мост: `TRADE_ACTION_PENDING`, OCO-снятие брата.
 2. Решить, чинить ли стоп в баре входа в бэктесте (канон станет честнее: DD ~17%).
 3. Дубли CH: 10.6M, ~0.9% минут с разными OHLC (недетерминизм `load_ticker_bars`).
+
+## Pending-лимитки в мосте (сделано)
+
+До этого мост умел только рыночные входы (`TRADE_ACTION_DEAL`), т.е. live не воспроизводил бэктест (вход по lvl).
+
+**Мост** (`~/.hermes/scripts/mt5_bridge.py`, деплой `docker cp mt5:/app/engine/`):
+- `type='LIMIT'`: `TRADE_ACTION_PENDING` + `BUY_LIMIT/SELL_LIMIT`, цена `entry`, SL из `sl_price`/`sl_pips`, `comment=TQA-<ref>`, дедуп по ref, отказ если цена уже за уровнем.
+- `type='CANCEL'`: `TRADE_ACTION_REMOVE` по ticket или ref.
+- sweep: pending `TQA-*` старше `LIMIT_TTL_HOURS` (24ч) снимаются как сироты.
+- БД: `fx_top.mt5_signals` + колонки `expires_at`, `sl_price`.
+
+**Коннектор** `tqa_f/connector/exchange_mt5.py`: `place_limit()`, `cancel_limit()` (INSERT сигнала в fx_top.mt5_signals).
+
+**Research** `fibretr_mtm_amp.pending_events()`: события на последнем баре без касания → (pair, te, lvl, stop, sess_end, short). В `detect()` добавлен `allow_open_end` (live: сессия ещё идёт, баров после t нет).
+
+**Движок** `LiveEngine`: `self.pending`, `_pending_trades()`, в `sync()` — постановка лимиток (с кэпом room=MAXLEV·eq), дедуп `_sent_lim`, отмена когда позиция открылась/сессия кончилась.
+
+**Проверено:** паритет PASS (878/774/337/541, spnl 518453); юнит-тест sync: LIMIT → дедуп → CANCEL; сервис active, ошибок в логе нет. Реальная постановка — в понедельник (рынок закрыт).

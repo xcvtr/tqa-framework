@@ -208,7 +208,12 @@ def detect(bars: list[dict], config: dict) -> list[dict]:
         end_pos = int(np.searchsorted(ts, int(end_dt.replace(tzinfo=timezone.utc).timestamp()),
                                       side='left')) - 1
         if end_pos <= t:
-            continue
+            # live: баров после t ещё нет (срез обрезан 'сейчас'); сессия ещё идёт
+            if not p.get('allow_open_end'):
+                continue
+            _tdt = _to_dt(bars[t].get('ts'))
+            if _tdt is None or end_dt <= _tdt:
+                continue
         L = int(best_L)
         d = 'LONG' if cl[t] >= op[t - L + 1] else 'SHORT'
         hh = float(np.max(hi[t - L + 1:t + 1]))

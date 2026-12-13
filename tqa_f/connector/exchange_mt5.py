@@ -138,6 +138,32 @@ class ExchangeMT5(ExchangeBase):
             c.commit()
         return True
 
+
+    # ── pending-лимитка (канон fibretr: вход по уровню отката) ──
+    def place_limit(self, signal: Signal, quantity: float, expires_at=None) -> bool:
+        sig_id = str(uuid.uuid4())
+        ref = getattr(signal, "strategy", "") or None
+        with self._conn() as c:
+            with c.cursor() as cur:
+                cur.execute(
+                    """INSERT INTO fx_top.mt5_signals (id, type, action, symbol, entry, sl_pips, tp_pips, lot_size, ref, expires_at)
+                       VALUES (%s, 'LIMIT', %s, %s, %s, 0, 0, %s, %s, %s)""",
+                    (sig_id, "BUY" if signal.direction == "LONG" else "SELL",
+                     signal.symbol, float(signal.price), quantity, ref, expires_at))
+            c.commit()
+        return True
+
+    def cancel_limit(self, symbol: str, ref: str) -> bool:
+        sig_id = str(uuid.uuid4())
+        with self._conn() as c:
+            with c.cursor() as cur:
+                cur.execute(
+                    """INSERT INTO fx_top.mt5_signals (id, type, action, symbol, entry, sl_pips, tp_pips, lot_size, ref)
+                       VALUES (%s, 'CANCEL', 'BUY', %s, 0, 0, 0, 0, %s)""",
+                    (sig_id, symbol, ref))
+            c.commit()
+        return True
+
     def get_balance(self) -> float:
         # realized balance (без плавающего) — якорь для eq_offset; equity плавает от MTM
         with self._conn() as c, c.cursor() as cur:

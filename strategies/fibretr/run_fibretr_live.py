@@ -118,13 +118,19 @@ def _eid(strat, pair, short, en, te=0) -> str:
 
 
 class _DryEx:
-    def __init__(self): self.opens = 0
+    def __init__(self): self.opens = 0; self.limits = 0
     def close_position(self, position=None): return True
     def get_positions(self): return []
     def open_position(self, **kw):
         self.opens += 1
         print(f"  [dry-open] {kw.get('symbol')} {kw.get('direction')} lot={kw.get('lot'):.3f}",
               flush=True)
+    def place_limit(self, signal=None, quantity=0.0, expires_at=None):
+        self.limits += 1
+        print(f"  [dry-limit] {getattr(signal,'symbol',None)} {getattr(signal,'direction',None)} "
+              f"@ {getattr(signal,'price',None)} lot={quantity:.3f}", flush=True)
+        return True
+    def cancel_limit(self, symbol=None, ref=None): return True
 
 
 class LiveEngine:
@@ -165,6 +171,8 @@ class LiveEngine:
         self.eq_model = self.START   # модельный MTM (как в бэктесте) — для сравнения, не для отчёта
         self.eq_broker: float | None = None        # факт брокера (equity из fx_top.mt5_account) — источник правды live
         self.desired: list = []
+        self.pending: list = []      # лимитки на уровне отката (ещё не исполнены)
+        self._sent_lim: dict = {}    # ref -> ts постановки
         self.exec_start_ts = 0   # сделки с te < этого момента НЕ исполняем (анти-догон, cp.024)
         self._reject: set = set()    # ENTER без тикета дольше TTL → снят из desired/MTM (janitor)
         self.cnt = {"fill": 0, "skip": 0, "stops": 0, "exits": 0}
@@ -741,6 +749,51 @@ class LiveEngine:
             self._drift_rep[k] = dr
             self._drift.add(k)
             log and print(f"[drift] {pair} {d} {eid} model={en:.5f} fill={f[2]:.5f} drift={dr:+.1f}p", flush=True)
+        # 4) pending-лимитки: ставим на уровне отката, снимаем исполненные/истёкшие
+        try:
+            from datetime import datetime as _dt, timezone as _tz
+            _now = time.time()
+            want_lim = {}
+            for pair, te, lvl, stop, sess_end, short in self.pending:
+                d = "SHORT" if short else "LONG"
+                k = (pair, d)
+                if fact.get(k, (0.0,))[0] > EPS:
+                    continue                      # позиция уже открыта (касание состоялось)
+                if _now > sess_end:
+                    continue                      # сессия кончилась — лимитка не нужна
+                want_lim[_eid("fibo", pair, short, lvl, te)] = (pair, d, lvl, stop, sess_end)
+            for _e, (pair, d, lvl, stop, sess_end) in want_lim.items():
+                if _e in self._sent_lim:
+                    continue
+                sd = abs(stop - lvl) / lvl if lvl else 0.0
+                if sd <= 0:
+                    continue
+                nom = self.eq * self.RF / sd
+                _c = SPECS.get(pair, (100000,))[0]
+                if self.MAXLEV > 0:
+                    _used = sum(_l * SPECS.get(_p, (100000,))[0] * (_px or 1.0)
+                                for (_p, _d), (_l, _tk, _px, _o) in fact.items())
+                    _room = self.MAXLEV * self.eq - _used
+                    if _room <= 0:
+                        continue
+                    nom = min(nom, _room / max(1, len(want_lim)))
+                lot = _rnd(nom / 100000.0 if _c == 100000 else nom / (max(lvl, 1e-9) * _c))
+                if lot < STEP:
+                    continue
+                sig = Signal(symbol=pair, direction=d, price=lvl, timestamp=_dt.now(_tz.utc),
+                             strategy=_e, score=1.0)
+                if ex.place_limit(sig, lot, expires_at=_dt.fromtimestamp(sess_end, tz=_tz.utc)):
+                    self._sent_lim[_e] = (_now, pair)
+                    actions.append(f"LIMIT {pair} {d} {lvl:.5f} {_e}")
+                    log and print(f"[mt5] LIMIT {pair} {d} @ {lvl:.5f} lot={lot} ref={_e}", flush=True)
+            for _e, (_ts, pair) in list(self._sent_lim.items()):
+                if _e not in want_lim:
+                    ex.cancel_limit(pair, _e)
+                    self._sent_lim.pop(_e, None)
+                    actions.append(f"CANCEL {pair} {_e}")
+                    log and print(f"[mt5] CANCEL limit {pair} ref={_e}", flush=True)
+        except Exception as e:
+            print(f"[mt5] pending error: {e}", flush=True)
         return actions
 
     # ---------- главный вход: новый закрытый бар ----------
@@ -796,12 +849,30 @@ class LiveEngine:
                 self.bars.pop(p, None)
         return dropped
 
+    def _pending_trades(self):
+        """Лимитки на уровне отката для событий последнего бара (канон: вход по lvl).
+        Только если цена ещё не коснулась уровня. Возвращает (pair, te, lvl, stop, sess_end, short)."""
+        import fibretr_mtm_amp as FB
+        out = []
+        for p in self.pairs:
+            bars = self.bars.get(p)
+            if not bars or len(bars) < 50:
+                continue
+            try:
+                b15 = FB.resample(bars)
+                out.extend(FB.pending_events(p, b15))
+            except Exception as e:
+                if os.environ.get("FOREX_DEBUG_SYNC"):
+                    print(f"[pending] {p}: {e}", flush=True)
+        return out
+
     def recompute(self):
         """Один полный пересчёт (фибо+грид+MTM) — дешёвый на rolling-окне.
         Вызывается ОДИН раз за poll, а не на каждый бар (папер-модель)."""
         trades = self._fibo_trades() + self._grid_trades()
         self._refresh_fills()
         self._run_mtm(trades)
+        self.pending = self._pending_trades()
         self.recompute_count += 1
         return self._trim()
 

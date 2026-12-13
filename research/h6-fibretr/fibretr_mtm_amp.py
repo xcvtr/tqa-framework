@@ -271,3 +271,39 @@ if __name__=='__main__':
     RISKS=([float(a) for a in sys.argv[1].split(',')] if len(sys.argv)>1 and ',' in sys.argv[1]
            else ([float(sys.argv[1])] if len(sys.argv)>1 else [0.01]))
     run_year(YEAR, RISKS)
+
+def pending_events(pair, bars15):
+    """События на ПОСЛЕДНЕМ баре, где лимитка ещё не исполнена (касания не было).
+    Для live: ставим pending-ордер на уровне отката вместо рыночного входа.
+    Возвращает [(pair, te, lvl, stop, sess_end_ts, short)]."""
+    if not bars15 or len(bars15) < 30:
+        return []
+    events = detect(bars15, {'X': X, 'entry': ENTRY, 'L': L, 'rat': RAT, 'atr_n': ATR_N,
+                                'allow_open_end': True})
+    t_last = len(bars15) - 1
+    cl = float(bars15[-1]['prc'])
+    out = []
+    import datetime
+    for e in events:
+        t = int(e['idx_impulse'])
+        if t != t_last:
+            continue
+        ddir = 1 if e['direction'] == 'LONG' else -1
+        hh, ll = float(e['hh']), float(e['ll'])
+        if not (np.isfinite(hh) and np.isfinite(ll)) or hh <= ll:
+            continue
+        rng = hh - ll
+        f = X / 100.0
+        lvl = hh - f * rng if ddir == 1 else ll + f * rng
+        # цена уже за уровнем -> касание состоялось (лимитка не нужна)
+        if ddir == 1 and cl <= lvl:
+            continue
+        if ddir == -1 and cl >= lvl:
+            continue
+        end_dt = e['sess_end_ts'].replace(tzinfo=datetime.timezone.utc)
+        end_ts = int(end_dt.timestamp())
+        te = int(pd.Timestamp(bars15[t]['ts']).value // 10**9)
+        if end_ts <= te:
+            continue
+        out.append((pair, te, float(lvl), float(ll if ddir == 1 else hh), end_ts, ddir == -1))
+    return out

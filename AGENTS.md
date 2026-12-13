@@ -102,12 +102,17 @@ PYTHONPATH=.:strategies/fibretr:research/h6-fibretr \
 - ⏳ Реальный MT5-коннектор исполняет через Wine-мост (`fx_top.mt5_signals`); прямой `ExchangeMT5.open_position` — мост через reconcile-слой (`Signal` + `quantity`).
 - ✅ **eq=брокер, janitor, drift (чекп.012, коммит 7df650b)**: `equity()` = equity из `fx_top.mt5_account`; модельный — `eq_model`; в `[poll]` печатается `eq_broker=… diff=…`; ENTER без тикета >30 мин → `REJECT` (`_reject`, вне MTM); филы логируются `[drift]`. 2026 REF: filled 1662, +1410.0%, MDD −17.95%.
 - ✅ **Деплой live (чекп.020, актуализировано в cp.026)**: PG fibretr/live — `risk_fibo=0.04`, `risk_grid=0` (грид выкл), `trail_k=0.25 trail_act=0.3`, `LEV=40`, `MAXLEV=15`, `dd_prot=0.12 / dd_max=0.2 / dd_floor=0.3`, `CAP=20`, `REINV=1.0`, `diff_halt_usd=50`, `daily_stop=0`. Это и есть канон cp.024 (фибо-only, грид off, риск 0.04).
-- ✅ **Канон издержек/выхода портирован в LiveEngine (cp.028)**: `SPREAD=1.0` (спред SPECS на входе),
+- ✅ **Канон издержек/выхода портирован в LiveEngine (cp.027)**: `SPREAD=1.0` (спред SPECS на входе),
   `SWAP=1` (свопы за ночи, среда ×3), `MINSD=3.0` (отсев сделок со стопом < 3 спредов), `XHOLD=1440`
   (выход через 1440 мин вместо конца сессии) — читаются из PG (ключи в DEFAULT_CFG), env приоритетнее PG.
   `FB_ENTRY=limit` + `FB_TF=15min` — в systemd-юните (константы модуля FB, читаются на импорте).
   Паритет на каноне: **ENG == REF: filled=878 gate_skip=774 stops=337 exits=541, spnl 518453** (2026, 13 пар).
   ⚠️ Было: live без этих параметров гонял `both` и давал +84.7%/DD −37.4% вместо канонных +518.5%/DD −9.2%.
+- 🚨 **Аудит look-ahead + разрыв bt↔live (cp.027)**: детектор и вход по лимитке каузальны; единственный
+  look-ahead — стоп не проверяется в баре входа (2026: +518.5/−9.22 → +409.1/−16.88, 31 сделка из 878).
+  Мост умеет только market (`TRADE_ACTION_DEAL`), pending нет → live входит по рынку, а бэктест по уровню;
+  вход по рынку вместо лимитки даёт −94.5%/DD −94.5%. До pending-ордеров live ≠ канон.
+  Детали: `checkpoints/027-canon-port-lookahead-audit.md`.
 - ✅ **Трейлинг SL (чекп.019)**: `TRAILACT=0.4 TRAILK=0.25` внутри сессии. SPREAD=1: 5/5 лет DD ≤15.9% (+1603…+4217%), на ×2 все 5 лет в плюсе (2025 −24.9). В PG ключи ЕСТЬ: `trail_k=0.25 / trail_act=0.3` — трейл реально работает в live (проверено cp.026).
 - ✅ **1:1 по входам (чекп.010)**: `sync` ключ `(пара,сторона,id входа)`, id=md5(strat|pair|side|entry_price)[:12] → comment `TQA-<id>`; EXIT по тикету с частичным объёмом; eq = баланс брокера + PnL после старта (`eq_offset`). ⚠️ Бары в CH отстают ~20 мин (лоадер `*/20`) → цена входа live ≠ bt.
 - 🚨 **Честные цифры (чекп.024, 2026-12-09)**: после снятия look-ahead входа канон = **limit-only**

@@ -861,21 +861,36 @@ class LiveEngine:
         return dropped
 
     def _pending_trades(self):
-        """Лимитки на уровне отката для событий последнего бара (канон: вход по lvl).
-        Только если цена ещё не коснулась уровня. Возвращает (pair, te, lvl, stop, sess_end, short)."""
+        """Лимитки на уровне отката (канон: вход по lvl).
+
+        Уровень ФИКСИРУЕТСЯ при первом появлении события и живёт до конца сессии —
+        ровно как в бэктесте (`fibretr_mtm_amp`: касание ищется до `sess_end`).
+        Пересчёт уровня на каждом poll (hh/ll импульса растут) давал дрейф lvl → eid
+        менялся → ордер отменялся через 1–2 бара, вход не случался
+        (2026-12-14: 11 CANCEL, 0 исполнений).
+        Возвращает (pair, te, lvl, stop, sess_end, short).
+        """
         import fibretr_mtm_amp as FB
-        out = []
+        now = time.time()
+        fixed = getattr(self, "_lim_fixed", {})
+        for k, (_p, _te, _l, _s, end, _sh) in list(fixed.items()):
+            if now > end:
+                fixed.pop(k, None)
         for p in self.pairs:
             bars = self.bars.get(p)
             if not bars or len(bars) < 50:
                 continue
             try:
                 b15 = FB.resample(bars)
-                out.extend(FB.pending_events(p, b15))
+                for pair, te, lvl, stop, sess_end, short in FB.pending_events(p, b15):
+                    k = _eid("fibo", pair, short, lvl, te)
+                    if k not in fixed and now <= sess_end:
+                        fixed[k] = (pair, te, lvl, stop, sess_end, short)
             except Exception as e:
                 if os.environ.get("FOREX_DEBUG_SYNC"):
                     print(f"[pending] {p}: {e}", flush=True)
-        return out
+        self._lim_fixed = fixed
+        return list(fixed.values())
 
     def recompute(self):
         """Один полный пересчёт (фибо+грид+MTM) — дешёвый на rolling-окне.

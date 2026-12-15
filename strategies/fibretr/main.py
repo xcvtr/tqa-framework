@@ -144,7 +144,7 @@ def main():
           f"epoch={epoch} START={cfg['START']} REINV={cfg['REINV']} CAP={cfg['CAP']} "
           f"SLIP={cfg['SLIP']} LEV={cfg['LEV']} MAXLEV={cfg.get('MAXLEV',0)} "
           f"SPREAD={eng.SPREAD} SWAP={eng.SWAP} MINSD={eng.MINSD} XHOLD={eng.XHOLD} "
-          f"RF={eng.RF} RG={eng.RG} trail={cfg.get('trail_k')}/{cfg.get('trail_act')} "
+          f"RF={eng.RF} RG={eng.RG} X={__import__('fibretr_mtm_amp').X} trail={cfg.get('trail_k')}/{cfg.get('trail_act')} "
           f"exec={'LIVE' if ex else 'dry-run'}", flush=True)
 
     seen: dict[str, int] = {}

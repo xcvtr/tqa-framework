@@ -173,6 +173,7 @@ class LiveEngine:
         self.desired: list = []
         self.pending: list = []      # лимитки на уровне отката (ещё не исполнены)
         self._sent_lim: dict = {}    # ref -> ts постановки
+        self._lim_done: set = set()  # ref отработан (исполнен/снят) — не переставлять (иначе вход-стоп-вход цикл)
         self.exec_start_ts = 0   # сделки с te < этого момента НЕ исполняем (анти-догон, cp.024)
         self._reject: set = set()    # ENTER без тикета дольше TTL → снят из desired/MTM (janitor)
         self.cnt = {"fill": 0, "skip": 0, "stops": 0, "exits": 0}
@@ -774,10 +775,15 @@ class LiveEngine:
                     continue                      # сессия кончилась — лимитка не нужна
                 want_lim[_eid("fibo", pair, short, lvl, te)] = (pair, d, lvl, stop, sess_end)
             for _e, (pair, d, lvl, stop, sess_end) in want_lim.items():
-                if _e in self._sent_lim:
+                if _e in self._sent_lim or _e in self._lim_done:
                     continue
                 sd = abs(stop - lvl) / lvl if lvl else 0.0
                 if sd <= 0:
+                    continue
+                # MINSD как в модели: лимитка не ставится, если стоп < MINSD спредов
+                # (иначе live входит в сделку, которую канон отсеял, и движок тут же её EXIT-ит)
+                _sp = SPECS.get(pair, (100000,))[3] * SPECS.get(pair, (100000,))[1]
+                if self.MINSD > 0 and abs(stop - lvl) < self.MINSD * _sp * max(self.SPREAD, 1.0):
                     continue
                 nom = self.eq * self.RF / sd
                 _c = SPECS.get(pair, (100000,))[0]
@@ -801,6 +807,7 @@ class LiveEngine:
                 if _e not in want_lim:
                     ex.cancel_limit(pair, _e)
                     self._sent_lim.pop(_e, None)
+                    self._lim_done.add(_e)
                     actions.append(f"CANCEL {pair} {_e}")
                     log and print(f"[mt5] CANCEL limit {pair} ref={_e}", flush=True)
         except Exception as e:
